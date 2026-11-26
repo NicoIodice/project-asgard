@@ -1,0 +1,104 @@
+{
+ "totalWeeks": 36,
+ "deloadWeeks": [
+  6,
+  12,
+  18,
+  25,
+  31
+ ],
+ "defaults": {
+  "kcal": 0,
+  "rate": [
+   -0.15,
+   0.15
+  ]
+ },
+ "before": {
+  "id": "pre",
+  "name": "Before start",
+  "color": "#888",
+  "prot": 2,
+  "train": "",
+  "food": ""
+ },
+ "after": {
+  "id": "after",
+  "name": "Maintain",
+  "color": "#9b59b6",
+  "prot": 2,
+  "train": "Keep training 4×/week to keep the result.",
+  "food": "Maintenance calories."
+ },
+ "phases": [
+  {
+   "id": "rebuild",
+   "name": "Rebuild",
+   "from": 1,
+   "to": 6,
+   "color": "#4fa3ff",
+   "prot": 2,
+   "train": "Learn the new exercises, add back and rear-delt work, beat your log every session. Week 6 (holidays) is a deload.",
+   "food": "Stop losing weight. Eat around maintenance (+100 kcal). Protein at every meal.",
+   "kcal": 100,
+   "rate": [
+    -0.1,
+    0.25
+   ]
+  },
+  {
+   "id": "build",
+   "name": "Build",
+   "from": 7,
+   "to": 18,
+   "color": "#2ecc71",
+   "prot": 2,
+   "train": "Progressive overload is the whole game: reps up, then +2 kg. Deloads in weeks 12 and 18.",
+   "food": "Small surplus (lean bulk) or maintenance (recomp) — see Settings. Gain ~0.1–0.3 kg/week, no more.",
+   "kcal": {
+    "bulk": 300,
+    "recomp": 0
+   },
+   "rate": {
+    "bulk": [
+     0.1,
+     0.3
+    ],
+    "recomp": [
+     -0.15,
+     0.15
+    ]
+   }
+  },
+  {
+   "id": "cut",
+   "name": "Cut",
+   "from": 19,
+   "to": 31,
+   "color": "#ff7a45",
+   "prot": 2.3,
+   "train": "Keep the same weights — holding strength while eating less is a win. More walking. Deloads in weeks 25 and 31.",
+   "food": "Deficit ~450 kcal. Protein goes up. Lose 0.3–0.6 kg/week. Fewer nuts, dried fruit and honey.",
+   "kcal": -450,
+   "rate": [
+    -0.6,
+    -0.3
+   ]
+  },
+  {
+   "id": "peak",
+   "name": "Peak",
+   "from": 32,
+   "to": 36,
+   "color": "#ffd23f",
+   "prot": 2.3,
+   "train": "Same training, sharp and fresh. Beach-ready by July.",
+   "food": "Small deficit, then maintenance. Stable carbs, salt and water — no crash tricks.",
+   "kcal": -250,
+   "rate": [
+    -0.4,
+    0.05
+   ]
+  }
+ ]
+}

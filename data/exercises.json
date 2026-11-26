@@ -1,0 +1,814 @@
+{
+ "db_floor_press": {
+  "n": "Dumbbell floor press",
+  "t": "db2",
+  "r": [
+   5,
+   7
+  ],
+  "s": 3,
+  "w": 12,
+  "inc": 2,
+  "rest": "2–3 min",
+  "p": [
+   "chest"
+  ],
+  "x": [
+   "delts-front",
+   "triceps"
+  ],
+  "c": [
+   "Lie on the mat, knees bent, feet flat.",
+   "Elbows ~45° from your body; lower until your upper arms touch the floor.",
+   "Pause 1 s on the floor, then press up and slightly in. Shoulder blades squeezed back."
+  ],
+  "alt": "With a bench → Dumbbell bench press (switch it on in Settings).",
+  "q": "dumbbell floor press"
+ },
+ "db_bench_press": {
+  "n": "Dumbbell bench press",
+  "t": "db2",
+  "r": [
+   5,
+   7
+  ],
+  "s": 3,
+  "w": 12,
+  "inc": 2,
+  "rest": "2–3 min",
+  "p": [
+   "chest"
+  ],
+  "x": [
+   "delts-front",
+   "triceps"
+  ],
+  "c": [
+   "Flat bench, feet planted, slight arch, shoulder blades pinned.",
+   "Lower to the sides of your chest with a deep stretch.",
+   "Press up and slightly in."
+  ],
+  "q": "dumbbell bench press"
+ },
+ "db_row": {
+  "n": "One-arm dumbbell row",
+  "t": "db1",
+  "r": [
+   6,
+   8
+  ],
+  "s": 3,
+  "w": 14,
+  "inc": 2,
+  "each": "arm",
+  "rest": "90 s",
+  "p": [
+   "lats",
+   "upper-back"
+  ],
+  "x": [
+   "delts-rear",
+   "biceps",
+   "forearms"
+  ],
+  "c": [
+   "One hand and knee on the couch or a chair, back flat like a table.",
+   "Pull the dumbbell towards your hip (not your chest), elbow close to the body.",
+   "Squeeze 1 s at the top, lower slowly to a full stretch."
+  ],
+  "alt": "Your plan had no back work — this is the #1 fix for the Thor V-shape.",
+  "q": "one arm dumbbell row"
+ },
+ "db_shoulder_press": {
+  "n": "Seated dumbbell shoulder press",
+  "t": "db2",
+  "r": [
+   6,
+   8
+  ],
+  "s": 3,
+  "w": 10,
+  "inc": 2,
+  "rest": "2 min",
+  "p": [
+   "delts-front",
+   "delts-side"
+  ],
+  "x": [
+   "triceps",
+   "traps"
+  ],
+  "c": [
+   "Sit on a chair with your back against it.",
+   "Start with the dumbbells at ear height, palms forward.",
+   "Press up without banging them together; ribs down, no big arch."
+  ],
+  "q": "seated dumbbell shoulder press"
+ },
+ "db_incline_press": {
+  "n": "Incline dumbbell press",
+  "t": "db2",
+  "r": [
+   8,
+   12
+  ],
+  "s": 3,
+  "w": 10,
+  "inc": 2,
+  "rest": "2 min",
+  "p": [
+   "chest"
+  ],
+  "x": [
+   "delts-front",
+   "triceps"
+  ],
+  "c": [
+   "Bench at ~30°.",
+   "Lower to the upper chest, elbows slightly tucked.",
+   "Press up — this builds the upper-chest \"shelf\"."
+  ],
+  "q": "incline dumbbell press"
+ },
+ "feet_elev_pushup": {
+  "n": "Feet-elevated push-up",
+  "t": "bw",
+  "r": [
+   8,
+   15
+  ],
+  "s": 3,
+  "w": 0,
+  "inc": 2,
+  "rest": "90 s",
+  "p": [
+   "chest"
+  ],
+  "x": [
+   "delts-front",
+   "triceps",
+   "abs"
+  ],
+  "c": [
+   "Feet on a chair, hands a bit wider than shoulders.",
+   "Body in a straight line; lower until your chest is a fist from the floor.",
+   "This angle hits the upper chest — the Thor \"shelf\"."
+  ],
+  "alt": "At 15 reps the page adds load: wear a backpack with plates (+2 kg steps).",
+  "q": "decline push up feet elevated"
+ },
+ "lateral_raise": {
+  "n": "Lateral raise",
+  "t": "db2",
+  "r": [
+   10,
+   15
+  ],
+  "s": 3,
+  "w": 4,
+  "inc": 2,
+  "rest": "60 s",
+  "p": [
+   "delts-side"
+  ],
+  "x": [
+   "traps"
+  ],
+  "c": [
+   "Lean slightly forward, soft elbows.",
+   "Raise out to the sides to shoulder height, lead with the elbows.",
+   "Lower in 2–3 s. Light weight, strict form: this gives the wide, \"capped\" shoulders."
+  ],
+  "q": "dumbbell lateral raise"
+ },
+ "oh_triceps": {
+  "n": "Overhead triceps extension",
+  "t": "db1",
+  "r": [
+   8,
+   12
+  ],
+  "s": 3,
+  "w": 10,
+  "inc": 2,
+  "rest": "60–90 s",
+  "p": [
+   "triceps"
+  ],
+  "x": [],
+  "c": [
+   "Seated, hold one dumbbell with both hands behind your head.",
+   "Elbows point forward and stay narrow.",
+   "Deep stretch, then extend fully. The long head is most of your arm size."
+  ],
+  "q": "seated overhead dumbbell triceps extension"
+ },
+ "couch_dips": {
+  "n": "Couch dips",
+  "t": "bw",
+  "r": [
+   8,
+   15
+  ],
+  "s": 3,
+  "w": 0,
+  "inc": 2,
+  "rest": "60–90 s",
+  "p": [
+   "triceps"
+  ],
+  "x": [
+   "chest",
+   "delts-front"
+  ],
+  "c": [
+   "Hands on the couch edge, fingers forward, knees bent (legs straight = harder).",
+   "Lower until the elbows are ~90°, shoulders down and back.",
+   "Harder versions: straight legs → feet on a chair → plate on your lap."
+  ],
+  "q": "bench dips triceps"
+ },
+ "plank": {
+  "n": "Plank",
+  "t": "time",
+  "r": [
+   30,
+   60
+  ],
+  "s": 3,
+  "w": 0,
+  "inc": 5,
+  "rest": "45 s",
+  "p": [
+   "abs"
+  ],
+  "x": [
+   "obliques",
+   "delts-front"
+  ],
+  "c": [
+   "Forearms under shoulders, squeeze glutes and thighs.",
+   "Tuck the pelvis slightly, breathe normally.",
+   "At 60 s: switch to an RKC plank (pull elbows towards toes, maximum tension) for 20–30 s."
+  ],
+  "q": "forearm plank"
+ },
+ "pullup": {
+  "n": "Pull-up",
+  "t": "bw",
+  "r": [
+   5,
+   8
+  ],
+  "s": 3,
+  "w": 0,
+  "inc": 2,
+  "rest": "2 min",
+  "p": [
+   "lats",
+   "upper-back"
+  ],
+  "x": [
+   "biceps",
+   "forearms",
+   "delts-rear"
+  ],
+  "c": [
+   "Hands slightly wider than shoulders, palms away.",
+   "From a dead hang, pull your chest to the bar, elbows down to the ribs.",
+   "Can't do 5 yet? Jump up and lower yourself in 3–5 s (negatives) for the same sets."
+  ],
+  "q": "pull up"
+ },
+ "db_bent_row": {
+  "n": "Bent-over row (2 dumbbells)",
+  "t": "db2",
+  "r": [
+   6,
+   8
+  ],
+  "s": 3,
+  "w": 12,
+  "inc": 2,
+  "rest": "2 min",
+  "p": [
+   "lats",
+   "upper-back"
+  ],
+  "x": [
+   "delts-rear",
+   "biceps",
+   "lower-back"
+  ],
+  "c": [
+   "Hinge at the hips ~45°, back flat, knees soft.",
+   "Row both dumbbells to your hips, squeeze the shoulder blades.",
+   "Lower under control."
+  ],
+  "alt": "With a pull-up bar → Pull-ups (switch it on in Settings).",
+  "q": "bent over dumbbell row"
+ },
+ "db_pullover": {
+  "n": "Dumbbell pullover",
+  "t": "db1",
+  "r": [
+   8,
+   12
+  ],
+  "s": 3,
+  "w": 10,
+  "inc": 2,
+  "rest": "90 s",
+  "p": [
+   "lats",
+   "chest"
+  ],
+  "x": [
+   "triceps",
+   "abs"
+  ],
+  "c": [
+   "Upper back across the couch seat (or lying on the mat), hips low.",
+   "Hold one dumbbell over your chest, arms slightly bent.",
+   "Lower behind your head to a deep stretch, pull it back over your chest."
+  ],
+  "q": "dumbbell pullover"
+ },
+ "arnold_press": {
+  "n": "Arnold press",
+  "t": "db2",
+  "r": [
+   6,
+   8
+  ],
+  "s": 3,
+  "w": 10,
+  "inc": 2,
+  "rest": "2 min",
+  "p": [
+   "delts-front",
+   "delts-side"
+  ],
+  "x": [
+   "triceps",
+   "traps"
+  ],
+  "c": [
+   "Seated, start with palms facing you at chin height.",
+   "Rotate palms forward as you press up.",
+   "Reverse the rotation on the way down."
+  ],
+  "q": "arnold press"
+ },
+ "db_fly": {
+  "n": "Floor dumbbell fly",
+  "t": "db2",
+  "r": [
+   8,
+   12
+  ],
+  "s": 3,
+  "w": 6,
+  "inc": 2,
+  "rest": "60–90 s",
+  "p": [
+   "chest"
+  ],
+  "x": [
+   "delts-front"
+  ],
+  "c": [
+   "Lie on the mat (or bench), arms slightly bent and locked at that angle.",
+   "Open wide until your elbows touch the floor.",
+   "\"Hug a tree\" to bring them back; squeeze the chest."
+  ],
+  "q": "dumbbell floor fly"
+ },
+ "rear_delt_fly": {
+  "n": "Bent-over rear-delt fly",
+  "t": "db2",
+  "r": [
+   10,
+   15
+  ],
+  "s": 3,
+  "w": 4,
+  "inc": 2,
+  "rest": "60 s",
+  "p": [
+   "delts-rear"
+  ],
+  "x": [
+   "upper-back",
+   "traps"
+  ],
+  "c": [
+   "Hinge forward until your chest is almost parallel to the floor (or rest your forehead on a chair back).",
+   "Raise the dumbbells out to the sides, pinkies up.",
+   "Pause, lower slowly. Rear delts make the shoulders look round from every angle."
+  ],
+  "q": "bent over rear delt fly dumbbell"
+ },
+ "db_curl": {
+  "n": "Dumbbell curl",
+  "t": "db2",
+  "r": [
+   6,
+   8
+  ],
+  "s": 3,
+  "w": 12,
+  "inc": 2,
+  "rest": "90 s",
+  "p": [
+   "biceps"
+  ],
+  "x": [
+   "forearms"
+  ],
+  "c": [
+   "Stand tall, elbows pinned to your sides.",
+   "Curl and turn the pinky up at the top.",
+   "Lower in 2–3 s — no swinging."
+  ],
+  "q": "dumbbell bicep curl supination"
+ },
+ "hammer_curl": {
+  "n": "Hammer curl",
+  "t": "db2",
+  "r": [
+   8,
+   12
+  ],
+  "s": 3,
+  "w": 10,
+  "inc": 2,
+  "rest": "60–90 s",
+  "p": [
+   "biceps",
+   "forearms"
+  ],
+  "x": [],
+  "c": [
+   "Palms facing each other (like holding a hammer).",
+   "Curl up across the body or straight up.",
+   "Builds the brachialis: thicker arms seen from the front."
+  ],
+  "q": "hammer curl"
+ },
+ "bar_shrug": {
+  "n": "Shrug (long bar)",
+  "t": "bar",
+  "r": [
+   8,
+   12
+  ],
+  "s": 3,
+  "w": 20,
+  "inc": 2,
+  "rest": "60–90 s",
+  "p": [
+   "traps"
+  ],
+  "x": [
+   "forearms"
+  ],
+  "c": [
+   "Stand tall, bar at arm's length.",
+   "Shrug straight up towards your ears, hold 1 s.",
+   "No rolling. Traps create the Thor neck-to-shoulder line."
+  ],
+  "q": "barbell shrug"
+ },
+ "back_squat": {
+  "n": "Back squat (long bar)",
+  "t": "bar",
+  "r": [
+   6,
+   8
+  ],
+  "s": 3,
+  "w": 18,
+  "inc": 2,
+  "rest": "2–3 min",
+  "p": [
+   "quads",
+   "glutes"
+  ],
+  "x": [
+   "hamstrings",
+   "lower-back",
+   "abs"
+  ],
+  "c": [
+   "Bar on the upper traps, feet shoulder-width, toes slightly out.",
+   "Brace, sit down between your hips to at least parallel.",
+   "Drive up through the whole foot; knees follow the toes."
+  ],
+  "q": "barbell back squat"
+ },
+ "bulgarian": {
+  "n": "Bulgarian split squat",
+  "t": "db2",
+  "r": [
+   6,
+   8
+  ],
+  "s": 3,
+  "w": 8,
+  "inc": 2,
+  "each": "leg",
+  "rest": "90 s",
+  "p": [
+   "quads",
+   "glutes"
+  ],
+  "x": [
+   "hamstrings"
+  ],
+  "c": [
+   "Rear foot on the couch or a chair, front foot ~1 stride forward.",
+   "Drop the back knee straight down; a slight forward lean = more glutes.",
+   "The best home leg builder: it needs far less weight than squats."
+  ],
+  "q": "dumbbell bulgarian split squat"
+ },
+ "rdl": {
+  "n": "Romanian deadlift (long bar)",
+  "t": "bar",
+  "r": [
+   6,
+   8
+  ],
+  "s": 3,
+  "w": 20,
+  "inc": 2,
+  "rest": "2 min",
+  "p": [
+   "hamstrings",
+   "glutes"
+  ],
+  "x": [
+   "lower-back",
+   "forearms"
+  ],
+  "c": [
+   "Stand tall, soft knees.",
+   "Push the hips back; the bar slides down your thighs until the hamstrings stretch.",
+   "Back flat the whole time; squeeze the glutes to stand up."
+  ],
+  "q": "barbell romanian deadlift"
+ },
+ "hip_thrust": {
+  "n": "Hip thrust (long bar)",
+  "t": "bar",
+  "r": [
+   8,
+   12
+  ],
+  "s": 3,
+  "w": 20,
+  "inc": 2,
+  "rest": "90 s",
+  "p": [
+   "glutes"
+  ],
+  "x": [
+   "hamstrings"
+  ],
+  "c": [
+   "Shoulder blades on the couch edge, bar over the hips (fold a towel under it).",
+   "Drive the hips up until your body is a table top, chin tucked.",
+   "Hold 1 s at the top."
+  ],
+  "q": "barbell hip thrust"
+ },
+ "calf_single": {
+  "n": "Single-leg calf raise",
+  "t": "db1",
+  "r": [
+   8,
+   12
+  ],
+  "s": 3,
+  "w": 10,
+  "inc": 2,
+  "each": "leg",
+  "rest": "60 s",
+  "p": [
+   "calves"
+  ],
+  "x": [],
+  "c": [
+   "Ball of the foot on a step, dumbbell in one hand, other hand on a wall.",
+   "2 s stretch at the bottom, 1 s squeeze at the top.",
+   "Calves grow with full range and slow reps."
+  ],
+  "q": "single leg calf raise on step dumbbell"
+ },
+ "leg_raise": {
+  "n": "Lying leg raise",
+  "t": "bw",
+  "r": [
+   10,
+   15
+  ],
+  "s": 3,
+  "w": 0,
+  "inc": 2,
+  "rest": "60 s",
+  "p": [
+   "abs"
+  ],
+  "x": [
+   "obliques"
+  ],
+  "c": [
+   "Lie on the mat, hands under your hips, lower back pressed down.",
+   "Raise straight legs to vertical, lift the hips slightly at the top.",
+   "Lower slowly without arching. With a pull-up bar: hanging knee raises."
+  ],
+  "q": "lying leg raise"
+ },
+ "deadlift": {
+  "n": "Deadlift (long bar)",
+  "t": "bar",
+  "r": [
+   5,
+   7
+  ],
+  "s": 3,
+  "w": 20,
+  "inc": 2,
+  "rest": "2–3 min",
+  "p": [
+   "glutes",
+   "hamstrings",
+   "lower-back"
+  ],
+  "x": [
+   "quads",
+   "traps",
+   "forearms",
+   "upper-back"
+  ],
+  "c": [
+   "Small plates sit low: raise the bar on books/steps so it starts at mid-shin.",
+   "Bar over mid-foot, hips back, chest up, back flat; push the floor away.",
+   "Lock out with the glutes; don't lean back."
+  ],
+  "q": "barbell deadlift"
+ },
+ "goblet_squat": {
+  "n": "Goblet squat",
+  "t": "db1",
+  "r": [
+   8,
+   12
+  ],
+  "s": 3,
+  "w": 14,
+  "inc": 2,
+  "rest": "90 s",
+  "p": [
+   "quads",
+   "glutes"
+  ],
+  "x": [
+   "abs",
+   "upper-back"
+  ],
+  "c": [
+   "Hold one dumbbell vertically at your chest.",
+   "Heels on a 2–3 cm plate or book for depth.",
+   "Elbows inside the knees at the bottom, chest tall."
+  ],
+  "q": "goblet squat"
+ },
+ "reverse_lunge": {
+  "n": "Reverse lunge",
+  "t": "db2",
+  "r": [
+   8,
+   10
+  ],
+  "s": 3,
+  "w": 10,
+  "inc": 2,
+  "each": "leg",
+  "rest": "90 s",
+  "p": [
+   "quads",
+   "glutes"
+  ],
+  "x": [
+   "hamstrings",
+   "calves"
+  ],
+  "c": [
+   "Dumbbells at your sides.",
+   "Step back, lower the back knee close to the floor.",
+   "Push through the front heel to return. Knee-friendly."
+  ],
+  "q": "dumbbell reverse lunge"
+ },
+ "sl_rdl": {
+  "n": "Single-leg Romanian deadlift",
+  "t": "db1",
+  "r": [
+   8,
+   10
+  ],
+  "s": 3,
+  "w": 10,
+  "inc": 2,
+  "each": "leg",
+  "rest": "60–90 s",
+  "p": [
+   "hamstrings",
+   "glutes"
+  ],
+  "x": [
+   "lower-back",
+   "obliques"
+  ],
+  "c": [
+   "Dumbbell in the hand opposite the standing leg; light touch on a chair for balance.",
+   "Hinge forward, back leg goes straight back, hips square.",
+   "Return by squeezing the glute. Great for football knees and balance."
+  ],
+  "q": "single leg romanian deadlift dumbbell"
+ },
+ "seated_calf": {
+  "n": "Seated calf raise",
+  "t": "bar",
+  "r": [
+   12,
+   15
+  ],
+  "s": 3,
+  "w": 18,
+  "inc": 2,
+  "rest": "60 s",
+  "p": [
+   "calves"
+  ],
+  "x": [],
+  "c": [
+   "Sit on a chair, balls of the feet on a book or plate.",
+   "Long bar across the knees with a towel.",
+   "Full stretch, full rise, slow."
+  ],
+  "q": "seated calf raise at home"
+ },
+ "squat_jump": {
+  "n": "Squat jump",
+  "t": "bw",
+  "r": [
+   5,
+   8
+  ],
+  "s": 3,
+  "w": 0,
+  "inc": 2,
+  "rest": "90 s",
+  "p": [
+   "quads",
+   "glutes",
+   "calves"
+  ],
+  "x": [],
+  "c": [
+   "Quarter-to-half squat, explode up, land softly and quietly.",
+   "Full rest between sets; quality over fatigue.",
+   "Keeps the footballer / b-boy power while you get stronger."
+  ],
+  "q": "squat jump"
+ },
+ "side_plank": {
+  "n": "Side plank",
+  "t": "time",
+  "r": [
+   30,
+   45
+  ],
+  "s": 2,
+  "w": 0,
+  "inc": 5,
+  "each": "side",
+  "rest": "30 s",
+  "p": [
+   "obliques"
+  ],
+  "x": [
+   "abs",
+   "glutes"
+  ],
+  "c": [
+   "Elbow under shoulder, body in a straight line.",
+   "Hips high, don't sag.",
+   "At 45 s: lift the top leg or add a hip dip."
+  ],
+  "q": "side plank"
+ }
+}

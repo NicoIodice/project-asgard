@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thor Plan 2027</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/layout.css">
+<link rel="stylesheet" href="css/components.css">
+<link rel="stylesheet" href="css/plan.css">
+<link rel="stylesheet" href="css/workout.css">
+<link rel="stylesheet" href="css/bodymap.css">
+<link rel="stylesheet" href="css/utilities.css">
+<link rel="stylesheet" href="css/chart.css">
+<link rel="stylesheet" href="css/responsive.css">
+<script type="module" src="js/main.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div>
+      <h1>⚡ Thor Plan <span>2027</span></h1>
+      <small style="color:#c5d0de">Home training · auto-progression · nutrition · Nov 2026 → Aug 2027</small>
+    </div>
+    <div class="stats" id="hdrStats"></div>
+  </div>
+</header>
+<nav class="tabs"><div class="wrap" id="tabs">
+  <button data-tab="plan" class="on">📅 Plan</button>
+  <button data-tab="progress">📈 Progress</button>
+  <button data-tab="food">🥗 Nutrition</button>
+  <button data-tab="goal">🎯 Goal &amp; Status</button>
+  <button data-tab="lib">📚 Exercises</button>
+  <button data-tab="gear">🛒 Equipment</button>
+  <button data-tab="settings">⚙️ Settings</button>
+</div></nav>
+
+<!-- Data: data/*.json. Logic: js/ (ES modules, entry js/main.js). Each tab is rendered into its section. -->
+<main class="wrap">
+  <section class="tab on" id="tab-plan"></section>
+  <section class="tab" id="tab-progress"></section>
+  <section class="tab" id="tab-food"></section>
+  <section class="tab" id="tab-goal"></section>
+  <section class="tab" id="tab-lib"></section>
+  <section class="tab" id="tab-gear"></section>
+  <section class="tab" id="tab-settings"></section>
+</main>
+<noscript><p class="wrap">This app needs JavaScript.</p></noscript>
+<script>
+  /* ES modules and fetch() are blocked on file://, so main.js never runs there: explain instead of showing a blank page. */
+  if (location.protocol === 'file:') {
+    document.querySelector('main').innerHTML = '<div class="card"><strong>This app must be served over HTTP.</strong><br>' +
+      'Run <code>start-server.bat</code> (or <code>python -m http.server 8000</code> in the project folder) and open <code>http://localhost:8000</code>.</div>';
+  }
+</script>
+</body>
+</html>

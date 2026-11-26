@@ -1,0 +1,33 @@
+/* Persistent user state (settings, logs, overrides, body entries) in localStorage. S is a live binding. */
+import { STORAGE_KEY } from './config.js';
+import { D } from './data.js';
+
+export let S = null;
+
+export const defaults = () => structuredClone(D.defaults);
+
+function load() {
+  try {
+    const r = localStorage.getItem(STORAGE_KEY);
+    if (r) {
+      const o = JSON.parse(r), def = defaults();
+      const out = Object.assign(def, o);
+      out.settings = Object.assign(defaults().settings, o.settings || {});
+      out.settings.plates = Object.assign(defaults().settings.plates, (o.settings || {}).plates || {});
+      if (!out.settings.heightSet) { out.settings.height = 168; out.settings.heightSet = true; }
+      out.logs = o.logs || {}; out.overrides = o.overrides || {}; out.body = o.body || def.body;
+      return out;
+    }
+  } catch (e) { /* corrupted or blocked storage: start from defaults */ }
+  return defaults();
+}
+
+export const initState = () => { S = load(); };
+export function save() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(S)); } catch (e) { /* storage full or blocked */ } }
+export function resetState() { S = defaults(); save(); }
+/** Replace everything with an imported backup. Throws if the object is not a backup. */
+export function importState(o) {
+  if (!o || !o.settings) throw new Error('Not a backup file');
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(o));
+  S = load();
+}

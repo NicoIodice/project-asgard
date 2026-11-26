@@ -1,0 +1,17 @@
+/* timeline */
+.timeline{display:flex;height:30px;border-radius:8px;overflow:hidden;position:relative;margin:8px 0 4px}
+.timeline div{display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700;color:#0c1016;white-space:nowrap;overflow:hidden}
+.timeline .now{position:absolute;top:-4px;bottom:-4px;width:3px;background:var(--text);border-radius:2px}
+/* week strip */
+.weeknav{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.day{background:var(--panel2);border:2px solid var(--line);border-radius:12px;padding:8px 6px;text-align:center;cursor:pointer;min-width:0}
+.day .dn{font-size:.72rem;color:var(--muted);text-transform:uppercase}
+.day .dd{font-weight:700}
+.day .ic{font-size:1.3rem}
+.day .dt{font-size:.7rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.day.sel{border-color:var(--accent2)}
+.day.today{box-shadow:0 0 0 2px var(--accent) inset}
+.day.done{background:color-mix(in srgb,var(--ok) 18%,var(--panel2))}
+.day.missed{background:color-mix(in srgb,var(--bad) 16%,var(--panel2))}
+.day.dl{background-image:repeating-linear-gradient(135deg,transparent 0 8px,#7a62e622 8px 12px)}

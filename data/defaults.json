@@ -1,0 +1,49 @@
+{
+ "v": 1,
+ "settings": {
+  "start": "2026-11-23",
+  "age": 40,
+  "height": 168,
+  "heightSet": true,
+  "startKg": 66,
+  "aug1Kg": 78.5,
+  "plates": {
+   "1": 8,
+   "2": 6,
+   "5": 4,
+   "10": 0,
+   "2.5": 0,
+   "0.5": 0
+  },
+  "hasBar": false,
+  "hasBench": false,
+  "buildMode": "bulk",
+  "kcalAdj": 0,
+  "template": [
+   "football",
+   "recovery",
+   "upperA",
+   "lowerA",
+   "upperB",
+   "lowerB",
+   "rest"
+  ],
+  "startWeights": {}
+ },
+ "logs": {},
+ "overrides": {},
+ "body": [
+  {
+   "d": "2026-08-01",
+   "kg": 78.5,
+   "waist": null,
+   "arm": null
+  },
+  {
+   "d": "2026-11-23",
+   "kg": 66,
+   "waist": null,
+   "arm": null
+  }
+ ]
+}

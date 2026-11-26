@@ -1,0 +1,70 @@
+#!/usr/bin/env node
+/* Sanity-checks every JSON file under data/ (run: node scripts/validate.mjs).
+   Catches: invalid JSON, unknown muscle / exercise ids, missing exercise fields, bad phase ranges,
+   {{placeholders}} in content.json that the views do not fill. Exit code 1 on any problem. */
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const read = (p) => JSON.parse(fs.readFileSync(path.join(root, p), 'utf8'));
+const errors = [];
+const err = (m) => errors.push(m);
+
+// 1) every JSON file parses
+for (const f of fs.readdirSync(path.join(root, 'data'))) {
+  if (!f.endsWith('.json')) continue;
+  try { read(`data/${f}`); } catch (e) { err(`data/${f}: invalid JSON (${e.message})`); }
+}
+if (errors.length) { console.error(errors.join('\n')); process.exit(1); }
+
+const muscles = read('data/muscles.json');
+const exercises = read('data/exercises.json');
+const dayTypes = read('data/day-types.json');
+const phases = read('data/phases.json');
+const bodyMap = read('data/body-map.json');
+const defaults = read('data/defaults.json');
+const content = read('data/content.json');
+
+// 2) exercises
+const TYPES = ['db2', 'db1', 'bar', 'bw', 'time'];
+for (const [id, e] of Object.entries(exercises)) {
+  for (const k of ['n', 't', 'r', 's', 'w', 'inc', 'rest', 'p', 'x', 'c']) if (e[k] == null) err(`exercises.json ${id}: missing "${k}"`);
+  if (!TYPES.includes(e.t)) err(`exercises.json ${id}: unknown type "${e.t}"`);
+  if (!Array.isArray(e.r) || e.r.length !== 2 || e.r[0] > e.r[1]) err(`exercises.json ${id}: "r" must be [min, max]`);
+  for (const m of [...(e.p || []), ...(e.x || [])]) if (!muscles[m]) err(`exercises.json ${id}: unknown muscle "${m}"`);
+}
+
+// 3) body map muscles
+for (const [view, list] of Object.entries(bodyMap.views)) {
+  for (const part of list) for (const m of part.muscles) if (!muscles[m]) err(`body-map.json ${view}/${part.name}: unknown muscle "${m}"`);
+}
+
+// 4) day types
+for (const [id, t] of Object.entries(dayTypes)) {
+  for (const k of ['name', 'short', 'icon', 'kind']) if (!t[k]) err(`day-types.json ${id}: missing "${k}"`);
+  for (const x of t.exercises || []) {
+    const ids = typeof x === 'string' ? [x] : [x.yes, x.no];
+    if (typeof x !== 'string' && !['hasBar', 'hasBench'].includes(x.flag)) err(`day-types.json ${id}: unknown flag "${x.flag}"`);
+    for (const e of ids) if (!exercises[e]) err(`day-types.json ${id}: unknown exercise "${e}"`);
+  }
+}
+for (const t of defaults.settings.template) if (!dayTypes[t]) err(`defaults.json: template uses unknown day type "${t}"`);
+
+// 5) phases: contiguous, covering weeks 1..totalWeeks, deloads inside the range
+let next = 1;
+for (const p of phases.phases) {
+  if (p.from !== next) err(`phases.json ${p.id}: starts at week ${p.from}, expected ${next}`);
+  next = p.to + 1;
+}
+if (next - 1 !== phases.totalWeeks) err(`phases.json: phases end at week ${next - 1} but totalWeeks is ${phases.totalWeeks}`);
+for (const w of phases.deloadWeeks) if (w < 1 || w > phases.totalWeeks) err(`phases.json: deload week ${w} outside 1..${phases.totalWeeks}`);
+
+// 6) content placeholders
+const known = new Set(['prot', 'height', 'maxDb', 'maxBar']);
+for (const [k, html] of Object.entries(content)) {
+  for (const m of html.matchAll(/\{\{(\w+)\}\}/g)) if (!known.has(m[1])) err(`content.json ${k}: unknown placeholder {{${m[1]}}}`);
+}
+
+if (errors.length) { console.error(errors.join('\n')); process.exit(1); }
+console.log(`OK: ${Object.keys(exercises).length} exercises, ${Object.keys(dayTypes).length} day types, ${phases.phases.length} phases.`);

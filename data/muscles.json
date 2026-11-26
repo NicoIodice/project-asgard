@@ -1,0 +1,19 @@
+{
+ "chest": "Chest",
+ "delts-front": "Front delts",
+ "delts-side": "Side delts",
+ "delts-rear": "Rear delts",
+ "traps": "Traps",
+ "biceps": "Biceps",
+ "triceps": "Triceps",
+ "forearms": "Forearms",
+ "abs": "Abs",
+ "obliques": "Obliques",
+ "lats": "Lats",
+ "upper-back": "Upper back",
+ "lower-back": "Lower back",
+ "glutes": "Glutes",
+ "quads": "Quads",
+ "hamstrings": "Hamstrings",
+ "calves": "Calves"
+}

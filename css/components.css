@@ -1,0 +1,18 @@
+.pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:.78rem;font-weight:600;background:var(--chip);border:1px solid var(--line)}
+.pill.deload{background:#5b3fd122;border-color:#7a62e6;color:#a998ff}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.chip{font-size:.75rem;padding:2px 8px;border-radius:999px;background:var(--chip);border:1px solid var(--line)}
+.chip.p{border-color:var(--mp);color:var(--mp)}
+.chip.s{border-color:var(--ms);color:var(--ms)}
+button.btn{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:9px;padding:7px 12px;font:inherit;font-weight:600;cursor:pointer}
+button.btn:hover{border-color:var(--accent2)}
+button.btn.primary{background:var(--accent2);border-color:var(--accent2);color:#fff}
+button.btn.small{padding:4px 9px;font-size:.85rem}
+input,select,textarea{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font:inherit}
+input[type=number]{width:80px}
+textarea{width:100%;min-height:60px}
+label.inline{display:inline-flex;gap:6px;align-items:center;margin-right:14px}
+table{width:100%;border-collapse:collapse;font-size:.92rem}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:.82rem;text-transform:uppercase;letter-spacing:.4px}
+.tscroll{overflow-x:auto}

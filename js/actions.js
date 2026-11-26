@@ -1,0 +1,163 @@
+/* User actions. Handlers are looked up by the element's data-act attribute (event delegation). */
+import { D } from './data.js';
+import { S, save, resetState, importState } from './state.js';
+import { ui } from './ui-state.js';
+import { TODAY, addDays, fmt, mondayOf, weekdayIndex } from './util/dates.js';
+import { $ } from './util/html.js';
+import { dayExercises, dayType } from './domain/plan.js';
+import { replay, stateOf } from './domain/progression.js';
+import { loadLabel, loadPlan } from './domain/plates.js';
+import { render, renderHeader, renderPlan } from './render.js';
+
+/* ---------- log helpers ---------- */
+function ensureLog(d) {
+  if (!S.logs[d]) S.logs[d] = { type: dayType(d), ex: {} };
+  if (!S.logs[d].ex) S.logs[d].ex = {};
+  S.logs[d].type = dayType(d);
+  return S.logs[d];
+}
+/** Drop a day's log if nothing meaningful is left in it. */
+function cleanLog(d) {
+  const L = S.logs[d];
+  if (L && !L.status && !L.note && (!L.ex || !Object.values(L.ex).some(e => e && (e.s || typeof e.w === 'number')))) delete S.logs[d];
+}
+const commit = () => { save(); render(); };
+
+/* ---------- click actions ---------- */
+const click = {
+  sel(el) { ui.sel = el.dataset.d; renderPlan(); },
+  wk(el) { ui.week = addDays(ui.week, Number(el.dataset.n)); ui.sel = ui.week; renderPlan(); },
+  today() { ui.sel = TODAY; ui.week = mondayOf(TODAY); renderPlan(); },
+
+  res(el) {
+    const d = el.dataset.d, id = el.dataset.id, L = ensureLog(d), cur = L.ex[id] || {};
+    const inp = document.querySelector(`input[data-act="w"][data-id="${id}"]`);
+    const w = inp && inp.value !== '' ? Number(inp.value) : undefined;
+    if (cur.s === el.dataset.s) delete cur.s;
+    else { cur.s = el.dataset.s; if (typeof w === 'number' && !isNaN(w)) cur.w = w; }
+    L.ex[id] = cur;
+    if (L.status === 'missed') delete L.status;
+    cleanLog(d); commit();
+  },
+  alldone(el) {
+    const d = el.dataset.d, L = ensureLog(d), st = replay(d);
+    delete L.status;
+    dayExercises(dayType(d)).forEach(id => {
+      const cur = L.ex[id] || {};
+      if (!cur.s) { cur.s = 'done'; if (typeof cur.w !== 'number') cur.w = stateOf(st, id).w; }
+      L.ex[id] = cur;
+    });
+    commit();
+  },
+  daymissed(el) {
+    const d = el.dataset.d, L = ensureLog(d);
+    if (L.status === 'missed') delete L.status; else L.status = 'missed';
+    cleanLog(d); commit();
+  },
+  simple(el) {
+    const d = el.dataset.d, L = ensureLog(d);
+    L.status = L.status === el.dataset.s ? undefined : el.dataset.s;
+    if (!L.status) delete L.status;
+    cleanLog(d); commit();
+  },
+  clearday(el) {
+    const d = el.dataset.d;
+    if (confirm('Clear everything logged on ' + fmt(d) + '?')) { delete S.logs[d]; commit(); }
+  },
+  unoverride(el) { delete S.overrides[el.dataset.d]; commit(); },
+
+  addbody() {
+    const dd = $('bDate').value, kg = parseFloat($('bKg').value), wa = parseFloat($('bWaist').value), ar = parseFloat($('bArm').value);
+    if (!dd || (isNaN(kg) && isNaN(wa) && isNaN(ar))) return;
+    let entry = S.body.find(b => b.d === dd);
+    if (!entry) { entry = { d: dd, kg: null, waist: null, arm: null }; S.body.push(entry); }
+    if (!isNaN(kg)) entry.kg = kg;
+    if (!isNaN(wa)) entry.waist = wa;
+    if (!isNaN(ar)) entry.arm = ar;
+    commit();
+  },
+  delbody(el) { S.body = S.body.filter(b => b.d !== el.dataset.d); commit(); },
+
+  kcaladj(el) { S.settings.kcalAdj = Number(S.settings.kcalAdj || 0) + Number(el.dataset.n); commit(); },
+  kcalreset() { S.settings.kcalAdj = 0; commit(); },
+
+  export() {
+    const blob = new Blob([JSON.stringify(S, null, 1)], { type: 'application/json' });
+    const u = URL.createObjectURL(blob), a = document.createElement('a');
+    a.href = u; a.download = `thor-plan-backup-${TODAY}.json`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(u), 1000);
+  },
+  reset() {
+    if (confirm('Delete ALL logs, weigh-ins and settings? Export a backup first if unsure.')) { resetState(); render(); }
+  }
+};
+
+/* ---------- change actions ---------- */
+const change = {
+  override(el) {
+    const d = el.dataset.d;
+    if (el.value === S.settings.template[weekdayIndex(d)]) delete S.overrides[d]; else S.overrides[d] = el.value;
+    if (S.logs[d]) S.logs[d].type = el.value;
+    commit();
+  },
+  /** Weight used: update the card in place instead of re-rendering the whole day. */
+  w(el) {
+    const d = el.dataset.d, id = el.dataset.id, v = parseFloat(el.value), L = ensureLog(d);
+    L.ex[id] = L.ex[id] || {};
+    if (isNaN(v)) delete L.ex[id].w; else L.ex[id].w = v;
+    cleanLog(d); save();
+    const card = el.closest('.ex'), ex = D.exercises[id];
+    if (card && !isNaN(v)) {
+      const lp = loadPlan(ex.t, v), ld = card.querySelector('.load'), rx = card.querySelector('.rx');
+      if (ld) {
+        ld.classList.toggle('bad', !lp.ok);
+        ld.textContent = (lp.txt ? '🏋 ' + lp.txt + ' · ' : '') + `range ${ex.r[0]}–${ex.r[1]}${ex.t === 'time' ? ' s' : ''} · rest ${ex.rest}`;
+      }
+      if (rx && ex.t !== 'time') rx.textContent = rx.textContent.replace(/ · .*$/, ' · ' + loadLabel(ex.t, v));
+    }
+  },
+  note(el) { const d = el.dataset.d, L = ensureLog(d); L.note = el.value; cleanLog(d); save(); },
+
+  set(el) {
+    const v = parseFloat(el.value);
+    if (isNaN(v)) return;
+    S.settings[el.dataset.k] = v;
+    if (el.dataset.k === 'height') S.settings.heightSet = true;
+    save(); renderHeader();
+  },
+  setsel(el) { S.settings[el.dataset.k] = el.value; save(); renderHeader(); },
+  setdate(el) { if (el.value) { S.settings.start = mondayOf(el.value); commit(); } },
+  chk(el) { S.settings[el.dataset.k] = el.checked; save(); renderHeader(); },
+  plate(el) { const v = parseInt(el.value, 10); S.settings.plates[el.dataset.k] = isNaN(v) ? 0 : Math.max(0, v); save(); },
+  tmpl(el) { S.settings.template[Number(el.dataset.i)] = el.value; save(); },
+  sw(el) {
+    const v = parseFloat(el.value);
+    if (isNaN(v)) delete S.settings.startWeights[el.dataset.id]; else S.settings.startWeights[el.dataset.id] = v;
+    save();
+  },
+  import(el) {
+    const f = el.files && el.files[0];
+    if (!f) return;
+    const r = new FileReader();
+    r.onload = () => {
+      try { importState(JSON.parse(r.result)); render(); alert('Backup imported.'); }
+      catch (err) { alert('That file is not a valid backup.'); }
+    };
+    r.readAsText(f);
+  }
+};
+
+const FORM_TAGS = new Set(['SELECT', 'INPUT', 'TEXTAREA']);
+
+export function bindActions() {
+  document.addEventListener('click', e => {
+    const el = e.target.closest('[data-act]');
+    if (!el || FORM_TAGS.has(el.tagName)) return;
+    click[el.dataset.act]?.(el);
+  });
+  document.addEventListener('change', e => {
+    const el = e.target, a = el.dataset && el.dataset.act;
+    if (a) change[a]?.(el);
+  });
+}

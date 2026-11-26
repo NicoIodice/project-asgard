@@ -1,0 +1,42 @@
+/* SETTINGS tab: profile, equipment flags, plates, weekly template, starting weights, backup. */
+import { D } from '../data.js';
+import { S } from '../state.js';
+import { $ } from '../util/html.js';
+import { usedExercises } from '../domain/plan.js';
+
+const LOAD_KIND = { db2: 'each dumbbell', db1: 'one dumbbell', bar: 'long bar' };
+
+export function renderSettings() {
+  const s = S.settings;
+  const dayOptions = sel => Object.entries(D.dayTypes).map(([k, v]) => `<option value="${k}"${sel === k ? ' selected' : ''}>${v.icon} ${v.short}</option>`).join('');
+  const tmpl = D.weekdays.map((wd, i) => `<label class="inline" style="margin-bottom:6px">${wd}<select data-act="tmpl" data-i="${i}">${dayOptions(s.template[i])}</select></label>`).join('');
+  const plates = Object.keys(s.plates).sort((a, b) => b - a).map(k => `<label class="inline">${k} kg × <input type="number" min="0" step="1" value="${s.plates[k]}" data-act="plate" data-k="${k}" style="width:64px"></label>`).join('');
+  const sw = usedExercises().filter(id => D.exercises[id].t !== 'time').map(id => {
+    const ex = D.exercises[id], v = typeof s.startWeights[id] === 'number' ? s.startWeights[id] : ex.w;
+    return `<tr><td>${ex.n}</td><td>${LOAD_KIND[ex.t] || 'extra load'}</td><td><input type="number" step="0.5" min="0" value="${v}" data-act="sw" data-id="${id}"> kg</td></tr>`;
+  }).join('');
+  $('tab-settings').innerHTML = `
+  <div class="grid2">
+    <div class="card"><h2>You</h2>
+      <div class="row"><label class="inline">Age <input type="number" value="${s.age}" data-act="set" data-k="age"></label>
+      <label class="inline">Height (cm) <input type="number" value="${s.height}" data-act="set" data-k="height"></label></div>
+      <div class="row" style="margin-top:8px"><label class="inline">Weight on 1 Aug <input type="number" step="0.1" value="${s.aug1Kg}" data-act="set" data-k="aug1Kg"></label></div>
+      <h3 style="margin-top:14px">Build phase strategy</h3>
+      <select data-act="setsel" data-k="buildMode">
+        <option value="bulk"${s.buildMode === 'bulk' ? ' selected' : ''}>Lean bulk (+300 kcal) — you can see the outline of your upper abs</option>
+        <option value="recomp"${s.buildMode === 'recomp' ? ' selected' : ''}>Recomp (maintenance) — still some belly fat</option></select>
+    </div>
+    <div class="card"><h2>Equipment</h2>
+      <label class="inline"><input type="checkbox" data-act="chk" data-k="hasBar"${s.hasBar ? ' checked' : ''}> I have a pull-up bar</label>
+      <label class="inline"><input type="checkbox" data-act="chk" data-k="hasBench"${s.hasBench ? ' checked' : ''}> I have a bench</label>
+      <h3 style="margin-top:12px">Plates (total count you own)</h3><div class="row">${plates}</div></div>
+  </div>
+  <div class="card"><h2>Weekly template</h2><p class="muted">Default day for each weekday. You can still change any single day on the Plan tab.</p><div>${tmpl}</div>
+    <label class="inline" style="margin-top:8px">Plan start (a Monday) <input type="date" value="${s.start}" data-act="setdate" data-k="start"></label></div>
+  <div class="card"><h2>Starting weights</h2><p class="muted">These are my estimates from what you told me (12 kg dumbbells, 18 kg bar). Correct them before your first session — progress is calculated from here.</p>
+    <div class="tscroll"><table><tr><th>Exercise</th><th>Load</th><th>Start</th></tr>${sw}</table></div></div>
+  <div class="card"><h2>Backup</h2><p class="muted">Your progress is saved in this browser only. If you move the file or change browser, export first and import there.</p>
+    <div class="row"><button class="btn" data-act="export">⬇ Export backup</button>
+    <label class="btn" style="display:inline-block">⬆ Import backup<input type="file" accept=".json" data-act="import" style="display:none"></label>
+    <button class="btn" data-act="reset" style="border-color:var(--bad)">Reset everything</button></div></div>`;
+}

@@ -1,0 +1,37 @@
+/* Plan calendar: weeks, phases, deloads, which day type a date has, which exercises it contains. */
+import { D } from '../data.js';
+import { S } from '../state.js';
+import { diffDays, weekdayIndex } from '../util/dates.js';
+
+export const weekNo = d => Math.floor(diffDays(S.settings.start, d) / 7) + 1;
+export const isDeload = d => D.phases.deloadWeeks.includes(weekNo(d));
+export const dayType = d => S.overrides[d] || S.settings.template[weekdayIndex(d)];
+export const dayTypeOf = id => D.dayTypes[id] || D.dayTypes.rest;
+
+export function phaseOf(d) {
+  const w = weekNo(d);
+  if (w < 1) return D.phases.before;
+  return D.phases.phases.find(p => w >= p.from && w <= p.to) || D.phases.after;
+}
+
+/** A phase value may depend on the build strategy: { bulk: x, recomp: y }. */
+const byMode = v => (v && !Array.isArray(v) && typeof v === 'object') ? v[S.settings.buildMode] : v;
+export const phaseKcal = p => byMode(p.kcal) ?? D.phases.defaults.kcal;
+export const phaseRate = p => byMode(p.rate) ?? D.phases.defaults.rate;
+
+/** Exercise ids of a day type, resolving equipment-dependent swaps (pull-up bar, bench). */
+export function dayExercises(typeId, settings = S.settings) {
+  const t = D.dayTypes[typeId];
+  if (!t || !t.exercises) return [];
+  return t.exercises.map(x => typeof x === 'string' ? x : (settings[x.flag] ? x.yes : x.no));
+}
+
+export const LIFT_TYPES = ['upperA', 'upperB', 'lowerA', 'lowerB'];
+
+/** Every exercise in the plan plus any that appear in the logs. */
+export function usedExercises() {
+  const set = new Set();
+  LIFT_TYPES.forEach(k => dayExercises(k).forEach(id => set.add(id)));
+  Object.values(S.logs).forEach(L => Object.keys((L && L.ex) || {}).forEach(id => { if (D.exercises[id]) set.add(id); }));
+  return [...set];
+}

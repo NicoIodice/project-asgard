@@ -1,0 +1,6 @@
+.chart{width:100%;height:auto}
+.chart .ln{fill:none;stroke:var(--accent2);stroke-width:2.5}
+.chart .ln2{fill:none;stroke:var(--accent);stroke-width:2;stroke-dasharray:5 4}
+.chart .pt{fill:var(--accent2)}
+.chart .ax{stroke:var(--line)}
+.chart text{fill:var(--muted);font-size:11px}
