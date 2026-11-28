@@ -50,6 +50,7 @@ for (const [id, t] of Object.entries(dayTypes)) {
     for (const e of ids) if (!exercises[e]) err(`day-types.json ${id}: unknown exercise "${e}"`);
   }
 }
+if (new Date(defaults.settings.start + 'T00:00:00Z').getUTCDay() !== 1) err(`defaults.json: settings.start ${defaults.settings.start} must be a Monday`);
 for (const t of defaults.settings.template) if (!dayTypes[t]) err(`defaults.json: template uses unknown day type "${t}"`);
 
 // 5) phases: contiguous, covering weeks 1..totalWeeks, deloads inside the range
