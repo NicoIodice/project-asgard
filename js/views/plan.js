@@ -17,7 +17,13 @@ const RESULTS = [['done', '✅ Done'], ['easy', '💪 Easy'], ['partial', '⚠�
 
 function timelineHTML() {
   const total = D.phases.totalWeeks, st = S.settings.start;
-  const segs = D.phases.phases.map(p => `<div style="flex:${p.to - p.from + 1};background:${p.color}" title="${p.name}: weeks ${p.from}–${p.to}">${p.name}</div>`).join('');
+  const short = { day: 'numeric', month: 'short' };
+  const segs = D.phases.phases.map(p => {
+    const tip = `${p.name} · weeks ${p.from}–${p.to} (${fmt(addDays(st, (p.from - 1) * 7), short)} – ${fmt(addDays(st, p.to * 7 - 1), short)})
+Training: ${p.train}
+Food: ${p.food}`;
+    return `<div tabindex="0" style="flex:${p.to - p.from + 1};background:${p.color}" data-tip="${esc(tip)}"><span>${p.name}</span></div>`;
+  }).join('');
   const pos = Math.max(0, Math.min(1, (diffDays(S.settings.start, TODAY) + 0.5) / (total * 7))) * 100;
   const long = { day: 'numeric', month: 'short', year: 'numeric' };
   return `<div class="timeline">${segs}<span class="now" style="left:${pos}%" title="Today"></span></div>

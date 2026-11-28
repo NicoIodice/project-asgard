@@ -1,6 +1,12 @@
 /* timeline */
-.timeline{display:flex;height:30px;border-radius:8px;overflow:hidden;position:relative;margin:8px 0 4px}
-.timeline div{display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700;color:#0c1016;white-space:nowrap;overflow:hidden}
+.timeline{display:flex;height:30px;position:relative;margin:8px 0 4px}
+.timeline div{position:relative;display:flex;align-items:center;justify-content:center;min-width:0;font-size:.75rem;font-weight:700;color:#0c1016;white-space:nowrap;cursor:help;outline-offset:2px}
+.timeline div:first-of-type{border-radius:8px 0 0 8px}.timeline div:last-of-type{border-radius:0 8px 8px 0}
+.timeline div span{overflow:hidden;text-overflow:ellipsis;padding:0 4px}
+/* hover / keyboard focus / tap hint: what the phase is about */
+.timeline div::after{content:attr(data-tip);position:absolute;top:calc(100% + 8px);left:0;z-index:10;width:min(320px,80vw);padding:10px 12px;border-radius:10px;background:var(--panel);color:var(--text);border:1px solid var(--line);box-shadow:0 8px 24px rgba(0,0,0,.35);font-size:.82rem;font-weight:400;line-height:1.45;white-space:pre-line;text-align:left;opacity:0;visibility:hidden;transform:translateY(-4px);transition:opacity .15s,transform .15s;pointer-events:none}
+.timeline div:nth-last-of-type(-n+2)::after{left:auto;right:0}
+.timeline div:hover::after,.timeline div:focus::after{opacity:1;visibility:visible;transform:none}
 .timeline .now{position:absolute;top:-4px;bottom:-4px;width:3px;background:var(--text);border-radius:2px}
 /* week strip */
 .weeknav{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
