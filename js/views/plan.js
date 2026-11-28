@@ -9,6 +9,9 @@ import { dayStatus, replay, stateOf } from '../domain/progression.js';
 import { loadLabel, loadPlan } from '../domain/plates.js';
 import { LEGEND, bodyMap, muscleChips } from '../ui/bodymap.js';
 import { howLinks } from '../ui/how-links.js';
+import { exerciseMedia } from '../ui/media.js';
+import { sessionCardClass, sessionCardHTML, sessionControlsHTML } from './session.js';
+import { clock } from '../domain/session.js';
 
 const RESULTS = [['done', '✅ Done'], ['easy', '💪 Easy'], ['partial', '⚠️ Missed reps'], ['skip', '⏭ Skipped']];
 
@@ -53,12 +56,14 @@ export function renderPlan() {
 }
 
 function dayHeaderHTML(d, typeId, t, p, dl) {
+  const practice = (S.logs[d] || {}).practice;
   const typeSel = `<select data-act="override" data-d="${d}">${Object.entries(D.dayTypes).map(([k, v]) => `<option value="${k}"${k === typeId ? ' selected' : ''}>${v.icon} ${v.name}</option>`).join('')}</select>
     ${S.overrides[d] ? `<button class="btn small" data-act="unoverride" data-d="${d}">Back to template</button>` : ''}`;
   return `<div class="card">
     <div class="row"><div><h2 style="margin:0">${t.icon} ${t.name}</h2>
       <div class="muted">${fmt(d, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })} · Week ${weekNo(d)} · <span style="color:${p.color}">${p.name}</span>
-      ${dl ? ' · <span class="pill deload">Deload: 2 sets, same weight, stop 3 reps before failure</span>' : ''}</div></div>
+      ${dl ? ' · <span class="pill deload">Deload: 2 sets, same weight, stop 3 reps before failure</span>' : ''}
+      ${practice ? ` · <span class="pill" title="Work ${clock(practice.work)} · rest ${clock(practice.rest)}">⏱ Practice ${clock(practice.sec)} · ${practice.sets} sets</span>` : ''}</div></div>
       <div class="right row"><span class="muted" style="font-size:.85rem">Change this day:</span>${typeSel}</div></div>`;
 }
 
@@ -90,6 +95,7 @@ function liftHTML(d, typeId, dl, L, stt, future) {
          <li>First exercise: 1 set × 8 at ~50% of the work weight, 1 set × 4 at ~75%.</li></ul></details>
        ${D.content.autoAdjust}
      </div></div>`;
+  html += sessionControlsHTML(d, future);
   ids.forEach((id, i) => { html += exerciseHTML(d, id, i, st, L, dl, future); });
   if (!future) html += `<div class="row" style="margin-top:10px">
       <button class="btn primary" data-act="alldone" data-d="${d}">✅ Mark the rest as done</button>
@@ -108,13 +114,15 @@ function exerciseHTML(d, id, i, st, L, dl, future) {
   const wInput = ex.t === 'time' ? '' : `<label class="inline" style="margin:0">Used <input type="number" step="0.5" min="0" value="${w}" data-act="w" data-d="${d}" data-id="${id}"${future ? ' disabled' : ''}> kg${ex.t === 'bw' ? ' extra' : ''}</label>`;
   const btns = future ? '<span class="muted" style="font-size:.85rem">Log it on the day.</span>' :
     RESULTS.map(([s, l]) => `<button class="o${e.s === s ? ' on' : ''}" data-s="${s}" data-act="res" data-d="${d}" data-id="${id}">${l}</button>`).join('');
-  return `<div class="ex st-${e.s || 'none'}">
+  return `<div class="ex st-${e.s || 'none'}${sessionCardClass(d, id)}" data-ex="${id}">
       <div class="ex-head"><div class="num">${i + 1}</div><div class="info">
         <h4 style="margin:0">${ex.n} ${howLinks(id)}</h4>
         <div class="rx">${nSets} × ${reps}${each}${ex.t !== 'time' ? ' · ' + loadLabel(ex.t, w) : ''}</div>
         <div class="load${lp.ok ? '' : ' bad'}">${lp.txt ? '🏋 ' + lp.txt + ' · ' : ''}range ${ex.r[0]}–${ex.r[1]}${ex.t === 'time' ? ' s' : ''} · rest ${ex.rest}</div>
         <div class="chips">${muscleChips(ex.p, ex.x)}</div>
       </div><div class="mini">${bodyMap(ex.p, ex.x, 96, false)}</div></div>
+      ${sessionCardHTML(d, id, nSets, ex.rest)}
+      ${exerciseMedia(id)}
       <div class="why${x.warn ? ' warn' : ''}">${x.n ? '↗ ' : ''}${esc(x.why)}</div>
       <details><summary>How to do it</summary><ol>${ex.c.map(c => `<li>${esc(c)}</li>`).join('')}</ol>${ex.alt ? `<div class="muted" style="font-size:.85rem">💡 ${esc(ex.alt)}</div>` : ''}</details>
       <div class="logrow">${wInput}${btns}</div></div>`;

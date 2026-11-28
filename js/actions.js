@@ -6,8 +6,9 @@ import { TODAY, addDays, fmt, mondayOf, weekdayIndex } from './util/dates.js';
 import { $ } from './util/html.js';
 import { dayExercises, dayType } from './domain/plan.js';
 import { replay, stateOf } from './domain/progression.js';
+import * as practice from './domain/session.js';
 import { loadLabel, loadPlan } from './domain/plates.js';
-import { render, renderHeader, renderPlan } from './render.js';
+import { render, renderHeader, renderPlan, setTab } from './render.js';
 
 /* ---------- log helpers ---------- */
 function ensureLog(d) {
@@ -19,9 +20,11 @@ function ensureLog(d) {
 /** Drop a day's log if nothing meaningful is left in it. */
 function cleanLog(d) {
   const L = S.logs[d];
-  if (L && !L.status && !L.note && (!L.ex || !Object.values(L.ex).some(e => e && (e.s || typeof e.w === 'number')))) delete S.logs[d];
+  if (L && !L.status && !L.note && !L.practice && (!L.ex || !Object.values(L.ex).some(e => e && (e.s || typeof e.w === 'number')))) delete S.logs[d];
 }
 const commit = () => { save(); render(); };
+/** Scroll the highlighted exercise card into view after a render. */
+const focusActive = () => document.querySelector('.ex-active')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
 
 /* ---------- click actions ---------- */
 const click = {
@@ -80,6 +83,37 @@ const click = {
 
   kcaladj(el) { S.settings.kcalAdj = Number(S.settings.kcalAdj || 0) + Number(el.dataset.n); commit(); },
   kcalreset() { S.settings.kcalAdj = 0; commit(); },
+
+  /* ----- practice session (timers) ----- */
+  'sess-start'(el) {
+    ui.sel = el.dataset.d; ui.week = mondayOf(ui.sel);
+    practice.startSession(el.dataset.d); commit();
+  },
+  'sess-activate'(el) { practice.activate(el.dataset.id); commit(); focusActive(); },
+  'sess-startset'() { practice.startSet(); commit(); },
+  'sess-endset'() { practice.endSet(); commit(); },
+  'sess-rest-set'() { practice.startRest('rest-set'); commit(); },
+  'sess-rest-ex'() { practice.startRest('rest-ex'); commit(); },
+  'sess-finish-ex'() { practice.finishExercise(); commit(); },
+  'sess-next'() {
+    const s = practice.session(); if (!s) return;
+    const next = practice.nextExerciseId(dayExercises(dayType(s.d)));
+    if (next) practice.activate(next);
+    else if (s.ex) practice.activate(null);
+    commit(); focusActive();
+  },
+  'sess-goto'() {
+    const s = practice.session(); if (!s) return;
+    ui.sel = s.d; ui.week = mondayOf(s.d);
+    setTab('plan'); focusActive();
+  },
+  'sess-finish'() {
+    const s = practice.session(); if (!s) return;
+    if (!confirm('Finish this practice?')) return;
+    const d = s.d, summary = practice.finishSession();
+    ensureLog(d).practice = summary;
+    commit();
+  },
 
   export() {
     const blob = new Blob([JSON.stringify(S, null, 1)], { type: 'application/json' });

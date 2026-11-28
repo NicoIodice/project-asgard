@@ -33,6 +33,7 @@ for (const [id, e] of Object.entries(exercises)) {
   if (!TYPES.includes(e.t)) err(`exercises.json ${id}: unknown type "${e.t}"`);
   if (!Array.isArray(e.r) || e.r.length !== 2 || e.r[0] > e.r[1]) err(`exercises.json ${id}: "r" must be [min, max]`);
   for (const m of [...(e.p || []), ...(e.x || [])]) if (!muscles[m]) err(`exercises.json ${id}: unknown muscle "${m}"`);
+  for (const img of e.images || []) if (!fs.existsSync(path.join(root, img))) err(`exercises.json ${id}: missing image ${img} (run node scripts/fetch-images.mjs)`);
 }
 
 // 3) body map muscles

@@ -34,9 +34,10 @@ js/                        ES modules, entry point main.js
   state.js  ui-state.js    persistent state (localStorage) / transient UI state (tab, selected day)
   render.js  actions.js    render the header + active tab / click and change handlers (event delegation)
   util/                    dates.js, html.js (escape, placeholders, error banner)
-  domain/                  pure plan logic, no DOM: plan, plates, progression, body, nutrition
-  ui/                      bodymap.js (SVG + muscle chips), how-links.js
-  views/                   one renderer per tab: plan, progress, food, goal, library, gear, settings, header
+  domain/                  pure plan logic, no DOM: plan, plates, progression, body, nutrition, session (practice timers)
+  ui/                      bodymap.js (SVG + muscle chips), how-links.js, media.js (start/end photos)
+  views/                   one renderer per tab: plan, progress, food, goal, library, gear, settings, header,
+                           plus session.js (practice timers, floating bar, 250 ms ticker)
 data/
   exercises.json           every exercise: sets/reps range, start weight, cues, muscles, how-to search term
   day-types.json           Upper A/B, Lower A/B, football, recovery, rest (with bar/bench swaps)
@@ -44,7 +45,9 @@ data/
   defaults.json            default settings for a fresh install
   muscles.json  body-map.json  weekdays.json
   content.json             long static text blocks (nutrition, goal, equipment, mobility) with {{placeholders}}
-scripts/validate.mjs       data sanity checks
+assets/exercises/<id>/     start.jpg + end.jpg for every exercise (self-hosted)
+scripts/validate.mjs       data sanity checks (also checks that every image exists)
+scripts/fetch-images.mjs   re-downloads the exercise photos listed in data/exercises.json
 archive/original/          the original single-file workout-plan.html, kept for reference
 ```
 
@@ -58,3 +61,15 @@ archive/original/          the original single-file workout-plan.html, kept for 
 ## Saved data
 
 Stored under the `thorPlan2027.v1` localStorage key, the same key the original single-file version used, so existing progress carries over as long as the page is opened from the same origin. Browsers keep `file://` and `http://localhost` data separate, so use Settings → Export backup in the old page and Import backup in the new one if you are moving over.
+
+## Practice mode
+
+On a lift day (not football / recovery / rest, not future days) press **▶ Start practice**. A floating bar with the total time stays visible on every tab. Then, per exercise: pick it (its card is highlighted), **Start set** → **End set**, optionally **Rest between sets** (a timer against the exercise's rest range; turns green when you reach it, with a short beep), and **Finish exercise** → **Rest before next exercise** → **Next exercise**. Nothing advances on its own. **Finish** stores a summary (total / work / rest time, sets) on that day. The session survives a reload.
+
+## Exercise photos
+
+Start/end photos come from [free-exercise-db](https://github.com/yuhonas/free-exercise-db) (Unlicense, public domain) and are stored in `assets/exercises/`. To change one, edit its `imgSrc` in `data/exercises.json`, delete the old files and run `node scripts/fetch-images.mjs`.
+
+## Publishing on GitHub Pages
+
+Repository → **Settings → Pages → Build and deployment → Source: Deploy from a branch → Branch `main`, folder `/ (root)` → Save.** The site appears at `https://<user>.github.io/project-asgard/` after about a minute. All paths in the app are relative, so it works under that sub-path.

@@ -23,7 +23,12 @@
    "Pause 1 s on the floor, then press up and slightly in. Shoulder blades squeezed back."
   ],
   "alt": "With a bench → Dumbbell bench press (switch it on in Settings).",
-  "q": "dumbbell floor press"
+  "q": "dumbbell floor press",
+  "imgSrc": "Dumbbell_Floor_Press",
+  "images": [
+   "assets/exercises/db_floor_press/start.jpg",
+   "assets/exercises/db_floor_press/end.jpg"
+  ]
  },
  "db_bench_press": {
   "n": "Dumbbell bench press",
@@ -48,7 +53,12 @@
    "Lower to the sides of your chest with a deep stretch.",
    "Press up and slightly in."
   ],
-  "q": "dumbbell bench press"
+  "q": "dumbbell bench press",
+  "imgSrc": "Dumbbell_Bench_Press",
+  "images": [
+   "assets/exercises/db_bench_press/start.jpg",
+   "assets/exercises/db_bench_press/end.jpg"
+  ]
  },
  "db_row": {
   "n": "One-arm dumbbell row",
@@ -77,7 +87,12 @@
    "Squeeze 1 s at the top, lower slowly to a full stretch."
   ],
   "alt": "Your plan had no back work — this is the #1 fix for the Thor V-shape.",
-  "q": "one arm dumbbell row"
+  "q": "one arm dumbbell row",
+  "imgSrc": "One-Arm_Dumbbell_Row",
+  "images": [
+   "assets/exercises/db_row/start.jpg",
+   "assets/exercises/db_row/end.jpg"
+  ]
  },
  "db_shoulder_press": {
   "n": "Seated dumbbell shoulder press",
@@ -103,7 +118,12 @@
    "Start with the dumbbells at ear height, palms forward.",
    "Press up without banging them together; ribs down, no big arch."
   ],
-  "q": "seated dumbbell shoulder press"
+  "q": "seated dumbbell shoulder press",
+  "imgSrc": "Dumbbell_Shoulder_Press",
+  "images": [
+   "assets/exercises/db_shoulder_press/start.jpg",
+   "assets/exercises/db_shoulder_press/end.jpg"
+  ]
  },
  "db_incline_press": {
   "n": "Incline dumbbell press",
@@ -128,7 +148,12 @@
    "Lower to the upper chest, elbows slightly tucked.",
    "Press up — this builds the upper-chest \"shelf\"."
   ],
-  "q": "incline dumbbell press"
+  "q": "incline dumbbell press",
+  "imgSrc": "Incline_Dumbbell_Press",
+  "images": [
+   "assets/exercises/db_incline_press/start.jpg",
+   "assets/exercises/db_incline_press/end.jpg"
+  ]
  },
  "feet_elev_pushup": {
   "n": "Feet-elevated push-up",
@@ -155,7 +180,12 @@
    "This angle hits the upper chest — the Thor \"shelf\"."
   ],
   "alt": "At 15 reps the page adds load: wear a backpack with plates (+2 kg steps).",
-  "q": "decline push up feet elevated"
+  "q": "decline push up feet elevated",
+  "imgSrc": "Push-Ups_With_Feet_Elevated",
+  "images": [
+   "assets/exercises/feet_elev_pushup/start.jpg",
+   "assets/exercises/feet_elev_pushup/end.jpg"
+  ]
  },
  "lateral_raise": {
   "n": "Lateral raise",
@@ -179,7 +209,12 @@
    "Raise out to the sides to shoulder height, lead with the elbows.",
    "Lower in 2–3 s. Light weight, strict form: this gives the wide, \"capped\" shoulders."
   ],
-  "q": "dumbbell lateral raise"
+  "q": "dumbbell lateral raise",
+  "imgSrc": "Side_Lateral_Raise",
+  "images": [
+   "assets/exercises/lateral_raise/start.jpg",
+   "assets/exercises/lateral_raise/end.jpg"
+  ]
  },
  "oh_triceps": {
   "n": "Overhead triceps extension",
@@ -201,7 +236,12 @@
    "Elbows point forward and stay narrow.",
    "Deep stretch, then extend fully. The long head is most of your arm size."
   ],
-  "q": "seated overhead dumbbell triceps extension"
+  "q": "seated overhead dumbbell triceps extension",
+  "imgSrc": "Seated_Triceps_Press",
+  "images": [
+   "assets/exercises/oh_triceps/start.jpg",
+   "assets/exercises/oh_triceps/end.jpg"
+  ]
  },
  "couch_dips": {
   "n": "Couch dips",
@@ -226,7 +266,12 @@
    "Lower until the elbows are ~90°, shoulders down and back.",
    "Harder versions: straight legs → feet on a chair → plate on your lap."
   ],
-  "q": "bench dips triceps"
+  "q": "bench dips triceps",
+  "imgSrc": "Bench_Dips",
+  "images": [
+   "assets/exercises/couch_dips/start.jpg",
+   "assets/exercises/couch_dips/end.jpg"
+  ]
  },
  "plank": {
   "n": "Plank",
@@ -251,7 +296,12 @@
    "Tuck the pelvis slightly, breathe normally.",
    "At 60 s: switch to an RKC plank (pull elbows towards toes, maximum tension) for 20–30 s."
   ],
-  "q": "forearm plank"
+  "q": "forearm plank",
+  "imgSrc": "Plank",
+  "images": [
+   "assets/exercises/plank/start.jpg",
+   "assets/exercises/plank/end.jpg"
+  ]
  },
  "pullup": {
   "n": "Pull-up",
@@ -278,7 +328,12 @@
    "From a dead hang, pull your chest to the bar, elbows down to the ribs.",
    "Can't do 5 yet? Jump up and lower yourself in 3–5 s (negatives) for the same sets."
   ],
-  "q": "pull up"
+  "q": "pull up",
+  "imgSrc": "Pullups",
+  "images": [
+   "assets/exercises/pullup/start.jpg",
+   "assets/exercises/pullup/end.jpg"
+  ]
  },
  "db_bent_row": {
   "n": "Bent-over row (2 dumbbells)",
@@ -306,7 +361,12 @@
    "Lower under control."
   ],
   "alt": "With a pull-up bar → Pull-ups (switch it on in Settings).",
-  "q": "bent over dumbbell row"
+  "q": "bent over dumbbell row",
+  "imgSrc": "Bent_Over_Two-Dumbbell_Row",
+  "images": [
+   "assets/exercises/db_bent_row/start.jpg",
+   "assets/exercises/db_bent_row/end.jpg"
+  ]
  },
  "db_pullover": {
   "n": "Dumbbell pullover",
@@ -332,7 +392,12 @@
    "Hold one dumbbell over your chest, arms slightly bent.",
    "Lower behind your head to a deep stretch, pull it back over your chest."
   ],
-  "q": "dumbbell pullover"
+  "q": "dumbbell pullover",
+  "imgSrc": "Bent-Arm_Dumbbell_Pullover",
+  "images": [
+   "assets/exercises/db_pullover/start.jpg",
+   "assets/exercises/db_pullover/end.jpg"
+  ]
  },
  "arnold_press": {
   "n": "Arnold press",
@@ -358,7 +423,12 @@
    "Rotate palms forward as you press up.",
    "Reverse the rotation on the way down."
   ],
-  "q": "arnold press"
+  "q": "arnold press",
+  "imgSrc": "Arnold_Dumbbell_Press",
+  "images": [
+   "assets/exercises/arnold_press/start.jpg",
+   "assets/exercises/arnold_press/end.jpg"
+  ]
  },
  "db_fly": {
   "n": "Floor dumbbell fly",
@@ -382,7 +452,12 @@
    "Open wide until your elbows touch the floor.",
    "\"Hug a tree\" to bring them back; squeeze the chest."
   ],
-  "q": "dumbbell floor fly"
+  "q": "dumbbell floor fly",
+  "imgSrc": "Dumbbell_Flyes",
+  "images": [
+   "assets/exercises/db_fly/start.jpg",
+   "assets/exercises/db_fly/end.jpg"
+  ]
  },
  "rear_delt_fly": {
   "n": "Bent-over rear-delt fly",
@@ -407,7 +482,12 @@
    "Raise the dumbbells out to the sides, pinkies up.",
    "Pause, lower slowly. Rear delts make the shoulders look round from every angle."
   ],
-  "q": "bent over rear delt fly dumbbell"
+  "q": "bent over rear delt fly dumbbell",
+  "imgSrc": "Seated_Bent-Over_Rear_Delt_Raise",
+  "images": [
+   "assets/exercises/rear_delt_fly/start.jpg",
+   "assets/exercises/rear_delt_fly/end.jpg"
+  ]
  },
  "db_curl": {
   "n": "Dumbbell curl",
@@ -431,7 +511,12 @@
    "Curl and turn the pinky up at the top.",
    "Lower in 2–3 s — no swinging."
   ],
-  "q": "dumbbell bicep curl supination"
+  "q": "dumbbell bicep curl supination",
+  "imgSrc": "Dumbbell_Bicep_Curl",
+  "images": [
+   "assets/exercises/db_curl/start.jpg",
+   "assets/exercises/db_curl/end.jpg"
+  ]
  },
  "hammer_curl": {
   "n": "Hammer curl",
@@ -454,7 +539,12 @@
    "Curl up across the body or straight up.",
    "Builds the brachialis: thicker arms seen from the front."
   ],
-  "q": "hammer curl"
+  "q": "hammer curl",
+  "imgSrc": "Hammer_Curls",
+  "images": [
+   "assets/exercises/hammer_curl/start.jpg",
+   "assets/exercises/hammer_curl/end.jpg"
+  ]
  },
  "bar_shrug": {
   "n": "Shrug (long bar)",
@@ -478,7 +568,12 @@
    "Shrug straight up towards your ears, hold 1 s.",
    "No rolling. Traps create the Thor neck-to-shoulder line."
   ],
-  "q": "barbell shrug"
+  "q": "barbell shrug",
+  "imgSrc": "Barbell_Shrug",
+  "images": [
+   "assets/exercises/bar_shrug/start.jpg",
+   "assets/exercises/bar_shrug/end.jpg"
+  ]
  },
  "back_squat": {
   "n": "Back squat (long bar)",
@@ -505,7 +600,12 @@
    "Brace, sit down between your hips to at least parallel.",
    "Drive up through the whole foot; knees follow the toes."
   ],
-  "q": "barbell back squat"
+  "q": "barbell back squat",
+  "imgSrc": "Barbell_Full_Squat",
+  "images": [
+   "assets/exercises/back_squat/start.jpg",
+   "assets/exercises/back_squat/end.jpg"
+  ]
  },
  "bulgarian": {
   "n": "Bulgarian split squat",
@@ -531,7 +631,12 @@
    "Drop the back knee straight down; a slight forward lean = more glutes.",
    "The best home leg builder: it needs far less weight than squats."
   ],
-  "q": "dumbbell bulgarian split squat"
+  "q": "dumbbell bulgarian split squat",
+  "imgSrc": "Split_Squat_with_Dumbbells",
+  "images": [
+   "assets/exercises/bulgarian/start.jpg",
+   "assets/exercises/bulgarian/end.jpg"
+  ]
  },
  "rdl": {
   "n": "Romanian deadlift (long bar)",
@@ -557,7 +662,12 @@
    "Push the hips back; the bar slides down your thighs until the hamstrings stretch.",
    "Back flat the whole time; squeeze the glutes to stand up."
   ],
-  "q": "barbell romanian deadlift"
+  "q": "barbell romanian deadlift",
+  "imgSrc": "Romanian_Deadlift",
+  "images": [
+   "assets/exercises/rdl/start.jpg",
+   "assets/exercises/rdl/end.jpg"
+  ]
  },
  "hip_thrust": {
   "n": "Hip thrust (long bar)",
@@ -581,7 +691,12 @@
    "Drive the hips up until your body is a table top, chin tucked.",
    "Hold 1 s at the top."
   ],
-  "q": "barbell hip thrust"
+  "q": "barbell hip thrust",
+  "imgSrc": "Barbell_Hip_Thrust",
+  "images": [
+   "assets/exercises/hip_thrust/start.jpg",
+   "assets/exercises/hip_thrust/end.jpg"
+  ]
  },
  "calf_single": {
   "n": "Single-leg calf raise",
@@ -604,7 +719,12 @@
    "2 s stretch at the bottom, 1 s squeeze at the top.",
    "Calves grow with full range and slow reps."
   ],
-  "q": "single leg calf raise on step dumbbell"
+  "q": "single leg calf raise on step dumbbell",
+  "imgSrc": "Standing_Dumbbell_Calf_Raise",
+  "images": [
+   "assets/exercises/calf_single/start.jpg",
+   "assets/exercises/calf_single/end.jpg"
+  ]
  },
  "leg_raise": {
   "n": "Lying leg raise",
@@ -628,7 +748,12 @@
    "Raise straight legs to vertical, lift the hips slightly at the top.",
    "Lower slowly without arching. With a pull-up bar: hanging knee raises."
   ],
-  "q": "lying leg raise"
+  "q": "lying leg raise",
+  "imgSrc": "Flat_Bench_Lying_Leg_Raise",
+  "images": [
+   "assets/exercises/leg_raise/start.jpg",
+   "assets/exercises/leg_raise/end.jpg"
+  ]
  },
  "deadlift": {
   "n": "Deadlift (long bar)",
@@ -657,7 +782,12 @@
    "Bar over mid-foot, hips back, chest up, back flat; push the floor away.",
    "Lock out with the glutes; don't lean back."
   ],
-  "q": "barbell deadlift"
+  "q": "barbell deadlift",
+  "imgSrc": "Barbell_Deadlift",
+  "images": [
+   "assets/exercises/deadlift/start.jpg",
+   "assets/exercises/deadlift/end.jpg"
+  ]
  },
  "goblet_squat": {
   "n": "Goblet squat",
@@ -683,7 +813,12 @@
    "Heels on a 2–3 cm plate or book for depth.",
    "Elbows inside the knees at the bottom, chest tall."
   ],
-  "q": "goblet squat"
+  "q": "goblet squat",
+  "imgSrc": "Goblet_Squat",
+  "images": [
+   "assets/exercises/goblet_squat/start.jpg",
+   "assets/exercises/goblet_squat/end.jpg"
+  ]
  },
  "reverse_lunge": {
   "n": "Reverse lunge",
@@ -710,7 +845,12 @@
    "Step back, lower the back knee close to the floor.",
    "Push through the front heel to return. Knee-friendly."
   ],
-  "q": "dumbbell reverse lunge"
+  "q": "dumbbell reverse lunge",
+  "imgSrc": "Dumbbell_Rear_Lunge",
+  "images": [
+   "assets/exercises/reverse_lunge/start.jpg",
+   "assets/exercises/reverse_lunge/end.jpg"
+  ]
  },
  "sl_rdl": {
   "n": "Single-leg Romanian deadlift",
@@ -737,7 +877,12 @@
    "Hinge forward, back leg goes straight back, hips square.",
    "Return by squeezing the glute. Great for football knees and balance."
   ],
-  "q": "single leg romanian deadlift dumbbell"
+  "q": "single leg romanian deadlift dumbbell",
+  "imgSrc": "Kettlebell_One-Legged_Deadlift",
+  "images": [
+   "assets/exercises/sl_rdl/start.jpg",
+   "assets/exercises/sl_rdl/end.jpg"
+  ]
  },
  "seated_calf": {
   "n": "Seated calf raise",
@@ -759,7 +904,12 @@
    "Long bar across the knees with a towel.",
    "Full stretch, full rise, slow."
   ],
-  "q": "seated calf raise at home"
+  "q": "seated calf raise at home",
+  "imgSrc": "Barbell_Seated_Calf_Raise",
+  "images": [
+   "assets/exercises/seated_calf/start.jpg",
+   "assets/exercises/seated_calf/end.jpg"
+  ]
  },
  "squat_jump": {
   "n": "Squat jump",
@@ -783,7 +933,12 @@
    "Full rest between sets; quality over fatigue.",
    "Keeps the footballer / b-boy power while you get stronger."
   ],
-  "q": "squat jump"
+  "q": "squat jump",
+  "imgSrc": "Freehand_Jump_Squat",
+  "images": [
+   "assets/exercises/squat_jump/start.jpg",
+   "assets/exercises/squat_jump/end.jpg"
+  ]
  },
  "side_plank": {
   "n": "Side plank",
@@ -809,6 +964,11 @@
    "Hips high, don't sag.",
    "At 45 s: lift the top leg or add a hip dip."
   ],
-  "q": "side plank"
+  "q": "side plank",
+  "imgSrc": "Side_Bridge",
+  "images": [
+   "assets/exercises/side_plank/start.jpg",
+   "assets/exercises/side_plank/end.jpg"
+  ]
  }
 }
