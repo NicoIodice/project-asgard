@@ -727,6 +727,36 @@
    "assets/exercises/calf_single/end.jpg"
   ]
  },
+ "db_crunch": {
+  "n": "Weighted crunch",
+  "t": "db1",
+  "r": [
+   10,
+   15
+  ],
+  "s": 3,
+  "w": 4,
+  "inc": 2,
+  "rest": "60 s",
+  "p": [
+   "abs"
+  ],
+  "x": [
+   "obliques"
+  ],
+  "c": [
+   "Lie on the mat, knees bent, feet flat. Hold one dumbbell on your upper chest with both hands.",
+   "Curl your ribs towards your hips: shoulder blades off the floor, lower back stays down.",
+   "Pause 1 s and squeeze, lower slowly. Chin off the chest; it's a short movement, not a sit-up."
+  ],
+  "alt": "Photo shows the bodyweight version; hold the dumbbell on your chest.",
+  "q": "dumbbell weighted crunch",
+  "imgSrc": "Crunches",
+  "images": [
+   "assets/exercises/db_crunch/start.jpg",
+   "assets/exercises/db_crunch/end.jpg"
+  ]
+ },
  "leg_raise": {
   "n": "Lying leg raise",
   "t": "bw",
@@ -939,6 +969,37 @@
   "images": [
    "assets/exercises/squat_jump/start.jpg",
    "assets/exercises/squat_jump/end.jpg"
+  ]
+ },
+ "russian_twist": {
+  "n": "Russian twist (dumbbell)",
+  "t": "db1",
+  "r": [
+   8,
+   12
+  ],
+  "s": 3,
+  "w": 2,
+  "inc": 2,
+  "each": "side",
+  "rest": "60 s",
+  "p": [
+   "obliques"
+  ],
+  "x": [
+   "abs"
+  ],
+  "c": [
+   "Sit on the mat, knees bent, heels down (tuck your feet under the couch if needed). Lean back to about 45°, back straight.",
+   "Hold one dumbbell by both ends at chest height and rotate your shoulders, not just your arms, until the dumbbell is beside your hip.",
+   "Controlled pace, no swinging. Keep it light: the goal is a strong, tight waist, not a wider one."
+  ],
+  "alt": "Photo shows a plate; a dumbbell held by both ends works the same.",
+  "q": "dumbbell russian twist",
+  "imgSrc": "Russian_Twist",
+  "images": [
+   "assets/exercises/russian_twist/start.jpg",
+   "assets/exercises/russian_twist/end.jpg"
   ]
  },
  "side_plank": {

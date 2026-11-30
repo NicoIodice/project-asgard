@@ -14,8 +14,8 @@
      "db_pullover", "arnold_press", "db_fly", "rear_delt_fly", "db_curl", "hammer_curl", "bar_shrug"
    ] },
  "lowerA": { "name": "Lower A — Squat + Glutes", "short": "Lower A", "icon": "🦵", "kind": "lift",
-   "exercises": ["back_squat", "bulgarian", "rdl", "hip_thrust", "calf_single", "leg_raise"] },
+   "exercises": ["back_squat", "bulgarian", "rdl", "hip_thrust", "calf_single", "db_crunch", "leg_raise"] },
  "lowerB": { "name": "Lower B — Deadlift + Power", "short": "Lower B", "icon": "🏋️", "kind": "lift",
-   "exercises": ["squat_jump", "deadlift", "goblet_squat", "reverse_lunge", "sl_rdl", "seated_calf", "side_plank"] },
+   "exercises": ["squat_jump", "deadlift", "goblet_squat", "reverse_lunge", "sl_rdl", "seated_calf", "russian_twist", "side_plank"] },
  "rest": { "name": "Rest", "short": "Rest", "icon": "😴", "kind": "rest" }
 }
