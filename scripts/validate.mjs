@@ -25,6 +25,7 @@ const phases = read('data/phases.json');
 const bodyMap = read('data/body-map.json');
 const defaults = read('data/defaults.json');
 const content = read('data/content.json');
+const mobility = read('data/mobility.json');
 
 // 2) exercises
 const TYPES = ['db2', 'db1', 'bar', 'bw', 'time'];
@@ -34,6 +35,13 @@ for (const [id, e] of Object.entries(exercises)) {
   if (!Array.isArray(e.r) || e.r.length !== 2 || e.r[0] > e.r[1]) err(`exercises.json ${id}: "r" must be [min, max]`);
   for (const m of [...(e.p || []), ...(e.x || [])]) if (!muscles[m]) err(`exercises.json ${id}: unknown muscle "${m}"`);
   for (const img of e.images || []) if (!fs.existsSync(path.join(root, img))) err(`exercises.json ${id}: missing image ${img} (run node scripts/fetch-images.mjs)`);
+}
+
+// 2b) mobility routine
+for (const [id, m] of Object.entries(mobility)) {
+  for (const k of ['n', 'd']) if (!m[k]) err(`mobility.json ${id}: missing "${k}"`);
+  if (m.imgSrc && !m.images) err(`mobility.json ${id}: "imgSrc" needs "images"`);
+  for (const img of m.images || []) if (!fs.existsSync(path.join(root, img))) err(`mobility.json ${id}: missing image ${img} (run node scripts/fetch-images.mjs)`);
 }
 
 // 3) body map muscles
@@ -69,4 +77,4 @@ for (const [k, html] of Object.entries(content)) {
 }
 
 if (errors.length) { console.error(errors.join('\n')); process.exit(1); }
-console.log(`OK: ${Object.keys(exercises).length} exercises, ${Object.keys(dayTypes).length} day types, ${phases.phases.length} phases.`);
+console.log(`OK: ${Object.keys(exercises).length} exercises, ${Object.keys(mobility).length} mobility moves, ${Object.keys(dayTypes).length} day types, ${phases.phases.length} phases.`);

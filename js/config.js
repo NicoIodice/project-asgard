@@ -12,6 +12,7 @@ export const DATA_FILES = {
   exercises: 'data/exercises.json',
   dayTypes: 'data/day-types.json',
   phases: 'data/phases.json',
+  mobility: 'data/mobility.json',
   content: 'data/content.json'
 };
 

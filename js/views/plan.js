@@ -9,7 +9,7 @@ import { dayStatus, replay, stateOf } from '../domain/progression.js';
 import { loadLabel, loadPlan } from '../domain/plates.js';
 import { LEGEND, bodyMap, muscleChips } from '../ui/bodymap.js';
 import { howLinks } from '../ui/how-links.js';
-import { exerciseMedia } from '../ui/media.js';
+import { exerciseMedia, mobilityRoutine } from '../ui/media.js';
 import { sessionCardClass, sessionCardHTML, sessionControlsHTML } from './session.js';
 import { clock } from '../domain/session.js';
 
@@ -148,14 +148,14 @@ function nonLiftHTML(typeId, p, d, L, stt, future) {
   else if (typeId === 'recovery') body = `<div class="grid2" style="margin-top:12px"><div>
      <h3>🚴 Bike ${cut ? '35–40' : '30'} min, Zone 2</h3>
      <p>Easy pace — you can talk in full sentences. Heart rate about <b>108–126 bpm</b> (60–70% of ~180 max at 40).</p>
-     <h3>🧘 Mobility, 10 min (on your mat)</h3>${D.content.mobility}</div>
+     <h3>🧘 Mobility, 10 min (on your mat)</h3>${mobilityRoutine()}</div>
      <div>${bodyMap(['quads', 'calves'], ['glutes', 'hamstrings'], 180, true)}${LEGEND}</div></div>`;
   else body = `<div style="margin-top:12px"><h3>😴 Rest day</h3><ul class="tight">
      <li>Walk 30–45 min — aim for <b>${cut ? '10,000' : '8,000'} steps</b> today.</li>
      <li>Optional: the 10-min mobility routine below.</li>
      <li>Sleep 7–9 h. Muscle is built on rest days, not in the session.</li>
      <li>Eat the same protein as on training days; fewer carbs is fine.</li></ul>
-     <details><summary>Mobility routine</summary>${D.content.mobility}</details></div>`;
+     <details><summary>Mobility routine</summary>${mobilityRoutine()}</details></div>`;
   if (!future) body += `<div class="row" style="margin-top:12px">
      <button class="btn ${stt === 'done' ? 'primary' : ''}" data-act="simple" data-s="done" data-d="${d}">✅ Done</button>
      <button class="btn ${stt === 'missed' ? 'primary' : ''}" data-act="simple" data-s="missed" data-d="${d}">❌ Not done</button>

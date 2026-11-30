@@ -1,0 +1,71 @@
+{
+ "couch_stretch": {
+  "n": "Couch stretch",
+  "d": "(knee on the couch cushion, foot up the back) — hip flexors/quads, 45 s per side.",
+  "photoNote": "Photo shows the floor version; on the couch, the back shin rests up the cushion.",
+  "imgSrc": "Kneeling_Hip_Flexor",
+  "images": [
+   "assets/mobility/couch_stretch/start.jpg",
+   "assets/mobility/couch_stretch/end.jpg"
+  ]
+ },
+ "90_90_hip_switches": {
+  "n": "90/90 hip switches",
+  "d": "— 8 per side.",
+  "images": [
+   "assets/mobility/90_90_hip_switches/start.png",
+   "assets/mobility/90_90_hip_switches/end.png"
+  ]
+ },
+ "worlds_greatest": {
+  "n": "World's greatest stretch",
+  "d": "(lunge + elbow to instep + rotate) — 5 per side.",
+  "imgSrc": "Worlds_Greatest_Stretch",
+  "images": [
+   "assets/mobility/worlds_greatest/start.jpg",
+   "assets/mobility/worlds_greatest/end.jpg"
+  ]
+ },
+ "cat_cow": {
+  "n": "Cat–cow",
+  "d": "— 10 slow reps.",
+  "imgSrc": "Cat_Stretch",
+  "images": [
+   "assets/mobility/cat_cow/start.jpg",
+   "assets/mobility/cat_cow/end.jpg"
+  ]
+ },
+ "open_book": {
+  "n": "Open book",
+  "d": "(lying on your side, rotate the top arm open) — 8 per side.",
+  "images": [
+   "assets/mobility/open_book/start.png",
+   "assets/mobility/open_book/end.png"
+  ]
+ },
+ "doorway_chest_stretch": {
+  "n": "Doorway chest stretch",
+  "d": "— 45 s per side.",
+  "images": [
+   "assets/mobility/doorway_chest_stretch/start.png"
+  ]
+ },
+ "hamstring_towel": {
+  "n": "Hamstring stretch",
+  "d": "on the mat with a towel — 45 s per side.",
+  "imgSrc": "Hamstring_Stretch",
+  "images": [
+   "assets/mobility/hamstring_towel/start.jpg",
+   "assets/mobility/hamstring_towel/end.jpg"
+  ]
+ },
+ "childs_pose": {
+  "n": "Child's pose",
+  "d": "with side reach — 60 s.",
+  "imgSrc": "Childs_Pose",
+  "images": [
+   "assets/mobility/childs_pose/start.jpg",
+   "assets/mobility/childs_pose/end.jpg"
+  ]
+ }
+}

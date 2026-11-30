@@ -633,6 +633,7 @@
   ],
   "q": "dumbbell bulgarian split squat",
   "imgSrc": "Split_Squat_with_Dumbbells",
+  "imgTall": true,
   "images": [
    "assets/exercises/bulgarian/start.jpg",
    "assets/exercises/bulgarian/end.jpg"

@@ -9,11 +9,11 @@ Personal fitness and nutrition tracker to plan workouts, manage meals, monitor p
 The app reads JSON files, so it must be served over HTTP (opening `index.html` directly from disk only shows an explanatory message):
 
 ```bash
-python -m http.server 8000
+python scripts/serve.py 8000
 # then open http://localhost:8000
 ```
 
-On Windows you can double-click `start-server.bat` instead (default port 8600). No build step, no dependencies. To check the data after editing it:
+On Windows you can double-click `start-server.bat` instead (default port 8600). `scripts/serve.py` is `python -m http.server` plus a `Cache-Control: no-cache` header, so replaced images and edited JSON show up on a normal reload (plain `http.server` lets the browser keep stale copies). No build step, no dependencies. To check the data after editing it:
 
 ```bash
 node scripts/validate.mjs
@@ -44,8 +44,10 @@ data/
   phases.json              phases, deload weeks, calorie offsets and target weight-change rates
   defaults.json            default settings for a fresh install
   muscles.json  body-map.json  weekdays.json
-  content.json             long static text blocks (nutrition, goal, equipment, mobility) with {{placeholders}}
+  mobility.json            the 10-min mobility routine (shown on recovery and rest days), with optional photos
+  content.json             long static text blocks (nutrition, goal, equipment) with {{placeholders}}
 assets/exercises/<id>/     start.jpg + end.jpg for every exercise (self-hosted)
+assets/mobility/<id>/      start.jpg + end.jpg for the mobility moves that have a photo
 scripts/validate.mjs       data sanity checks (also checks that every image exists)
 scripts/fetch-images.mjs   re-downloads the exercise photos listed in data/exercises.json
 archive/original/          the original single-file workout-plan.html, kept for reference
@@ -55,6 +57,7 @@ archive/original/          the original single-file workout-plan.html, kept for 
 
 - **Add or edit an exercise:** `data/exercises.json`, then put its id in a day type in `data/day-types.json`.
 - **Change the plan length, phases or deload weeks:** `data/phases.json` (phases must be contiguous and end at `totalWeeks`).
+- **Change the mobility routine:** `data/mobility.json` (`n` name, `d` description; `images` for photos, plus `imgSrc` when they come from free-exercise-db).
 - **Change the static texts:** `data/content.json`. `{{prot}}`, `{{height}}`, `{{maxDb}}`, `{{maxBar}}` are filled in by the views.
 - **Run `node scripts/validate.mjs`** after any data edit.
 
@@ -68,7 +71,7 @@ On a lift day (not football / recovery / rest, not future days) press **▶ Star
 
 ## Exercise photos
 
-Start/end photos come from [free-exercise-db](https://github.com/yuhonas/free-exercise-db) (Unlicense, public domain) and are stored in `assets/exercises/`. To change one, edit its `imgSrc` in `data/exercises.json`, delete the old files and run `node scripts/fetch-images.mjs`.
+Start/end photos come from [free-exercise-db](https://github.com/yuhonas/free-exercise-db) (Unlicense, public domain) and are stored in `assets/exercises/` and `assets/mobility/`. To change one, edit its `imgSrc` in `data/exercises.json` or `data/mobility.json`, delete the old files and run `node scripts/fetch-images.mjs`. Portrait photos get `"imgTall": true` in `data/exercises.json` so the card shows them in a tall frame instead of cropping them. 90/90 hip switches, open book and the doorway chest stretch have no match in that dataset; their photos were added by hand (no `imgSrc`, so the fetch script skips them).
 
 ## Publishing on GitHub Pages
 

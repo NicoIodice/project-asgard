@@ -2,5 +2,14 @@
 .ex-media{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 4px;max-width:440px}
 .ex-media figure{margin:0;position:relative;min-width:0}
 .ex-media img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;border-radius:10px;border:1px solid var(--line);background:var(--panel)}
-.ex-media figcaption{position:absolute;left:6px;top:6px;font-size:.68rem;font-weight:700;letter-spacing:.4px;text-transform:uppercase;
-  padding:1px 7px;border-radius:999px;background:rgba(12,16,22,.72);color:#fff}
+/* portrait photos ("imgTall" in exercises.json): narrower, taller frame so they show whole */
+.ex-media.tall{max-width:300px}
+.ex-media.tall img{aspect-ratio:2/3}
+
+/* mobility routine: one move per item, smaller photos under the text */
+ol.mobility{margin:6px 0;padding-left:22px}
+ol.mobility li{margin:6px 0 12px}
+.ex-media.sm{max-width:320px;margin:6px 0 2px}
+/* photos here come from mixed sources (3:2, square, portrait): show them whole instead of cropping */
+.ex-media.sm img{aspect-ratio:4/3;object-fit:contain}
+.photo-note{font-size:.78rem}

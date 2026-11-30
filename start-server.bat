@@ -21,5 +21,5 @@ if errorlevel 1 (
 
 echo Serving %cd% at http://localhost:%PORT%/  (Ctrl+C to stop)
 start "" "http://localhost:%PORT%/"
-%PY% -m http.server %PORT% --bind 127.0.0.1
+%PY% scripts/serve.py %PORT%
 endlocal
