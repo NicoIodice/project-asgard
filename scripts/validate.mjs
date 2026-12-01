@@ -60,6 +60,7 @@ for (const [id, t] of Object.entries(dayTypes)) {
 }
 if (new Date(defaults.settings.start + 'T00:00:00Z').getUTCDay() !== 1) err(`defaults.json: settings.start ${defaults.settings.start} must be a Monday`);
 for (const t of defaults.settings.template) if (!dayTypes[t]) err(`defaults.json: template uses unknown day type "${t}"`);
+for (const [d, t] of Object.entries(defaults.overrides || {})) if (!dayTypes[t]) err(`defaults.json: override ${d} uses unknown day type "${t}"`);
 
 // 5) phases: contiguous, covering weeks 1..totalWeeks, deloads inside the range
 let next = 1;

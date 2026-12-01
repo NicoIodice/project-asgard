@@ -15,7 +15,7 @@ function load() {
       out.settings = Object.assign(defaults().settings, o.settings || {});
       out.settings.plates = Object.assign(defaults().settings.plates, (o.settings || {}).plates || {});
       if (!out.settings.heightSet) { out.settings.height = 168; out.settings.heightSet = true; }
-      out.logs = o.logs || {}; out.overrides = o.overrides || {}; out.body = o.body || def.body;
+      out.logs = o.logs || {}; out.overrides = Object.assign(def.overrides || {}, o.overrides || {}); out.body = o.body || def.body;
       return out;
     }
   } catch (e) { /* corrupted or blocked storage: start from defaults */ }

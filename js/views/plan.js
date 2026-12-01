@@ -64,7 +64,7 @@ export function renderPlan() {
 function dayHeaderHTML(d, typeId, t, p, dl) {
   const practice = (S.logs[d] || {}).practice;
   const typeSel = `<select data-act="override" data-d="${d}">${Object.entries(D.dayTypes).map(([k, v]) => `<option value="${k}"${k === typeId ? ' selected' : ''}>${v.icon} ${v.name}</option>`).join('')}</select>
-    ${S.overrides[d] ? `<button class="btn small" data-act="unoverride" data-d="${d}">Back to template</button>` : ''}`;
+    ${S.overrides[d] && S.overrides[d] !== S.settings.template[weekdayIndex(d)] ? `<button class="btn small" data-act="unoverride" data-d="${d}">Back to template</button>` : ''}`;
   return `<div class="card">
     <div class="row"><div><h2 style="margin:0">${t.icon} ${t.name}</h2>
       <div class="muted">${fmt(d, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })} · Week ${weekNo(d)} · <span style="color:${p.color}">${p.name}</span>

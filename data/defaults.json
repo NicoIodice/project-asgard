@@ -31,7 +31,10 @@
   "startWeights": {}
  },
  "logs": {},
- "overrides": {},
+ "overrides": {
+  "2026-12-01": "upperA",
+  "2026-12-02": "recovery"
+ },
  "body": [
   {
    "d": "2026-08-01",

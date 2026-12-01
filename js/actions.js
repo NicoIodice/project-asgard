@@ -67,7 +67,12 @@ const click = {
     const d = el.dataset.d;
     if (confirm('Clear everything logged on ' + fmt(d) + '?')) { delete S.logs[d]; commit(); }
   },
-  unoverride(el) { delete S.overrides[el.dataset.d]; commit(); },
+  /** A default swap (defaults.json overrides) is undone by storing the template type, so it does not come back on reload. */
+  unoverride(el) {
+    const d = el.dataset.d;
+    if ((D.defaults.overrides || {})[d]) S.overrides[d] = S.settings.template[weekdayIndex(d)]; else delete S.overrides[d];
+    commit();
+  },
 
   addbody() {
     const dd = $('bDate').value, kg = parseFloat($('bKg').value), wa = parseFloat($('bWaist').value), ar = parseFloat($('bArm').value);
@@ -131,7 +136,7 @@ const click = {
 const change = {
   override(el) {
     const d = el.dataset.d;
-    if (el.value === S.settings.template[weekdayIndex(d)]) delete S.overrides[d]; else S.overrides[d] = el.value;
+    if (el.value === S.settings.template[weekdayIndex(d)] && !(D.defaults.overrides || {})[d]) delete S.overrides[d]; else S.overrides[d] = el.value;
     if (S.logs[d]) S.logs[d].type = el.value;
     commit();
   },
