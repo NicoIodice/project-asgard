@@ -65,6 +65,14 @@ archive/original/          the original single-file workout-plan.html, kept for 
 
 Stored under the `thorPlan2027.v1` localStorage key, the same key the original single-file version used, so existing progress carries over as long as the page is opened from the same origin. Browsers keep `file://` and `http://localhost` data separate, so use Settings → Export backup in the old page and Import backup in the new one if you are moving over.
 
+## Swapping a leg day (knee rest)
+
+On a planned Lower A / Lower B day the Plan tab shows **Knee not ready for legs today? → Swap to Core + Back — knee rest**. It changes only that day, is saved with your other day changes (and in the backup), and **Back to Lower A/B** undoes it. Nothing is ever swapped automatically.
+
+Progression only replays logged results, so on a swapped day the leg exercises get no log and stay at the weight and reps of your last leg session, however many weeks the swap lasts. The abs exercises the core day shares with the leg days (crunch, leg raise, Russian twist, side plank) are really trained, so they keep progressing. The Progress tab lists every swapped day so far.
+
+A stand-in day is any day type with `"replaces": [...]` in `data/day-types.json` (plus `swapPrompt`, `swapNote`; `minPerSet` tunes the time estimate). Every lift day has its own `warmup` list there.
+
 ## Practice mode
 
 On a lift day (not football / recovery / rest, not future days) press **▶ Start practice**. A floating bar with the total time stays visible on every tab. Then, per exercise: pick it (its card is highlighted), **Start set** → **End set**, optionally **Rest between sets** (a timer against the exercise's rest range; turns green when you reach it, with a short beep), and **Finish exercise** → **Rest before next exercise** → **Next exercise**. Nothing advances on its own. **Finish** stores a summary (total / work / rest time, sets) on that day. The session survives a reload.

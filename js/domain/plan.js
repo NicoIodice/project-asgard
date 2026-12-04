@@ -7,6 +7,20 @@ export const weekNo = d => Math.floor(diffDays(S.settings.start, d) / 7) + 1;
 export const isDeload = d => D.phases.deloadWeeks.includes(weekNo(d));
 export const dayType = d => S.overrides[d] || S.settings.template[weekdayIndex(d)];
 export const dayTypeOf = id => D.dayTypes[id] || D.dayTypes.rest;
+/** What a date is scheduled as before the user changes it: a default swap from defaults.json, else the weekly template. */
+export const plannedType = d => (D.defaults.overrides || {})[d] || S.settings.template[weekdayIndex(d)];
+
+/** Day types that can stand in for a planned type ("replaces" in day-types.json), as [id, type] pairs. */
+export const swapOptions = planned => Object.entries(D.dayTypes).filter(([, t]) => (t.replaces || []).includes(planned));
+
+/** The planned type a date was swapped away from (e.g. 'lowerA' for a knee-rest day), or null. */
+export function swappedFrom(d) {
+  const cur = dayType(d), planned = plannedType(d);
+  return cur !== planned && (dayTypeOf(cur).replaces || []).includes(planned) ? planned : null;
+}
+
+/** Dates up to `until` that were swapped to a stand-in day, oldest first. */
+export const swappedDays = until => Object.keys(S.overrides).filter(d => d <= until && swappedFrom(d)).sort();
 
 export function phaseOf(d) {
   const w = weekNo(d);
@@ -26,7 +40,7 @@ export function dayExercises(typeId, settings = S.settings) {
   return t.exercises.map(x => typeof x === 'string' ? x : (settings[x.flag] ? x.yes : x.no));
 }
 
-export const LIFT_TYPES = ['upperA', 'upperB', 'lowerA', 'lowerB'];
+export const LIFT_TYPES = ['upperA', 'upperB', 'lowerA', 'lowerB', 'core'];
 
 /** Every exercise in the plan plus any that appear in the logs. */
 export function usedExercises() {

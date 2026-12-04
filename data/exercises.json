@@ -1032,5 +1032,101 @@
    "assets/exercises/side_plank/start.jpg",
    "assets/exercises/side_plank/end.jpg"
   ]
+ },
+ "dead_bug": {
+  "n": "Dead bug (dumbbell)",
+  "t": "db1",
+  "r": [
+   8,
+   12
+  ],
+  "s": 3,
+  "w": 4,
+  "inc": 2,
+  "each": "side",
+  "rest": "60 s",
+  "p": [
+   "abs"
+  ],
+  "x": [
+   "obliques"
+  ],
+  "c": [
+   "Lie on your back. Hold one dumbbell with both hands, arms straight up over your chest. Hips and knees bent at 90°, shins parallel to the floor.",
+   "Press your lower back flat into the mat and keep it there for the whole set.",
+   "Breathe out and slowly lower one leg until the heel almost touches the floor, then bring it back; switch legs. The arms do not move: the abs do the work.",
+   "Knee sore? Keep that knee bent and only tap the heel to the floor instead of straightening the leg."
+  ],
+  "alt": "Knee-friendly: the legs move with no load on them. Too hard at first? Do it without the dumbbell, moving the opposite arm and leg.",
+  "q": "dead bug exercise",
+  "imgSrc": "Dead_Bug",
+  "images": [
+   "assets/exercises/dead_bug/start.jpg",
+   "assets/exercises/dead_bug/end.jpg"
+  ]
+ },
+ "superman": {
+  "n": "Superman (floor back extension)",
+  "t": "bw",
+  "r": [
+   10,
+   15
+  ],
+  "s": 3,
+  "w": 0,
+  "inc": 2,
+  "rest": "60 s",
+  "p": [
+   "lower-back"
+  ],
+  "x": [
+   "glutes",
+   "hamstrings"
+  ],
+  "c": [
+   "Lie face down on the mat, arms stretched forward, legs straight.",
+   "Lift arms, chest and thighs a few cm off the floor at the same time; squeeze your glutes. Look at the floor, not forward.",
+   "Hold 2 s at the top, lower slowly. Legs stay straight: the knee does no work.",
+   "Extra load later: a light backpack on your upper back."
+  ],
+  "alt": "If lifting the legs bothers the knee, lift only the arms and chest.",
+  "q": "superman exercise lower back",
+  "imgSrc": "Superman",
+  "images": [
+   "assets/exercises/superman/start.jpg",
+   "assets/exercises/superman/end.jpg"
+  ]
+ },
+ "db_side_bend": {
+  "n": "Dumbbell side bend",
+  "t": "db1",
+  "r": [
+   10,
+   15
+  ],
+  "s": 3,
+  "w": 10,
+  "inc": 2,
+  "each": "side",
+  "rest": "45–60 s",
+  "p": [
+   "obliques"
+  ],
+  "x": [
+   "abs",
+   "lower-back"
+  ],
+  "c": [
+   "Stand tall, feet hip-width, knees soft (not locked). One dumbbell in one hand, the other hand behind your head.",
+   "Bend sideways towards the dumbbell, only from the waist: no leaning forward or back, no hip shift.",
+   "Come back up by squeezing the other side a little past vertical. All reps on one side, then switch.",
+   "Standing bothers the knee? Do it sitting on the edge of a chair, feet flat."
+  ],
+  "q": "dumbbell side bend",
+  "imgSrc": "Dumbbell_Side_Bend",
+  "images": [
+   "assets/exercises/db_side_bend/start.jpg",
+   "assets/exercises/db_side_bend/end.jpg"
+  ]
  }
 }

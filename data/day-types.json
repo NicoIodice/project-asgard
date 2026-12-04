@@ -2,6 +2,7 @@
  "football": { "name": "Football", "short": "Football", "icon": "⚽", "kind": "cardio" },
  "recovery": { "name": "Active recovery", "short": "Recovery", "icon": "🚴", "kind": "cardio" },
  "upperA": { "name": "Upper A — Push + Back", "short": "Upper A", "icon": "💪", "kind": "lift",
+   "warmup": ["3–4 min easy on the bike.", "Arm circles ×10 each way, towel/band pull-aparts ×15, 10 slow push-ups.", "First exercise: 1 set × 8 at ~50% of the work weight, 1 set × 4 at ~75%."],
    "exercises": [
      { "flag": "hasBench", "yes": "db_bench_press", "no": "db_floor_press" },
      "db_row", "db_shoulder_press",
@@ -9,13 +10,23 @@
      "lateral_raise", "oh_triceps", "couch_dips", "plank"
    ] },
  "upperB": { "name": "Upper B — Pull + Arms", "short": "Upper B", "icon": "🦾", "kind": "lift",
+   "warmup": ["3–4 min easy on the bike.", "Arm circles ×10 each way, towel/band pull-aparts ×15, 10 slow push-ups.", "First exercise: 1 set × 8 at ~50% of the work weight, 1 set × 4 at ~75%."],
    "exercises": [
      { "flag": "hasBar", "yes": "pullup", "no": "db_bent_row" },
      "db_pullover", "arnold_press", "db_fly", "rear_delt_fly", "db_curl", "hammer_curl", "bar_shrug"
    ] },
  "lowerA": { "name": "Lower A — Squat + Glutes", "short": "Lower A", "icon": "🦵", "kind": "lift",
+   "warmup": ["3–4 min easy on the bike.", "Leg swings ×10 each way, 10 bodyweight squats, 10 glute bridges, 5 lunges per leg.", "First exercise: 1 set × 8 at ~50% of the work weight, 1 set × 4 at ~75%."],
    "exercises": ["back_squat", "bulgarian", "rdl", "hip_thrust", "calf_single", "db_crunch", "leg_raise"] },
  "lowerB": { "name": "Lower B — Deadlift + Power", "short": "Lower B", "icon": "🏋️", "kind": "lift",
+   "warmup": ["3–4 min easy on the bike.", "Leg swings ×10 each way, 10 bodyweight squats, 10 glute bridges, 5 lunges per leg.", "First exercise: 1 set × 8 at ~50% of the work weight, 1 set × 4 at ~75%."],
    "exercises": ["squat_jump", "deadlift", "goblet_squat", "reverse_lunge", "sl_rdl", "seated_calf", "russian_twist", "side_plank"] },
+ "core": { "name": "Core + Back — knee rest", "short": "Core", "icon": "🛡️", "kind": "lift",
+   "replaces": ["lowerA", "lowerB"],
+   "swapPrompt": "Knee not ready for legs today?",
+   "swapNote": "Swaps only this day. The leg exercises are put on hold: no log, no change, so their weights and reps pick up exactly where your last leg session left them. The abs exercises shared with the leg days keep progressing.",
+   "minPerSet": 1.6,
+   "warmup": ["2–3 min marching on the spot or walking around the house (skip the bike while the knee is sore).", "10 slow cat-cows on the mat (folded towel under the knees, or standing with hands on your thighs), 10 pelvic tilts lying on your back.", "First exercise: 1 easy set of dead bugs without the dumbbell."],
+   "exercises": ["dead_bug", "superman", "db_crunch", "db_side_bend", "leg_raise", "russian_twist", "side_plank"] },
  "rest": { "name": "Rest", "short": "Rest", "icon": "😴", "kind": "rest" }
 }

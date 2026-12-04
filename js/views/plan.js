@@ -4,7 +4,7 @@ import { S } from '../state.js';
 import { ui } from '../ui-state.js';
 import { TODAY, addDays, diffDays, fmt, parse, weekdayIndex } from '../util/dates.js';
 import { $, esc } from '../util/html.js';
-import { dayExercises, dayType, dayTypeOf, isDeload, phaseOf, weekNo } from '../domain/plan.js';
+import { dayExercises, dayType, dayTypeOf, isDeload, phaseOf, plannedType, swapOptions, swappedFrom, weekNo } from '../domain/plan.js';
 import { dayStatus, replay, stateOf } from '../domain/progression.js';
 import { loadLabel, loadPlan } from '../domain/plates.js';
 import { LEGEND, bodyMap, muscleChips } from '../ui/bodymap.js';
@@ -64,13 +64,30 @@ export function renderPlan() {
 function dayHeaderHTML(d, typeId, t, p, dl) {
   const practice = (S.logs[d] || {}).practice;
   const typeSel = `<select data-act="override" data-d="${d}">${Object.entries(D.dayTypes).map(([k, v]) => `<option value="${k}"${k === typeId ? ' selected' : ''}>${v.icon} ${v.name}</option>`).join('')}</select>
-    ${S.overrides[d] && S.overrides[d] !== S.settings.template[weekdayIndex(d)] ? `<button class="btn small" data-act="unoverride" data-d="${d}">Back to template</button>` : ''}`;
+    ${S.overrides[d] && S.overrides[d] !== S.settings.template[weekdayIndex(d)] && !swappedFrom(d) ? `<button class="btn small" data-act="unoverride" data-d="${d}">Back to template</button>` : ''}`;
   return `<div class="card">
     <div class="row"><div><h2 style="margin:0">${t.icon} ${t.name}</h2>
       <div class="muted">${fmt(d, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })} · Week ${weekNo(d)} · <span style="color:${p.color}">${p.name}</span>
       ${dl ? ' · <span class="pill deload">Deload: 2 sets, same weight, stop 3 reps before failure</span>' : ''}
       ${practice ? ` · <span class="pill" title="Work ${clock(practice.work)} · rest ${clock(practice.rest)}">⏱ Practice ${clock(practice.sec)} · ${practice.sets} sets</span>` : ''}</div></div>
-      <div class="right row"><span class="muted" style="font-size:.85rem">Change this day:</span>${typeSel}</div></div>`;
+      <div class="right row"><span class="muted" style="font-size:.85rem">Change this day:</span>${typeSel}</div></div>
+    ${swapHTML(d, typeId)}`;
+}
+
+/** On a planned leg day: one-tap swap to a stand-in day (knee rest). On a swapped day: what it replaced and the way back. */
+function swapHTML(d, typeId) {
+  const from = swappedFrom(d);
+  if (from) {
+    const t = dayTypeOf(typeId), f = dayTypeOf(from);
+    return `<div class="callout swap"><b>${t.icon} Swapped from ${f.icon} ${esc(f.name)}.</b> ${esc(t.swapNote || '')}
+      <div class="row" style="margin-top:8px"><button class="btn small" data-act="unswap" data-d="${d}">${f.icon} Back to ${esc(f.short)}</button></div></div>`;
+  }
+  if (typeId !== plannedType(d)) return '';
+  const opts = swapOptions(typeId);
+  if (!opts.length) return '';
+  return `<div class="callout swap">${opts.map(([k, t]) => `<div class="row"><span>${esc(t.swapPrompt || '')}</span>
+      <button class="btn small primary" data-act="swap" data-d="${d}" data-t="${k}">${t.icon} Swap to ${esc(t.name)}</button></div>
+      <div class="muted" style="font-size:.85rem;margin-top:6px">${esc(t.swapNote || '')}</div>`).join('')}</div>`;
 }
 
 export function renderDay() {
@@ -86,19 +103,14 @@ function liftHTML(d, typeId, dl, L, stt, future) {
   const st = replay(d), ids = dayExercises(typeId);
   const allP = new Set(), allS = new Set();
   ids.forEach(id => { D.exercises[id].p.forEach(m => allP.add(m)); D.exercises[id].x.forEach(m => allS.add(m)); });
-  const sets = ids.reduce((a, id) => a + (dl ? 2 : D.exercises[id].s), 0);
-  const warmup = typeId.startsWith('upper')
-    ? 'Arm circles ×10 each way, towel/band pull-aparts ×15, 10 slow push-ups.'
-    : 'Leg swings ×10 each way, 10 bodyweight squats, 10 glute bridges, 5 lunges per leg.';
+  const t = dayTypeOf(typeId), sets = ids.reduce((a, id) => a + (dl ? 2 : D.exercises[id].s), 0);
   let html = `<div class="grid2" style="margin-top:12px">
      <div><div class="daymap">${bodyMap([...allP], [...allS], 200, true)}</div>${LEGEND}</div>
      <div>
-       <div class="row" style="gap:18px"><div><div class="kpi">${ids.length}</div><small>exercises</small></div><div><div class="kpi">${sets}</div><small>sets</small></div><div><div class="kpi">~${Math.round(sets * 2.4 + 8)}</div><small>minutes</small></div></div>
+       <div class="row" style="gap:18px"><div><div class="kpi">${ids.length}</div><small>exercises</small></div><div><div class="kpi">${sets}</div><small>sets</small></div><div><div class="kpi">~${Math.round(sets * (t.minPerSet || 2.4) + 8)}</div><small>minutes</small></div></div>
        <div class="chips">${muscleChips([...allP], [...allS], true)}</div>
        <details><summary>Warm-up (7 min) — do it every time, you're 40 now 😉</summary><ul class="tight">
-         <li>3–4 min easy on the bike.</li>
-         <li>${warmup}</li>
-         <li>First exercise: 1 set × 8 at ~50% of the work weight, 1 set × 4 at ~75%.</li></ul></details>
+         ${(t.warmup || []).map(w => `<li>${esc(w)}</li>`).join('')}</ul></details>
        ${D.content.autoAdjust}
      </div></div>`;
   html += sessionControlsHTML(d, future);

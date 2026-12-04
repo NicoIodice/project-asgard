@@ -57,6 +57,13 @@ for (const [id, t] of Object.entries(dayTypes)) {
     if (typeof x !== 'string' && !['hasBar', 'hasBench'].includes(x.flag)) err(`day-types.json ${id}: unknown flag "${x.flag}"`);
     for (const e of ids) if (!exercises[e]) err(`day-types.json ${id}: unknown exercise "${e}"`);
   }
+  if (t.kind === 'lift' && !(Array.isArray(t.warmup) && t.warmup.length)) err(`day-types.json ${id}: lift day needs a "warmup" list`);
+  if (t.minPerSet != null && !(typeof t.minPerSet === 'number' && t.minPerSet > 0)) err(`day-types.json ${id}: "minPerSet" must be a positive number`);
+  for (const r of t.replaces || []) {
+    if (!dayTypes[r]) err(`day-types.json ${id}: replaces unknown day type "${r}"`);
+    else if (r === id) err(`day-types.json ${id}: cannot replace itself`);
+  }
+  if (t.replaces && !t.swapPrompt) err(`day-types.json ${id}: "replaces" needs a "swapPrompt"`);
 }
 if (new Date(defaults.settings.start + 'T00:00:00Z').getUTCDay() !== 1) err(`defaults.json: settings.start ${defaults.settings.start} must be a Monday`);
 for (const t of defaults.settings.template) if (!dayTypes[t]) err(`defaults.json: template uses unknown day type "${t}"`);

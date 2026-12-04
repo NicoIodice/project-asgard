@@ -4,7 +4,7 @@ import { S, save, resetState, importState } from './state.js';
 import { ui } from './ui-state.js';
 import { TODAY, addDays, fmt, mondayOf, weekdayIndex } from './util/dates.js';
 import { $ } from './util/html.js';
-import { dayExercises, dayType } from './domain/plan.js';
+import { dayExercises, dayType, plannedType } from './domain/plan.js';
 import { replay, stateOf } from './domain/progression.js';
 import * as practice from './domain/session.js';
 import { loadLabel, loadPlan } from './domain/plates.js';
@@ -71,6 +71,21 @@ const click = {
   unoverride(el) {
     const d = el.dataset.d;
     if ((D.defaults.overrides || {})[d]) S.overrides[d] = S.settings.template[weekdayIndex(d)]; else delete S.overrides[d];
+    commit();
+  },
+  /** Swap one planned day (e.g. a leg day) for its stand-in (e.g. Core + Back); saved like any day change. */
+  swap(el) {
+    const d = el.dataset.d, t = el.dataset.t;
+    if (!D.dayTypes[t]) return;
+    S.overrides[d] = t;
+    if (S.logs[d]) S.logs[d].type = t;
+    commit();
+  },
+  /** Undo a swap: back to what the day was planned as (a default swap counts as planned). */
+  unswap(el) {
+    const d = el.dataset.d, planned = plannedType(d);
+    if ((D.defaults.overrides || {})[d]) S.overrides[d] = planned; else delete S.overrides[d];
+    if (S.logs[d]) S.logs[d].type = planned;
     commit();
   },
 

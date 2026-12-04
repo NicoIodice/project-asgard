@@ -4,7 +4,7 @@ import { S } from '../state.js';
 import { TODAY, addDays, diffDays, fmt } from '../util/dates.js';
 import { $ } from '../util/html.js';
 import { byDate, trend, weighIns } from '../domain/body.js';
-import { dayType, phaseOf, phaseRate, usedExercises } from '../domain/plan.js';
+import { dayType, dayTypeOf, phaseOf, phaseRate, swappedDays, swappedFrom, usedExercises } from '../domain/plan.js';
 import { dayStatus, initialExerciseState, replay, stateOf } from '../domain/progression.js';
 import { loadLabel } from '../domain/plates.js';
 
@@ -55,6 +55,16 @@ function strengthRows() {
   }).join('');
 }
 
+/** Days swapped to a stand-in (knee rest instead of legs): count per stand-in, with the dates. */
+function swapsHTML() {
+  const days = swappedDays(TODAY);
+  if (!days.length) return '';
+  const short = { day: 'numeric', month: 'short' };
+  const list = days.map(d => `${fmt(d, short)} (${dayTypeOf(swappedFrom(d)).short} → ${dayTypeOf(dayType(d)).short})`).join(', ');
+  return `<div class="callout swap">🛡️ <b>${days.length} leg day${days.length === 1 ? '' : 's'} swapped</b> for knee rest so far: ${list}.
+    <div class="muted" style="font-size:.85rem">The leg exercises below stay at their last logged weight and reps until you log a leg day again.</div></div>`;
+}
+
 export function renderProgress() {
   const { planned, done, missed } = adherence();
   const rate = trend(21), p = phaseOf(TODAY), [lo, hi] = phaseRate(p);
@@ -78,7 +88,7 @@ export function renderProgress() {
     <div style="margin-top:12px">${chartSVG()}</div>
     <details><summary>All entries</summary><div class="tscroll"><table><tr><th>Date</th><th>kg</th><th>Waist</th><th>Arm</th><th></th></tr>${bodyRows}</table></div></details>
   </div>
-  <div class="card"><h2>Strength — where every exercise is now</h2>
+  <div class="card"><h2>Strength — where every exercise is now</h2>${swapsHTML()}
     <div class="tscroll"><table><tr><th>Exercise</th><th>Start</th><th>Next session</th><th>Gained</th><th>Logged</th><th>Last</th></tr>${strengthRows()}</table></div>
   </div>`;
 }
