@@ -31,6 +31,17 @@ export function renderSettings() {
       <label class="inline"><input type="checkbox" data-act="chk" data-k="hasBench"${s.hasBench ? ' checked' : ''}> I have a bench</label>
       <h3 style="margin-top:12px">Plates (total count you own)</h3><div class="row">${plates}</div></div>
   </div>
+  <div class="card"><h2>Practice timers</h2>
+    <p class="muted">In practice mode the rest starts by itself when you end a set or finish an exercise, and counts down to these times.
+      Heavy lifts are the 5–8-rep compound exercises (squat, deadlift, presses, rows, Bulgarian split squat, squat jump): a very short rest there usually costs reps on the next set.</p>
+    <div class="row">
+      <label class="inline">Between sets <input type="number" min="10" step="5" value="${s.restSet}" data-act="set" data-k="restSet"> s</label>
+      <label class="inline">Between sets, heavy lifts <input type="number" min="10" step="5" value="${s.restHeavy}" data-act="set" data-k="restHeavy"> s</label>
+      <label class="inline">Between exercises <input type="number" min="10" step="5" value="${s.restEx}" data-act="set" data-k="restEx"> s</label></div>
+    <div class="row" style="margin-top:8px">
+      <label class="inline"><input type="checkbox" data-act="chk" data-k="alarm"${s.alarm === false ? '' : ' checked'}> Alarm when a rest is over (rings again after 15 s and 30 s if you don't press anything)</label>
+      <button class="btn small" data-act="testalarm">🔔 Test alarm</button></div>
+    <p class="muted" style="font-size:.85rem;margin-bottom:0">Keep the page open during a practice: the screen stays on so the timers and the alarm keep working. Turn the phone volume up.</p></div>
   <div class="card"><h2>Weekly template</h2><p class="muted">Default day for each weekday. You can still change any single day on the Plan tab.</p><div>${tmpl}</div>
     <label class="inline" style="margin-top:8px">Plan start (a Monday) <input type="date" value="${s.start}" data-act="setdate" data-k="start"></label></div>
   <div class="card"><h2>Starting weights</h2><p class="muted">These are my estimates from what you told me (12 kg dumbbells, 18 kg bar). Correct them before your first session — progress is calculated from here.</p>

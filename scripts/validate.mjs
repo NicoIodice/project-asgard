@@ -30,8 +30,10 @@ const mobility = read('data/mobility.json');
 // 2) exercises
 const TYPES = ['db2', 'db1', 'bar', 'bw', 'time'];
 for (const [id, e] of Object.entries(exercises)) {
-  for (const k of ['n', 't', 'r', 's', 'w', 'inc', 'rest', 'p', 'x', 'c']) if (e[k] == null) err(`exercises.json ${id}: missing "${k}"`);
+  for (const k of ['n', 't', 'r', 's', 'w', 'inc', 'p', 'x', 'c']) if (e[k] == null) err(`exercises.json ${id}: missing "${k}"`);
   if (!TYPES.includes(e.t)) err(`exercises.json ${id}: unknown type "${e.t}"`);
+  if (e.rest != null) err(`exercises.json ${id}: "rest" is no longer used — rest times are in Settings (mark heavy lifts with "heavy": true)`);
+  if (e.heavy != null && typeof e.heavy !== 'boolean') err(`exercises.json ${id}: "heavy" must be true or false`);
   if (!Array.isArray(e.r) || e.r.length !== 2 || e.r[0] > e.r[1]) err(`exercises.json ${id}: "r" must be [min, max]`);
   for (const m of [...(e.p || []), ...(e.x || [])]) if (!muscles[m]) err(`exercises.json ${id}: unknown muscle "${m}"`);
   for (const img of e.images || []) if (!fs.existsSync(path.join(root, img))) err(`exercises.json ${id}: missing image ${img} (run node scripts/fetch-images.mjs)`);
@@ -68,6 +70,14 @@ for (const [id, t] of Object.entries(dayTypes)) {
 if (new Date(defaults.settings.start + 'T00:00:00Z').getUTCDay() !== 1) err(`defaults.json: settings.start ${defaults.settings.start} must be a Monday`);
 for (const t of defaults.settings.template) if (!dayTypes[t]) err(`defaults.json: template uses unknown day type "${t}"`);
 for (const [d, t] of Object.entries(defaults.overrides || {})) if (!dayTypes[t]) err(`defaults.json: override ${d} uses unknown day type "${t}"`);
+for (const [d, list] of Object.entries(defaults.weightChanges || {})) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) err(`defaults.json: weightChanges date "${d}" must be YYYY-MM-DD`);
+  for (const [id, c] of Object.entries(list)) {
+    if (!exercises[id]) err(`defaults.json: weightChanges ${d} unknown exercise "${id}"`);
+    if (typeof c.w !== 'number' || c.w < 0) err(`defaults.json: weightChanges ${d} ${id} needs a weight "w" (kg)`);
+  }
+}
+for (const k of ['restSet', 'restHeavy', 'restEx']) if (!(defaults.settings[k] > 0)) err(`defaults.json: settings.${k} must be a positive number of seconds`);
 
 // 5) phases: contiguous, covering weeks 1..totalWeeks, deloads inside the range
 let next = 1;

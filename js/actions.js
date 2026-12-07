@@ -8,6 +8,8 @@ import { dayExercises, dayType, plannedType } from './domain/plan.js';
 import { replay, stateOf } from './domain/progression.js';
 import * as practice from './domain/session.js';
 import { loadLabel, loadPlan } from './domain/plates.js';
+import { restFor, restLabel } from './domain/session.js';
+import { alarm, unlockAudio } from './ui/alarm.js';
 import { render, renderHeader, renderPlan, setTab } from './render.js';
 
 /* ---------- log helpers ---------- */
@@ -20,7 +22,7 @@ function ensureLog(d) {
 /** Drop a day's log if nothing meaningful is left in it. */
 function cleanLog(d) {
   const L = S.logs[d];
-  if (L && !L.status && !L.note && !L.practice && (!L.ex || !Object.values(L.ex).some(e => e && (e.s || typeof e.w === 'number')))) delete S.logs[d];
+  if (L && !L.status && !L.note && !L.practice && (!L.ex || !Object.values(L.ex).some(e => e && (e.s || typeof e.w === 'number' || typeof e.r === 'number')))) delete S.logs[d];
 }
 const commit = () => { save(); render(); };
 /** Scroll the highlighted exercise card into view after a render. */
@@ -34,10 +36,10 @@ const click = {
 
   res(el) {
     const d = el.dataset.d, id = el.dataset.id, L = ensureLog(d), cur = L.ex[id] || {};
-    const inp = document.querySelector(`input[data-act="w"][data-id="${id}"]`);
-    const w = inp && inp.value !== '' ? Number(inp.value) : undefined;
+    const num = act => { const i = document.querySelector(`input[data-act="${act}"][data-id="${id}"]`); return i && i.value !== '' ? Number(i.value) : NaN; };
+    const w = num('w'), r = num('reps');
     if (cur.s === el.dataset.s) delete cur.s;
-    else { cur.s = el.dataset.s; if (typeof w === 'number' && !isNaN(w)) cur.w = w; }
+    else { cur.s = el.dataset.s; if (!isNaN(w)) cur.w = w; if (!isNaN(r)) cur.r = r; }
     L.ex[id] = cur;
     if (L.status === 'missed') delete L.status;
     cleanLog(d); commit();
@@ -47,7 +49,11 @@ const click = {
     delete L.status;
     dayExercises(dayType(d)).forEach(id => {
       const cur = L.ex[id] || {};
-      if (!cur.s) { cur.s = 'done'; if (typeof cur.w !== 'number') cur.w = stateOf(st, id).w; }
+      if (!cur.s) {
+        cur.s = 'done';
+        if (typeof cur.w !== 'number') cur.w = stateOf(st, id).w;
+        if (typeof cur.r !== 'number') cur.r = stateOf(st, id).t;
+      }
       L.ex[id] = cur;
     });
     commit();
@@ -100,6 +106,8 @@ const click = {
     commit();
   },
   delbody(el) { S.body = S.body.filter(b => b.d !== el.dataset.d); commit(); },
+
+  testalarm() { unlockAudio(); alarm(); },
 
   kcaladj(el) { S.settings.kcalAdj = Number(S.settings.kcalAdj || 0) + Number(el.dataset.n); commit(); },
   kcalreset() { S.settings.kcalAdj = 0; commit(); },
@@ -166,10 +174,17 @@ const change = {
       const lp = loadPlan(ex.t, v), ld = card.querySelector('.load'), rx = card.querySelector('.rx');
       if (ld) {
         ld.classList.toggle('bad', !lp.ok);
-        ld.textContent = (lp.txt ? '🏋 ' + lp.txt + ' · ' : '') + `range ${ex.r[0]}–${ex.r[1]}${ex.t === 'time' ? ' s' : ''} · rest ${ex.rest}`;
+        ld.textContent = (lp.txt ? '🏋 ' + lp.txt + ' · ' : '') + `range ${ex.r[0]}–${ex.r[1]}${ex.t === 'time' ? ' s' : ''} · rest ${restLabel(restFor(id))}`;
       }
       if (rx && ex.t !== 'time') rx.textContent = rx.textContent.replace(/ · .*$/, ' · ' + loadLabel(ex.t, v));
     }
+  },
+  /** Reps (or seconds held) actually done: saved as typed, read by the progression on the next render. */
+  reps(el) {
+    const d = el.dataset.d, id = el.dataset.id, v = parseInt(el.value, 10), L = ensureLog(d);
+    L.ex[id] = L.ex[id] || {};
+    if (isNaN(v)) delete L.ex[id].r; else L.ex[id].r = Math.max(0, v);
+    cleanLog(d); save();
   },
   note(el) { const d = el.dataset.d, L = ensureLog(d); L.note = el.value; cleanLog(d); save(); },
 
@@ -208,6 +223,7 @@ export function bindActions() {
   document.addEventListener('click', e => {
     const el = e.target.closest('[data-act]');
     if (!el || FORM_TAGS.has(el.tagName)) return;
+    if (el.dataset.act.startsWith('sess-')) unlockAudio();   // sound is only allowed after a tap
     click[el.dataset.act]?.(el);
   });
   document.addEventListener('change', e => {

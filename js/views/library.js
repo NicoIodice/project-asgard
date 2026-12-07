@@ -6,11 +6,12 @@ import { LIFT_TYPES, dayExercises } from '../domain/plan.js';
 import { LEGEND, bodyMap, muscleChips } from '../ui/bodymap.js';
 import { howLinks } from '../ui/how-links.js';
 import { exerciseMedia } from '../ui/media.js';
+import { restFor, restLabel } from '../domain/session.js';
 
 function libCard(id) {
   const ex = D.exercises[id];
   return `<div class="ex"><div class="ex-head"><div class="info"><h4>${ex.n} ${howLinks(id)}</h4>
-    <div class="muted" style="font-size:.85rem">${ex.s} sets × ${ex.r[0]}–${ex.r[1]}${ex.t === 'time' ? ' s' : ' reps'}${ex.each ? ' per ' + ex.each : ''} · rest ${ex.rest}</div>
+    <div class="muted" style="font-size:.85rem">${ex.s} sets × ${ex.r[0]}–${ex.r[1]}${ex.t === 'time' ? ' s' : ' reps'}${ex.each ? ' per ' + ex.each : ''} · rest ${restLabel(restFor(id))}</div>
     <div class="chips">${muscleChips(ex.p, ex.x)}</div></div>
     <div>${bodyMap(ex.p, ex.x, 120, false)}</div></div>
     ${exerciseMedia(id)}

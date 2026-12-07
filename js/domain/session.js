@@ -1,34 +1,55 @@
-/* Practice session: a manual stopwatch flow for one workout day. Stored in S.session so a reload keeps it running.
+/* Practice session: a stopwatch flow for one workout day. Stored in S.session so a reload keeps it running.
 
    mode: 'idle'     nothing running (waiting for you to press something)
          'work'     a set is running
-         'rest-set' resting between two sets of the same exercise
-         'rest-ex'  resting between exercises (after "Finish exercise")
-   Nothing advances by itself: every change of mode is a button press, and all times are timestamps
-   (ms), so the clocks stay correct when the tab is in the background or the page is reloaded. */
+         'rest-set' resting between two sets of the same exercise (starts by itself when a set ends)
+         'rest-ex'  resting between exercises (starts by itself on "Finish exercise", keeps running
+                    when you move on to the next exercise, ends when its first set starts)
+   Moving on is always a button press: rests start on their own, but sets and exercises never do.
+   Every set and rest is kept as a segment { k, id, s, e } (ms timestamps), so the clocks stay correct
+   when the tab is in the background or the page is reloaded, and the day keeps a log of each activity. */
+import { D } from '../data.js';
 import { S } from '../state.js';
 
 export const session = () => S.session || null;
 
+/** Rest targets in seconds, from Settings: heavy lifts (exercises.json "heavy") rest longer between sets. */
+export const restFor = id => Number((D.exercises[id] || {}).heavy ? S.settings.restHeavy : S.settings.restSet) || 30;
+export const restExSec = () => Number(S.settings.restEx) || 120;
+/** 30 -> '30 s', 90 -> '90 s', 120 -> '2 min', 150 -> '2:30 min' */
+export const restLabel = sec => sec >= 120 && sec % 60 === 0 ? `${sec / 60} min` : sec > 120 ? `${clock(sec)} min` : `${sec} s`;
+
+/** Target of the rest that is running, or 0. */
+export function restTarget(s = session()) {
+  if (!s) return 0;
+  if (s.mode === 'rest-set') return restFor(s.segId || s.ex);
+  if (s.mode === 'rest-ex') return restExSec();
+  return 0;
+}
+
 const entry = (s, id) => s.log[id] || (s.log[id] = { first: null, end: null, done: false, sets: [] });
 
-/** Close whatever is running (adds to the work / rest totals) and go back to 'idle'. */
+/** Close whatever is running (adds to the work / rest totals and the segment log) and go back to 'idle'. */
 function closeSegment(s, now) {
   const sec = Math.max(0, Math.round((now - s.since) / 1000));
   if (s.mode === 'work') { s.work += sec; entry(s, s.ex).sets.push({ s: s.since, e: now }); }
   else if (s.mode === 'rest-set' || s.mode === 'rest-ex') s.rest += sec;
+  /* A rest you skip straight past (e.g. Finish exercise right after the last set) is not worth a log line. */
+  if (s.mode === 'work' || (s.mode !== 'idle' && now - s.since >= 2000)) (s.seg || (s.seg = [])).push({ k: s.mode, id: s.segId || s.ex, s: s.since, e: now });
   s.mode = 'idle';
   s.since = now;
 }
 
+function begin(s, mode, now) { s.mode = mode; s.since = now; s.segId = s.ex; }
+
 export function startSession(d, now = Date.now()) {
-  S.session = { d, start: now, ex: null, mode: 'idle', since: now, work: 0, rest: 0, log: {} };
+  S.session = { d, start: now, ex: null, mode: 'idle', since: now, segId: null, work: 0, rest: 0, log: {}, seg: [] };
 }
 
-/** Make an exercise the active one (ends a running set or rest). */
+/** Make an exercise the active one. A rest between exercises keeps running (it is the rest before this one). */
 export function activate(id, now = Date.now()) {
   const s = S.session; if (!s) return;
-  closeSegment(s, now);
+  if (s.mode !== 'rest-ex' || !id) closeSegment(s, now);
   s.ex = id;
 }
 
@@ -38,27 +59,31 @@ export function startSet(now = Date.now()) {
   const l = entry(s, s.ex);
   if (l.first == null) l.first = now;
   l.done = false; l.end = null;
-  s.mode = 'work'; s.since = now;
+  begin(s, 'work', now);
 }
 
+/** Ends the running set and starts the rest between sets. */
 export function endSet(now = Date.now()) {
   const s = S.session; if (!s || s.mode !== 'work') return;
   closeSegment(s, now);
+  begin(s, 'rest-set', now);
 }
 
 /** kind: 'rest-set' (between sets) or 'rest-ex' (before the next exercise). */
 export function startRest(kind, now = Date.now()) {
   const s = S.session; if (!s || !s.ex) return;
   closeSegment(s, now);
-  s.mode = kind; s.since = now;
+  begin(s, kind, now);
 }
 
+/** Marks the active exercise finished and starts the rest before the next one. */
 export function finishExercise(now = Date.now()) {
   const s = S.session; if (!s || !s.ex) return;
   closeSegment(s, now);
   const l = entry(s, s.ex);
   if (l.first == null) l.first = now;
   l.done = true; l.end = now;
+  begin(s, 'rest-ex', now);
 }
 
 /** The next exercise not finished yet, searching forward from the active one and then wrapping around. */
@@ -76,18 +101,21 @@ export function finishSession(now = Date.now()) {
   const summary = {
     start: s.start, end: now, sec: Math.round((now - s.start) / 1000), work: s.work, rest: s.rest,
     exercises: Object.values(s.log).filter(l => l.done).length,
-    sets: Object.values(s.log).reduce((a, l) => a + l.sets.length, 0)
+    sets: Object.values(s.log).reduce((a, l) => a + l.sets.length, 0),
+    seg: (s.seg || []).map(g => ({ k: g.k, id: g.id, sec: Math.max(0, Math.round((g.e - g.s) / 1000)) }))
   };
   S.session = null;
   return summary;
 }
 
-/** '2–3 min' -> [120, 180]; '90 s' -> [90, 90]; unknown text -> [90, 90]. */
-export function parseRest(text) {
-  const m = /(\d+)(?:\s*[–-]\s*(\d+))?\s*(min|s)/.exec(text || '');
-  if (!m) return [90, 90];
-  const k = m[3] === 'min' ? 60 : 1;
-  return [Number(m[1]) * k, Number(m[2] || m[1]) * k];
+/** Segments ({ k, id, sec }) grouped per exercise in the order they happened: [[id, [seg…]], …]. */
+export function segmentsByExercise(seg) {
+  const out = [];
+  (seg || []).forEach(g => {
+    const last = out[out.length - 1];
+    if (last && last[0] === g.id) last[1].push(g); else out.push([g.id, [g]]);
+  });
+  return out;
 }
 
 /** 75 -> '1:15', 3725 -> '1:02:05' */

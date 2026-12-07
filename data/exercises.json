@@ -9,7 +9,7 @@
   "s": 3,
   "w": 12,
   "inc": 2,
-  "rest": "2–3 min",
+  "heavy": true,
   "p": [
    "chest"
   ],
@@ -40,7 +40,7 @@
   "s": 3,
   "w": 12,
   "inc": 2,
-  "rest": "2–3 min",
+  "heavy": true,
   "p": [
    "chest"
   ],
@@ -71,7 +71,7 @@
   "w": 14,
   "inc": 2,
   "each": "arm",
-  "rest": "90 s",
+  "heavy": true,
   "p": [
    "lats",
    "upper-back"
@@ -104,7 +104,7 @@
   "s": 3,
   "w": 10,
   "inc": 2,
-  "rest": "2 min",
+  "heavy": true,
   "p": [
    "delts-front",
    "delts-side"
@@ -135,7 +135,6 @@
   "s": 3,
   "w": 10,
   "inc": 2,
-  "rest": "2 min",
   "p": [
    "chest"
   ],
@@ -165,7 +164,6 @@
   "s": 3,
   "w": 0,
   "inc": 2,
-  "rest": "90 s",
   "p": [
    "chest"
   ],
@@ -197,7 +195,6 @@
   "s": 3,
   "w": 4,
   "inc": 2,
-  "rest": "60 s",
   "p": [
    "delts-side"
   ],
@@ -226,7 +223,6 @@
   "s": 3,
   "w": 10,
   "inc": 2,
-  "rest": "60–90 s",
   "p": [
    "triceps"
   ],
@@ -253,7 +249,6 @@
   "s": 3,
   "w": 0,
   "inc": 2,
-  "rest": "60–90 s",
   "p": [
    "triceps"
   ],
@@ -283,7 +278,6 @@
   "s": 3,
   "w": 0,
   "inc": 5,
-  "rest": "45 s",
   "p": [
    "abs"
   ],
@@ -313,7 +307,7 @@
   "s": 3,
   "w": 0,
   "inc": 2,
-  "rest": "2 min",
+  "heavy": true,
   "p": [
    "lats",
    "upper-back"
@@ -345,7 +339,7 @@
   "s": 3,
   "w": 12,
   "inc": 2,
-  "rest": "2 min",
+  "heavy": true,
   "p": [
    "lats",
    "upper-back"
@@ -378,7 +372,6 @@
   "s": 3,
   "w": 10,
   "inc": 2,
-  "rest": "90 s",
   "p": [
    "lats",
    "chest"
@@ -409,7 +402,7 @@
   "s": 3,
   "w": 10,
   "inc": 2,
-  "rest": "2 min",
+  "heavy": true,
   "p": [
    "delts-front",
    "delts-side"
@@ -440,7 +433,6 @@
   "s": 3,
   "w": 6,
   "inc": 2,
-  "rest": "60–90 s",
   "p": [
    "chest"
   ],
@@ -469,7 +461,6 @@
   "s": 3,
   "w": 4,
   "inc": 2,
-  "rest": "60 s",
   "p": [
    "delts-rear"
   ],
@@ -499,7 +490,6 @@
   "s": 3,
   "w": 12,
   "inc": 2,
-  "rest": "90 s",
   "p": [
    "biceps"
   ],
@@ -528,7 +518,6 @@
   "s": 3,
   "w": 10,
   "inc": 2,
-  "rest": "60–90 s",
   "p": [
    "biceps",
    "forearms"
@@ -556,7 +545,6 @@
   "s": 3,
   "w": 20,
   "inc": 2,
-  "rest": "60–90 s",
   "p": [
    "traps"
   ],
@@ -585,7 +573,7 @@
   "s": 3,
   "w": 18,
   "inc": 2,
-  "rest": "2–3 min",
+  "heavy": true,
   "p": [
    "quads",
    "glutes"
@@ -618,7 +606,7 @@
   "w": 8,
   "inc": 2,
   "each": "leg",
-  "rest": "90 s",
+  "heavy": true,
   "p": [
    "quads",
    "glutes"
@@ -649,7 +637,7 @@
   "s": 3,
   "w": 20,
   "inc": 2,
-  "rest": "2 min",
+  "heavy": true,
   "p": [
    "hamstrings",
    "glutes"
@@ -680,7 +668,6 @@
   "s": 3,
   "w": 20,
   "inc": 2,
-  "rest": "90 s",
   "p": [
    "glutes"
   ],
@@ -710,7 +697,6 @@
   "w": 10,
   "inc": 2,
   "each": "leg",
-  "rest": "60 s",
   "p": [
    "calves"
   ],
@@ -737,7 +723,6 @@
   "s": 3,
   "w": 4,
   "inc": 2,
-  "rest": "60 s",
   "p": [
    "abs"
   ],
@@ -767,7 +752,6 @@
   "s": 3,
   "w": 0,
   "inc": 2,
-  "rest": "60 s",
   "p": [
    "abs"
   ],
@@ -796,7 +780,7 @@
   "s": 3,
   "w": 20,
   "inc": 2,
-  "rest": "2–3 min",
+  "heavy": true,
   "p": [
    "glutes",
    "hamstrings",
@@ -830,7 +814,6 @@
   "s": 3,
   "w": 14,
   "inc": 2,
-  "rest": "90 s",
   "p": [
    "quads",
    "glutes"
@@ -862,7 +845,6 @@
   "w": 10,
   "inc": 2,
   "each": "leg",
-  "rest": "90 s",
   "p": [
    "quads",
    "glutes"
@@ -894,7 +876,6 @@
   "w": 10,
   "inc": 2,
   "each": "leg",
-  "rest": "60–90 s",
   "p": [
    "hamstrings",
    "glutes"
@@ -925,7 +906,6 @@
   "s": 3,
   "w": 18,
   "inc": 2,
-  "rest": "60 s",
   "p": [
    "calves"
   ],
@@ -952,7 +932,7 @@
   "s": 3,
   "w": 0,
   "inc": 2,
-  "rest": "90 s",
+  "heavy": true,
   "p": [
    "quads",
    "glutes",
@@ -982,7 +962,6 @@
   "w": 2,
   "inc": 2,
   "each": "side",
-  "rest": "60 s",
   "p": [
    "obliques"
   ],
@@ -1013,7 +992,6 @@
   "w": 0,
   "inc": 5,
   "each": "side",
-  "rest": "30 s",
   "p": [
    "obliques"
   ],
@@ -1044,7 +1022,6 @@
   "w": 4,
   "inc": 2,
   "each": "side",
-  "rest": "60 s",
   "p": [
    "abs"
   ],
@@ -1075,7 +1052,6 @@
   "s": 3,
   "w": 0,
   "inc": 2,
-  "rest": "60 s",
   "p": [
    "lower-back"
   ],
@@ -1108,7 +1084,6 @@
   "w": 10,
   "inc": 2,
   "each": "side",
-  "rest": "45–60 s",
   "p": [
    "obliques"
   ],

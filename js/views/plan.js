@@ -10,8 +10,8 @@ import { loadLabel, loadPlan } from '../domain/plates.js';
 import { LEGEND, bodyMap, muscleChips } from '../ui/bodymap.js';
 import { howLinks } from '../ui/how-links.js';
 import { exerciseMedia, mobilityRoutine } from '../ui/media.js';
-import { sessionCardClass, sessionCardHTML, sessionControlsHTML } from './session.js';
-import { clock } from '../domain/session.js';
+import { practiceLogHTML, sessionCardClass, sessionCardHTML, sessionControlsHTML } from './session.js';
+import { clock, restFor, restLabel } from '../domain/session.js';
 
 const RESULTS = [['done', '✅ Done'], ['easy', '💪 Easy'], ['partial', '⚠️ Missed reps'], ['skip', '⏭ Skipped']];
 
@@ -113,7 +113,7 @@ function liftHTML(d, typeId, dl, L, stt, future) {
          ${(t.warmup || []).map(w => `<li>${esc(w)}</li>`).join('')}</ul></details>
        ${D.content.autoAdjust}
      </div></div>`;
-  html += sessionControlsHTML(d, future);
+  html += sessionControlsHTML(d, future) + practiceLogHTML(L.practice);
   ids.forEach((id, i) => { html += exerciseHTML(d, id, i, st, L, dl, future); });
   if (!future) html += `<div class="row" style="margin-top:10px">
       <button class="btn primary" data-act="alldone" data-d="${d}">✅ Mark the rest as done</button>
@@ -130,20 +130,21 @@ function exerciseHTML(d, id, i, st, L, dl, future) {
   const reps = ex.t === 'time' ? `${x.t} s` : `${x.t} reps`;
   const each = ex.each ? ` per ${ex.each}` : '';
   const wInput = ex.t === 'time' ? '' : `<label class="inline" style="margin:0">Used <input type="number" step="0.5" min="0" value="${w}" data-act="w" data-d="${d}" data-id="${id}"${future ? ' disabled' : ''}> kg${ex.t === 'bw' ? ' extra' : ''}</label>`;
+  const rInput = `<label class="inline" style="margin:0" title="What you actually did per set (if the sets differed, the lowest). Fewer than the target counts as missed reps.">${ex.t === 'time' ? 'Held' : 'Reps'} <input type="number" step="1" min="0" value="${typeof e.r === 'number' ? e.r : x.t}" data-act="reps" data-d="${d}" data-id="${id}"${future ? ' disabled' : ''}>${ex.t === 'time' ? ' s' : ''}</label>`;
   const btns = future ? '<span class="muted" style="font-size:.85rem">Log it on the day.</span>' :
     RESULTS.map(([s, l]) => `<button class="o${e.s === s ? ' on' : ''}" data-s="${s}" data-act="res" data-d="${d}" data-id="${id}">${l}</button>`).join('');
   return `<div class="ex st-${e.s || 'none'}${sessionCardClass(d, id)}" data-ex="${id}">
       <div class="ex-head"><div class="num">${i + 1}</div><div class="info">
         <h4 style="margin:0">${ex.n} ${howLinks(id)}</h4>
         <div class="rx">${nSets} × ${reps}${each}${ex.t !== 'time' ? ' · ' + loadLabel(ex.t, w) : ''}</div>
-        <div class="load${lp.ok ? '' : ' bad'}">${lp.txt ? '🏋 ' + lp.txt + ' · ' : ''}range ${ex.r[0]}–${ex.r[1]}${ex.t === 'time' ? ' s' : ''} · rest ${ex.rest}</div>
+        <div class="load${lp.ok ? '' : ' bad'}">${lp.txt ? '🏋 ' + lp.txt + ' · ' : ''}range ${ex.r[0]}–${ex.r[1]}${ex.t === 'time' ? ' s' : ''} · rest ${restLabel(restFor(id))}</div>
         <div class="chips">${muscleChips(ex.p, ex.x)}</div>
       </div><div class="mini">${bodyMap(ex.p, ex.x, 96, false)}</div></div>
-      ${sessionCardHTML(d, id, nSets, ex.rest)}
+      ${sessionCardHTML(d, id, nSets)}
       ${exerciseMedia(id)}
       <div class="why${x.warn ? ' warn' : ''}">${x.n ? '↗ ' : ''}${esc(x.why)}</div>
       <details><summary>How to do it</summary><ol>${ex.c.map(c => `<li>${esc(c)}</li>`).join('')}</ol>${ex.alt ? `<div class="muted" style="font-size:.85rem">💡 ${esc(ex.alt)}</div>` : ''}</details>
-      <div class="logrow">${wInput}${btns}</div></div>`;
+      <div class="logrow">${wInput}${rInput}${btns}</div></div>`;
 }
 
 function nonLiftHTML(typeId, p, d, L, stt, future) {

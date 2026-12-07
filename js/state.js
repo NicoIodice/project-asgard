@@ -10,12 +10,15 @@ function load() {
   try {
     const r = localStorage.getItem(STORAGE_KEY);
     if (r) {
+      /* def stays untouched (out is a separate copy), so the default day swaps and weight changes shipped in
+         defaults.json merge under the saved ones instead of being replaced by them. */
       const o = JSON.parse(r), def = defaults();
-      const out = Object.assign(def, o);
+      const out = Object.assign(defaults(), o);
       out.settings = Object.assign(defaults().settings, o.settings || {});
       out.settings.plates = Object.assign(defaults().settings.plates, (o.settings || {}).plates || {});
       if (!out.settings.heightSet) { out.settings.height = 168; out.settings.heightSet = true; }
       out.logs = o.logs || {}; out.overrides = Object.assign(def.overrides || {}, o.overrides || {}); out.body = o.body || def.body;
+      out.weightChanges = Object.assign(def.weightChanges || {}, o.weightChanges || {});
       return out;
     }
   } catch (e) { /* corrupted or blocked storage: start from defaults */ }

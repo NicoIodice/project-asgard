@@ -28,12 +28,25 @@
    "lowerB",
    "rest"
   ],
-  "startWeights": {}
+  "startWeights": {},
+  "restSet": 30,
+  "restHeavy": 90,
+  "restEx": 120,
+  "alarm": true
  },
  "logs": {},
  "overrides": {
   "2026-12-01": "upperA",
-  "2026-12-02": "recovery"
+  "2026-12-02": "recovery",
+  "2026-12-08": "upperA",
+  "2026-12-09": "recovery"
+ },
+ "weightChanges": {
+  "2026-12-08": {
+   "hammer_curl": {
+    "w": 8
+   }
+  }
  },
  "body": [
   {

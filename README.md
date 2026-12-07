@@ -75,7 +75,15 @@ A stand-in day is any day type with `"replaces": [...]` in `data/day-types.json`
 
 ## Practice mode
 
-On a lift day (not football / recovery / rest, not future days) press **▶ Start practice**. A floating bar with the total time stays visible on every tab. Then, per exercise: pick it (its card is highlighted), **Start set** → **End set**, optionally **Rest between sets** (a timer against the exercise's rest range; turns green when you reach it, with a short beep), and **Finish exercise** → **Rest before next exercise** → **Next exercise**. Nothing advances on its own. **Finish** stores a summary (total / work / rest time, sets) on that day. The session survives a reload.
+On a lift day (not football / recovery / rest, not future days) press **▶ Start practice**. A floating bar with the total time and the running countdown stays visible on every tab. Then, per exercise: pick it (its card is highlighted), **Start set** → **End set**. Ending a set starts the rest between sets by itself; **Finish exercise** starts the rest between exercises, which keeps running when you press **Next exercise** and stops when that exercise's first set starts. Rests count down to the times in Settings → Practice timers (default 30 s between sets, 90 s for exercises marked `"heavy": true` in `data/exercises.json`, 2 min between exercises). At 0:00 an alarm rings (and the phone vibrates), again 15 s and 30 s later if you press nothing; it can be switched off there. Sets and exercises never start on their own. While a practice runs the page asks the browser to keep the screen on, so the timers and the alarm keep working with the phone lying down.
+
+Every set and rest is logged with its duration. **Finish** stores the summary (total / work / rest time, sets) and that log on the day, shown as **⏱ Practice log** in the day view. The session survives a reload.
+
+## Logging reps and changing a weight
+
+Every exercise card has **Used** (kg) and **Reps** (seconds for timed exercises), pre-filled with the plan's target: change them only if you did something different. Reps below the target count as missed reps even if you press Done; reps above it move the next target up to them. A weight you log is the weight the next session starts from.
+
+To change an exercise's weight from a given day on without touching earlier days, add it to `weightChanges` in `data/defaults.json` (`"YYYY-MM-DD": { "exercise_id": { "w": kg } }`, optional `"t"` for the rep target, else the bottom of the range). Like the default day swaps in `overrides`, these are merged into the saved state on load, so they reach browsers that already have data.
 
 ## Exercise photos
 
