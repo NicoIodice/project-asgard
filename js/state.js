@@ -19,6 +19,11 @@ function load() {
       if (!out.settings.heightSet) { out.settings.height = 168; out.settings.heightSet = true; }
       out.logs = o.logs || {}; out.overrides = Object.assign(def.overrides || {}, o.overrides || {}); out.body = o.body || def.body;
       out.weightChanges = Object.assign(def.weightChanges || {}, o.weightChanges || {});
+      /* A corrected plate inventory in defaults.json (higher settings.platesRev) replaces the saved one, once. */
+      if (Number((o.settings || {}).platesRev || 0) < Number(def.settings.platesRev || 0)) {
+        out.settings.plates = { ...def.settings.plates };
+        out.settings.platesRev = def.settings.platesRev;
+      }
       return out;
     }
   } catch (e) { /* corrupted or blocked storage: start from defaults */ }

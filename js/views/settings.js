@@ -33,7 +33,8 @@ export function renderSettings() {
   </div>
   <div class="card"><h2>Practice timers</h2>
     <p class="muted">In practice mode the rest starts by itself when you end a set or finish an exercise, and counts down to these times.
-      Heavy lifts are the 5–8-rep compound exercises (squat, deadlift, presses, rows, Bulgarian split squat, squat jump): a very short rest there usually costs reps on the next set.</p>
+      Heavy lifts are the 5–8-rep compound exercises (squat, deadlift, presses, rows, Bulgarian split squat, squat jump): a very short rest there usually costs reps on the next set.
+      ${(() => { const m = Object.values(D.exercises).filter(e => e.restMin); return m.length ? `Never less than: ${m.map(e => `${e.n} ${e.restMin} s`).join(', ')} (<code>restMin</code> in data/exercises.json).` : ''; })()}</p>
     <div class="row">
       <label class="inline">Between sets <input type="number" min="10" step="5" value="${s.restSet}" data-act="set" data-k="restSet"> s</label>
       <label class="inline">Between sets, heavy lifts <input type="number" min="10" step="5" value="${s.restHeavy}" data-act="set" data-k="restHeavy"> s</label>

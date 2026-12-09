@@ -1,6 +1,6 @@
 /* exercises */
 .ex{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;background:var(--panel2)}
-.ex.st-done,.ex.st-easy{border-color:var(--ok)}
+.ex.st-done,.ex.st-easy,.ex.st-hard{border-color:var(--ok)}
 .ex.st-partial{border-color:var(--warn)}
 .ex.st-skip{opacity:.65}
 .ex-head{display:flex;gap:12px;align-items:flex-start}
@@ -10,6 +10,11 @@
 .rx{font-weight:700;font-size:1.02rem}
 .load{font-size:.85rem;color:var(--muted)}
 .load.bad{color:var(--bad)}
+.avgline{font-size:.85rem;color:var(--muted)}
+.resgroup{display:inline-flex;gap:6px;flex-wrap:wrap;align-items:center}
+.resgroup.feel{padding-left:10px;border-left:2px solid var(--line)}
+.resgroup.feel.idle .o{opacity:.6}
+.resgroup small{font-size:.78rem}
 .how{display:inline-flex;gap:6px;vertical-align:middle;margin-left:4px}
 .how a{font-size:.75rem;font-weight:600;text-decoration:none;padding:2px 8px;border-radius:999px;border:1px solid var(--accent2);white-space:nowrap}
 .how a:hover{background:var(--accent2);color:#fff}
@@ -19,6 +24,7 @@
 .logrow .o{border-radius:8px;padding:6px 10px;border:1px solid var(--line);background:var(--panel);color:var(--text);cursor:pointer;font:inherit;font-size:.88rem}
 .logrow .o.on[data-s=done]{background:var(--ok);color:#06210f;border-color:var(--ok)}
 .logrow .o.on[data-s=easy]{background:#1abc9c;color:#03211b;border-color:#1abc9c}
+.logrow .o.on[data-s=hard]{background:#e67e22;color:#2a1300;border-color:#e67e22}
 .logrow .o.on[data-s=partial]{background:var(--warn);color:#2a1b00;border-color:var(--warn)}
 .logrow .o.on[data-s=skip]{background:var(--muted);color:#111;border-color:var(--muted)}
 details summary{cursor:pointer;color:var(--accent2);font-size:.88rem;margin-top:4px}

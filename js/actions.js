@@ -8,7 +8,7 @@ import { dayExercises, dayType, plannedType } from './domain/plan.js';
 import { replay, stateOf } from './domain/progression.js';
 import * as practice from './domain/session.js';
 import { loadLabel, loadPlan } from './domain/plates.js';
-import { restFor, restLabel } from './domain/session.js';
+import { restFor, restLabel, unmarkedIds } from './domain/session.js';
 import { alarm, unlockAudio } from './ui/alarm.js';
 import { render, renderHeader, renderPlan, setTab } from './render.js';
 
@@ -25,8 +25,18 @@ function cleanLog(d) {
   if (L && !L.status && !L.note && !L.practice && (!L.ex || !Object.values(L.ex).some(e => e && (e.s || typeof e.w === 'number' || typeof e.r === 'number')))) delete S.logs[d];
 }
 const commit = () => { save(); render(); };
-/** Scroll the highlighted exercise card into view after a render. */
-const focusActive = () => document.querySelector('.ex-active')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+/** Scroll a card into view after a render (default: the highlighted exercise). */
+const focusCard = (sel = '.ex-active') => requestAnimationFrame(() => document.querySelector(sel)?.scrollIntoView({ behavior: 'smooth', block: 'center' }));
+const focusActive = () => focusCard();
+/** Results: Done and Skipped exclude each other; Easy / Hard / Missed reps say how a done exercise went. */
+const DONE = new Set(['done', 'easy', 'hard', 'partial']);
+/** Countdown phases for a set of a timed exercise (plank): its current target, from the progression. */
+const holdFor = (d, id) => practice.holdPhases(id, stateOf(replay(d), id).t);
+/** Start a set of the active exercise (timed exercises get their hold countdown). */
+function startSet() {
+  const s = practice.session(); if (!s || !s.ex) return;
+  practice.startSet(Date.now(), holdFor(s.d, s.ex));
+}
 
 /* ---------- click actions ---------- */
 const click = {
@@ -37,9 +47,13 @@ const click = {
   res(el) {
     const d = el.dataset.d, id = el.dataset.id, L = ensureLog(d), cur = L.ex[id] || {};
     const num = act => { const i = document.querySelector(`input[data-act="${act}"][data-id="${id}"]`); return i && i.value !== '' ? Number(i.value) : NaN; };
-    const w = num('w'), r = num('reps');
-    if (cur.s === el.dataset.s) delete cur.s;
-    else { cur.s = el.dataset.s; if (!isNaN(w)) cur.w = w; if (!isNaN(r)) cur.r = r; }
+    const w = num('w'), r = num('reps'), want = el.dataset.s;
+    let next;
+    if (want === 'done') next = DONE.has(cur.s) ? null : 'done';            // Done toggles; it also clears Easy / Hard / Missed
+    else if (want === 'skip') next = cur.s === 'skip' ? null : 'skip';
+    else next = cur.s === want ? 'done' : want;                             // a second tap on Easy / Hard / Missed leaves plain Done
+    if (!next) delete cur.s;
+    else { cur.s = next; if (next !== 'skip') { if (!isNaN(w)) cur.w = w; if (!isNaN(r)) cur.r = r; } }
     L.ex[id] = cur;
     if (L.status === 'missed') delete L.status;
     cleanLog(d); commit();
@@ -118,16 +132,24 @@ const click = {
     practice.startSession(el.dataset.d); commit();
   },
   'sess-activate'(el) { practice.activate(el.dataset.id); commit(); focusActive(); },
-  'sess-startset'() { practice.startSet(); commit(); },
+  'sess-startset'() { startSet(); commit(); },
   'sess-endset'() { practice.endSet(); commit(); },
   'sess-rest-set'() { practice.startRest('rest-set'); commit(); },
   'sess-rest-ex'() { practice.startRest('rest-ex'); commit(); },
-  'sess-finish-ex'() { practice.finishExercise(); commit(); },
+  /** No rest before the next exercise when there is none left. */
+  'sess-finish-ex'() {
+    const s = practice.session(); if (!s) return;
+    practice.finishExercise(Date.now(), !!practice.nextExerciseId(dayExercises(dayType(s.d))));
+    commit();
+  },
+  /** Next exercise: ends the rest, highlights the next one, scrolls to it and starts its first set. */
   'sess-next'() {
     const s = practice.session(); if (!s) return;
     const next = practice.nextExerciseId(dayExercises(dayType(s.d)));
-    if (next) practice.activate(next);
-    else if (s.ex) practice.activate(null);
+    if (!next) return;
+    practice.activate(next);
+    startSet();
+    ui.sel = s.d; ui.week = mondayOf(s.d);
     commit(); focusActive();
   },
   'sess-goto'() {
@@ -135,8 +157,18 @@ const click = {
     ui.sel = s.d; ui.week = mondayOf(s.d);
     setTab('plan'); focusActive();
   },
+  /** Finishing needs a result (Done, Skipped…) on every exercise: until then it shows the first one left. */
   'sess-finish'() {
     const s = practice.session(); if (!s) return;
+    const left = unmarkedIds(s.d);
+    if (left.length) {
+      ui.sel = s.d; ui.week = mondayOf(s.d);
+      if (ui.tab !== 'plan') setTab('plan'); else render();
+      const card = document.querySelector(`.ex[data-ex="${left[0]}"]`);
+      if (card) { card.classList.add('ex-need'); setTimeout(() => card.classList.remove('ex-need'), 2400); }
+      focusCard(`.ex[data-ex="${left[0]}"]`);
+      return;
+    }
     if (!confirm('Finish this practice?')) return;
     const d = s.d, summary = practice.finishSession();
     ensureLog(d).practice = summary;
@@ -185,6 +217,14 @@ const change = {
     L.ex[id] = L.ex[id] || {};
     if (isNaN(v)) delete L.ex[id].r; else L.ex[id].r = Math.max(0, v);
     cleanLog(d); save();
+  },
+  /** Progress tab, time per exercise: tick exercises to estimate a custom practice (nothing is saved). */
+  tpick(el) {
+    const box = el.closest('[data-tpick]'); if (!box) return;
+    const picked = [...box.querySelectorAll('input[data-act="tpick"]:checked')];
+    const sum = picked.reduce((a, i) => a + Number(i.dataset.sec), 0), rest = Number(box.dataset.rest) || 0;
+    const sec = picked.length ? sum + (picked.length - 1) * rest : 0, out = box.querySelector('.tpick-total');
+    if (out) out.textContent = picked.length ? `${picked.length} exercise${picked.length === 1 ? '' : 's'}: ~${practice.clock(sec)} (+ ~7 min warm-up)` : 'Tick exercises to estimate a practice.';
   },
   note(el) { const d = el.dataset.d, L = ensureLog(d); L.note = el.value; cleanLog(d); save(); },
 

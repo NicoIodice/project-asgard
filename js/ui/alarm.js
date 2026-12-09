@@ -31,6 +31,22 @@ export function alarm() {
   try { navigator.vibrate && navigator.vibrate([300, 150, 300, 150, 300]); } catch (e) { /* not supported */ }
 }
 
+/** One short beep: "go" when a timed hold starts after its get-ready seconds. */
+export function beep() {
+  try {
+    unlockAudio();
+    if (!ctx) return;
+    const t = ctx.currentTime + 0.02, o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = 'square'; o.frequency.value = 784;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.3, t + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.25);
+    o.connect(g); g.connect(ctx.destination);
+    o.start(t); o.stop(t + 0.26);
+  } catch (e) { /* audio not available */ }
+  try { navigator.vibrate && navigator.vibrate(200); } catch (e) { /* not supported */ }
+}
+
 /** Keep the screen on while `on` (and the page is visible); released when off. Silently does nothing if unsupported. */
 export async function keepAwake(on) {
   try {

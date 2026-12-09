@@ -1,18 +1,24 @@
 /* Practice-session UI: start/finish controls, per-exercise timer block, the floating bar, the activity log
    and the ticker. Clocks are plain text nodes carrying data-ts (start, ms); the ticker rewrites only their
-   text, so inputs and scroll position are never disturbed. The rest alarm follows the session state, not
-   the DOM, so it rings on any tab. */
+   text, so inputs and scroll position are never disturbed. The rest and hold alarms follow the session state,
+   not the DOM, so they ring on any tab. */
 import { D } from '../data.js';
 import { S } from '../state.js';
 import { $, esc } from '../util/html.js';
-import { clock, restExSec, restLabel, restTarget, segmentsByExercise, session } from '../domain/session.js';
-import { alarm, keepAwake } from '../ui/alarm.js';
+import { dayExercises, dayType, isDeload } from '../domain/plan.js';
+import {
+  clock, holdAt, lastSetEnd, nextExerciseId, restExSec, restLabel, restTarget, segmentsByExercise, session, timingHistory, unmarkedIds
+} from '../domain/session.js';
+import { alarm, beep, keepAwake } from '../ui/alarm.js';
 
 const MODE_LABEL = { idle: 'Ready', work: 'Set running', 'rest-set': 'Resting between sets', 'rest-ex': 'Resting before next exercise' };
 
-/** <span> that the ticker keeps updated. down (s) makes it a countdown to a rest target; end freezes it. */
+/** <span> that the ticker keeps updated. down (s) makes it a countdown to a rest target (stops at 0:00); end freezes it. */
 const clockEl = (ts, { down, end, cls = '' } = {}) =>
   `<span class="clock ${cls}" data-clock data-ts="${ts}"${end ? ` data-end="${end}"` : ''}${down ? ` data-down="${down}"` : ''}>0:00</span>`;
+
+/** Countdown of a timed hold: 'Get ready 0:02', then 'Hold 0:45' down to 0:00 (the ticker fills it in). */
+const holdEl = (s, cls = '') => `<span class="hold ${cls}" data-hold="${esc(JSON.stringify(s.hold))}" data-ts="${s.since}"><span class="hold-lbl"></span> <span class="clock">0:00</span></span>`;
 
 /** Big countdown for a running rest, with its target. */
 const restClock = (s, label) => `<div class="bigclock">${clockEl(s.since, { down: restTarget(s) })}
@@ -26,55 +32,83 @@ function segLine(segs) {
 }
 const liveSegs = (s, id) => (s.seg || []).filter(g => g.id === id).map(g => ({ k: g.k, sec: Math.round((g.e - g.s) / 1000) }));
 
+/** Time on an exercise runs from its first set's start to its last set's end; it stops counting once the
+    planned sets are done (or the exercise is finished), so the rest after the last set is not included. */
+function exerciseSpan(s, l, nSets) {
+  if (!l || l.first == null) return null;
+  const stopped = l.done || (l.sets.length >= nSets && s.mode !== 'work');
+  return { ts: l.first, end: stopped ? lastSetEnd(l) : 0 };
+}
+
+/** Pace against the exercise's average time (from finished practices). The ticker fills in the bar and text. */
+function paceHTML(avg, span, compact = false) {
+  if (!avg) return compact ? '' : '<div class="pace pace-none muted">⏱ No average yet for this exercise: this practice sets it.</div>';
+  const attrs = `data-pace data-avg="${avg}"${span ? ` data-ts="${span.ts}"` : ''}${span && span.end ? ` data-end="${span.end}"` : ''}${compact ? ' data-compact="1"' : ''}`;
+  if (compact) return `<span class="pace compact" ${attrs}><span class="pace-txt"></span></span>`;
+  return `<div class="pace" ${attrs}><div class="pace-bar"><i></i></div><span class="pace-txt"></span></div>`;
+}
+
+/** "End practice" button: only a real one once every exercise of the day has a result (Done, Skipped…). */
+function endPracticeBtn(d, small = false) {
+  const left = unmarkedIds(d).length;
+  if (left) return `<button class="btn${small ? ' small' : ''} locked" data-act="sess-finish" aria-disabled="true"
+    title="Mark every exercise (Done or Skipped) before finishing">🏁 ${small ? 'Finish' : 'End practice'} · ${left} to mark</button>`;
+  return `<button class="btn${small ? ' small' : ''} primary" data-act="sess-finish">🏁 ${small ? 'Finish' : 'End practice'}</button>`;
+}
+
 /** Start / finish controls in the day view (only for lift days that are not in the future). */
 export function sessionControlsHTML(d, future) {
   const s = session();
   if (future) return '';
   if (!s) return `<div class="row" style="margin-top:12px"><button class="btn primary" data-act="sess-start" data-d="${d}">▶ Start practice</button>
-    <span class="muted" style="font-size:.85rem">Rests start by themselves (${restLabel(Number(S.settings.restSet))} between sets, ${restLabel(Number(S.settings.restHeavy))} on heavy lifts, ${restLabel(restExSec())} between exercises) and ${S.settings.alarm === false ? 'show when they are over' : 'ring an alarm when over'}. Sets and exercises are always your tap. Change the times in Settings.</span></div>`;
+    <span class="muted" style="font-size:.85rem">Rests start by themselves (${restLabel(Number(S.settings.restSet))} between sets, ${restLabel(Number(S.settings.restHeavy))} on heavy lifts, ${restLabel(restExSec())} between exercises) and ${S.settings.alarm === false ? 'show when they are over' : 'ring an alarm when over'}. Planks count down from their target (after 2 s to get in position). Change the times in Settings.</span></div>`;
   if (s.d !== d) return `<div class="callout blue" style="margin-top:12px">A practice is running on ${esc(s.d)}. Finish it before starting another.</div>`;
   return `<div class="callout blue sess-running" style="margin-top:12px"><b>Practice running</b> · ${clockEl(s.start)}
-    <span class="muted">— pick an exercise below and start a set. Rests start by themselves; keep this page open (the screen stays on).</span></div>`;
+    <span class="muted">— pick an exercise below and start a set. Rests start by themselves; keep this page open (the screen stays on). Mark every exercise Done or Skipped to finish.</span></div>`;
 }
 
 /** Saved activity log of a finished practice (day view). */
 export function practiceLogHTML(p) {
   if (!p || !p.seg || !p.seg.length) return '';
   const rows = segmentsByExercise(p.seg).map(([id, segs]) =>
-    `<li><b>${esc((D.exercises[id] || { n: id }).n)}</b>: ${segLine(segs)}</li>`).join('');
+    `<li><b>${esc((D.exercises[id] || { n: id }).n)}</b>${p.ex && p.ex[id] ? ` (${clock(p.ex[id].sec)})` : ''}: ${segLine(segs)}</li>`).join('');
   return `<details style="margin-top:10px"><summary>⏱ Practice log — ${clock(p.sec)} total · work ${clock(p.work)} · rest ${clock(p.rest)}</summary><ul class="tight seglog">${rows}</ul></details>`;
 }
 
 /** The block inside an exercise card while a practice is running on that day. */
-export function sessionCardHTML(d, id, nSets) {
+export function sessionCardHTML(d, id, nSets, hist = timingHistory()) {
   const s = session();
   if (!s || s.d !== d) return '';
-  const l = s.log[id], n = l ? l.sets.length : 0;
+  const l = s.log[id], n = l ? l.sets.length : 0, avg = (hist.ex[id] || {}).avg;
   if (s.ex !== id) {
-    if (l && l.done) return `<div class="sess sess-done">✔ ${n} set${n === 1 ? '' : 's'} · ${clockEl(l.first, { end: l.end })}
+    if (l && l.done) return `<div class="sess sess-done">✔ ${n} set${n === 1 ? '' : 's'} · ${clockEl(l.first, { end: lastSetEnd(l) || l.end })}
       <button class="btn small" data-act="sess-activate" data-id="${id}">Resume</button></div>`;
-    return `<div class="sess"><button class="btn small primary" data-act="sess-activate" data-id="${id}">▶ Start this exercise</button></div>`;
+    return `<div class="sess"><button class="btn small primary" data-act="sess-activate" data-id="${id}">▶ Start this exercise</button>${avg ? ` <span class="muted" style="font-size:.85rem">usually ${clock(avg)}</span>` : ''}</div>`;
   }
   const dots = [...Array(Math.max(nSets, n))].map((_, i) => `<i class="${i < n ? 'on' : i === n && s.mode === 'work' ? 'cur' : ''}"></i>`).join('');
-  const total = l && l.first ? `<span class="muted">on this exercise: ${clockEl(l.first, { end: l.done ? l.end : 0 })}</span>` : '';
+  const span = exerciseSpan(s, l, nSets);
+  const total = span ? `<span class="muted">on this exercise: ${clockEl(span.ts, { end: span.end })}</span>` : '';
   const segs = liveSegs(s, id);
   const head = `<div class="sess-head"><span class="sets">${dots}</span><span class="sess-label">${MODE_LABEL[s.mode]}</span>${total}</div>
+    ${paceHTML(avg, span)}
     ${segs.length ? `<div class="seglog muted">${segLine(segs)}</div>` : ''}`;
   const more = n >= nSets;
+  const next = nextExerciseId(dayExercises(dayType(d)));
+  const nextBtn = next ? `<button class="btn primary" data-act="sess-next">▶ Next: ${esc(D.exercises[next].n)}</button>` : endPracticeBtn(d);
   const setBtn = (primary = true) => `<button class="btn${primary && !more ? ' primary' : ''}${more ? ' small' : ''}" data-act="sess-startset">${more ? '+ Extra set' : `▶ Start set ${n + 1}`}</button>`;
   const finishBtn = n ? `<button class="btn${more ? ' primary' : ' small'}" data-act="sess-finish-ex">✔ Finish exercise</button>` : '';
   let body = '';
   if (s.mode === 'rest-ex' && l && l.done) {
     body = `${restClock(s, 'rest before the next exercise')}
-      <div class="row"><button class="btn primary" data-act="sess-next">Next exercise ▶</button>${setBtn(false)}</div>`;
+      <div class="row">${nextBtn}${setBtn(false)}</div>`;
   } else if (s.mode === 'rest-ex') {
     body = `${restClock(s, 'rest before this exercise')}
       <div class="row"><button class="btn primary" data-act="sess-startset">▶ Start set ${n + 1}</button></div>`;
   } else if (l && l.done) {
-    body = `<div class="row"><button class="btn" data-act="sess-rest-ex">⏱ Rest before next exercise</button>
-      <button class="btn primary" data-act="sess-next">Next exercise ▶</button>${setBtn(false)}</div>`;
+    body = `<div class="row">${next ? '<button class="btn" data-act="sess-rest-ex">⏱ Rest before next exercise</button>' : ''}
+      ${nextBtn}${setBtn(false)}</div>`;
   } else if (s.mode === 'work') {
-    body = `<div class="bigclock">${clockEl(s.since)}</div>
+    body = `<div class="bigclock">${s.hold ? holdEl(s) : clockEl(s.since)}</div>
       <div class="row"><button class="btn primary" data-act="sess-endset">■ End set ${n + 1}</button></div>`;
   } else if (s.mode === 'rest-set') {
     body = `${restClock(s, 'rest between sets')}<div class="row">${setBtn()}${finishBtn}</div>`;
@@ -100,29 +134,63 @@ export function renderSessionBar() {
   document.body.classList.toggle('has-session', !!s);
   keepAwake(!!s);
   if (!s) { bar.innerHTML = ''; bar.hidden = true; return; }
-  const ex = s.ex ? D.exercises[s.ex] : null;
+  const ex = s.ex ? D.exercises[s.ex] : null, hist = timingHistory();
+  const dayAvg = (hist.day[(S.logs[s.d] || {}).type || dayType(s.d)] || {}).avg;
+  const nSets = ex ? (isDeload(s.d) ? 2 : ex.s) : 0, span = ex ? exerciseSpan(s, s.log[s.ex], nSets) : null;
+  const modeClock = s.mode === 'work' && s.hold ? holdEl(s, 'mode') : s.mode !== 'idle' ? clockEl(s.since, { cls: 'mode', down: restTarget(s) }) : '';
   bar.hidden = false;
   bar.innerHTML = `<div class="wrap sessbar">
-    <div><small>Practice</small><b>${clockEl(s.start)}</b></div>
+    <div><small>Practice${dayAvg ? ` · avg ${clock(dayAvg)}` : ''}</small><b>${clockEl(s.start)}</b></div>
     <div class="grow"><small>${MODE_LABEL[s.mode]}</small><b>${ex ? esc(ex.n) : 'Pick an exercise'}</b>
-      ${s.mode !== 'idle' ? clockEl(s.since, { cls: 'mode', down: restTarget(s) }) : ''}</div>
+      ${modeClock}${ex ? paceHTML((hist.ex[s.ex] || {}).avg, span, true) : ''}</div>
     <button class="btn small" data-act="sess-goto">Open</button>
-    <button class="btn small primary" data-act="sess-finish">🏁 Finish</button></div>`;
+    ${endPracticeBtn(s.d, true)}</div>`;
 }
 
 /* ---------- ticker ---------- */
 /** Rings at the end of a rest, then again 15 s and 30 s later if nothing was pressed. */
 const RINGS = [0, 15, 30];
-const rung = new Map();   // rest start (ms) -> how many rings are done
+const rung = new Map();   // rest / set start (ms) -> how many rings are done
 
-function checkAlarm(now) {
-  const s = session(), target = restTarget(s);
-  if (!target || S.settings.alarm === false) return;
+function checkRest(s, now) {
+  const target = restTarget(s);
+  if (!target) return;
   const sec = (now - s.since) / 1000;
   let i = rung.get(s.since) || 0;
   while (i < RINGS.length && sec >= target + RINGS[i] + 15) i++;   // long past (reload, phone asleep): skip, don't ring late
   if (i < RINGS.length && sec >= target + RINGS[i]) { alarm(); i++; }
   rung.set(s.since, i);
+}
+
+/** Timed hold: a short beep when each hold starts (after the get-ready seconds), a beep between sides, the alarm at the end. */
+function checkHold(s, now) {
+  const sec = (now - s.since) / 1000, events = [];
+  let t = 0;
+  s.hold.forEach(([, len]) => { t += len; events.push(t); });
+  let i = rung.get(s.since) || 0;
+  while (i < events.length && sec >= events[i] + 3) i++;   // long past: skip
+  if (i < events.length && sec >= events[i]) { i === events.length - 1 ? alarm() : beep(); i++; }
+  rung.set(s.since, i);
+}
+
+function checkAlarm(now) {
+  const s = session();
+  if (!s || S.settings.alarm === false) return;
+  if (s.mode === 'work' && s.hold) checkHold(s, now); else checkRest(s, now);
+}
+
+function tickPace(el, now) {
+  const avg = Number(el.dataset.avg), ts = Number(el.dataset.ts) || 0, frozen = !!el.dataset.end;
+  const sec = ts ? Math.max(0, Math.floor(((frozen ? Number(el.dataset.end) : now) - ts) / 1000)) : 0;
+  const left = avg - sec, r = sec / avg, txt = el.querySelector('.pace-txt'), bar = el.querySelector('.pace-bar i');
+  el.classList.toggle('pace-ok', !!ts && r < 0.85);
+  el.classList.toggle('pace-near', r >= 0.85 && r <= 1);
+  el.classList.toggle('pace-over', r > 1);
+  if (bar) bar.style.width = Math.min(100, r * 100) + '%';
+  if (el.dataset.compact) { txt.textContent = ts ? `${clock(sec)} / avg ${clock(avg)}` : `avg ${clock(avg)}`; return; }
+  txt.textContent = !ts ? `⏱ Your average on this exercise: ${clock(avg)}`
+    : frozen ? (left >= 0 ? `⏱ ${clock(sec)}: ${clock(left)} faster than your average ${clock(avg)} ✓` : `⏱ ${clock(sec)}: ${clock(-left)} slower than your average ${clock(avg)}`)
+    : left >= 0 ? `⏱ ${clock(sec)} of your ${clock(avg)} average · ${clock(left)} left` : `⏱ ${clock(sec)} · ${clock(-left)} over your ${clock(avg)} average`;
 }
 
 export function tick() {
@@ -132,10 +200,17 @@ export function tick() {
     const sec = Math.max(0, Math.floor((end - ts) / 1000));
     if (!el.dataset.down) { el.textContent = clock(sec); return; }
     const left = Number(el.dataset.down) - sec;
-    el.textContent = left > 0 ? clock(left) : '+' + clock(-left);
-    el.classList.toggle('reached', left <= 0 && left > -15);
-    el.classList.toggle('over', left <= -15);
+    el.textContent = clock(Math.max(0, left));   // a countdown stops at 0:00
+    el.classList.toggle('reached', left <= 0);
   });
+  document.querySelectorAll('[data-hold]').forEach(el => {
+    const h = holdAt(JSON.parse(el.dataset.hold), (now - Number(el.dataset.ts)) / 1000);
+    el.querySelector('.hold-lbl').textContent = h.over ? 'Time! End the set' : h.label;
+    el.querySelector('.clock').textContent = clock(h.left);
+    el.classList.toggle('prep', !h.hold);
+    el.classList.toggle('reached', h.over);
+  });
+  document.querySelectorAll('[data-pace]').forEach(el => tickPace(el, now));
   checkAlarm(now);
 }
 

@@ -1,7 +1,6 @@
 /* practice session: per-exercise timer block, card highlight, floating bar */
 .clock{font-variant-numeric:tabular-nums;font-weight:700}
 .clock.reached{color:var(--ok)}
-.clock.over{color:var(--warn)}
 .sess{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--panel);border:1px dashed var(--line)}
 .sess-done{border-style:solid;border-color:var(--ok);color:var(--ok);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .sess-active{border:1px solid var(--accent2);background:color-mix(in srgb,var(--accent2) 8%,var(--panel))}
@@ -10,7 +9,8 @@
 .sets{display:inline-flex;gap:5px}
 .sets i{width:12px;height:12px;border-radius:50%;border:2px solid var(--muted);display:inline-block}
 .sets i.on{background:var(--ok);border-color:var(--ok)}
-.sets i.cur{border-color:var(--accent2);background:var(--accent2)}
+.sets i.cur{border-color:var(--accent);background:var(--accent);animation:blink 1s linear infinite}
+@keyframes blink{0%,49%{background:var(--accent);border-color:var(--accent)}50%,100%{background:transparent;border-color:color-mix(in srgb,var(--accent) 45%,transparent)}}
 .bigclock{font-size:2.2rem;line-height:1.1;margin:4px 0 8px}
 .bigclock .clock{font-weight:800}
 .bigclock small{font-size:.85rem;vertical-align:middle}
@@ -23,7 +23,26 @@
 .ex.ex-resting{border-color:var(--warn);box-shadow:0 0 0 2px var(--warn),0 6px 22px color-mix(in srgb,var(--warn) 30%,transparent)}
 .ex.ex-finished{opacity:.8}
 @keyframes pulse{50%{box-shadow:0 0 0 2px var(--ok),0 6px 30px color-mix(in srgb,var(--ok) 55%,transparent)}}
-@media (prefers-reduced-motion:reduce){.ex.ex-working{animation:none}}
+.ex.ex-need{animation:need .6s ease-in-out 4}
+@keyframes need{50%{box-shadow:0 0 0 3px var(--warn)}}
+@media (prefers-reduced-motion:reduce){.ex.ex-working,.sets i.cur,.ex.ex-need{animation:none}}
+/* timed hold (plank): get ready, then the hold countdown */
+.hold .hold-lbl{font-size:.9rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;vertical-align:middle}
+.hold.prep .clock{color:var(--warn)}
+.hold.reached .clock,.hold.reached .hold-lbl{color:var(--ok)}
+.sessbar .hold{margin-left:6px}
+.sessbar .hold .hold-lbl{font-size:.7rem}
+/* pace against the exercise's average time */
+.pace{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:.85rem;margin:2px 0 6px;font-variant-numeric:tabular-nums}
+.pace-bar{flex:0 0 140px;height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.pace-bar i{display:block;height:100%;width:0;background:var(--muted);transition:width .25s linear}
+.pace.pace-ok .pace-bar i{background:var(--ok)}.pace.pace-ok .pace-txt{color:var(--ok)}
+.pace.pace-near .pace-bar i{background:var(--warn)}.pace.pace-near .pace-txt{color:var(--warn)}
+.pace.pace-over .pace-bar i{background:var(--bad)}.pace.pace-over .pace-txt{color:var(--bad)}
+.pace.compact{display:inline;margin:0 0 0 8px;font-size:.8rem}
+.pace.compact .pace-txt{color:var(--muted)}
+/* Finish / End practice while exercises are still unmarked */
+button.btn.locked{opacity:.75;border-style:dashed}
 /* floating bar */
 #sessionBar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--panel);border-top:2px solid var(--accent2);box-shadow:0 -4px 18px rgba(0,0,0,.25)}
 #sessionBar[hidden]{display:none}

@@ -27,7 +27,7 @@ function applyOutcome(x, ex, e, deload, d) {
   /* Logged reps (or seconds) override the button: fewer than the target counts as missed, more moves the target up to them. */
   const did = typeof e.r === 'number' && !isNaN(e.r) ? e.r : null, target = x.t;
   let s = e.s;
-  if ((s === 'done' || s === 'easy') && did != null && did < target) s = 'partial';
+  if ((s === 'done' || s === 'easy' || s === 'hard') && did != null && did < target) s = 'partial';
   if (deload) { x.why = `Deload week (${when}) — no change.`; return; }
   const up = () => {
     if (ex.t === 'time') { x.t = hi; x.why = `Max time reached (${when}) — use the harder version from the cues.`; return; }
@@ -40,7 +40,12 @@ function applyOutcome(x, ex, e, deload, d) {
     x.why = `Top of the range hit on ${when} → weight up ${x.w} → ${nw} kg, reps back to ${lo}.`;
     x.w = nw; x.t = lo;
   };
-  if (s === 'done' || s === 'easy') {
+  if (s === 'hard') {
+    /* Target reached but it was a grind: repeat it (no extra reps, no weight jump) until it moves well. */
+    x.stalls = 0;
+    if (did != null && did > x.t) x.t = Math.min(hi, did);
+    x.why = `Hard on ${when}${did != null && did > target ? ` with ${did}${unit}` : ''} → same target ${x.t}${unit} next time; add more once it feels smoother.`;
+  } else if (s === 'done' || s === 'easy') {
     x.stalls = 0;
     if (did != null && did > x.t) x.t = Math.min(hi, did);
     const jump = s === 'easy' ? 2 * step : step, got = did != null && did > target ? ` with ${did}${unit}` : '';

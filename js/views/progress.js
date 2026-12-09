@@ -7,6 +7,7 @@ import { byDate, trend, weighIns } from '../domain/body.js';
 import { dayType, dayTypeOf, phaseOf, phaseRate, swappedDays, swappedFrom, usedExercises } from '../domain/plan.js';
 import { dayStatus, initialExerciseState, replay, stateOf } from '../domain/progression.js';
 import { loadLabel } from '../domain/plates.js';
+import { clock, restExSec, timingHistory } from '../domain/session.js';
 
 function chartSVG() {
   const pts = weighIns();
@@ -55,6 +56,24 @@ function strengthRows() {
   }).join('');
 }
 
+/** Average time per exercise from finished practices, with a picker to estimate a custom practice. */
+function timingHTML() {
+  const h = timingHistory(), ids = Object.keys(h.ex).filter(id => D.exercises[id]);
+  if (!ids.length) return `<div class="card"><h2>⏱ Time per exercise</h2><p class="muted">Finish a practice (▶ Start practice on a lift day) and the average time you spend on each exercise shows up here.</p></div>`;
+  const rest = h.restEx ?? restExSec();
+  ids.sort((a, b) => D.exercises[a].n.localeCompare(D.exercises[b].n));
+  const rows = ids.map(id => {
+    const o = h.ex[id];
+    return `<tr><td><input type="checkbox" data-act="tpick" data-sec="${o.avg}" aria-label="Pick ${D.exercises[id].n}"></td><td>${D.exercises[id].n}</td><td><b>${clock(o.avg)}</b></td><td>${clock(o.best)}</td><td>${clock(o.last)} <small class="muted">${fmt(o.lastD, { day: 'numeric', month: 'short' })}</small></td><td>${o.sets}</td><td>${o.n}</td></tr>`;
+  }).join('');
+  const days = Object.entries(h.day).map(([t, o]) => `${dayTypeOf(t).icon} ${dayTypeOf(t).short} <b>${clock(o.avg)}</b> (${o.n}×)`).join(' · ');
+  return `<div class="card" data-tpick data-rest="${rest}"><h2>⏱ Time per exercise</h2>
+    <p class="muted">From the first set's start to the last set's end (sets plus the rests between them), averaged over every finished practice.
+      Rest between exercises: ${h.restEx != null ? `<b>${clock(h.restEx)}</b> on average` : `${clock(rest)} (Settings)`}.${days ? ` Whole practice: ${days}.` : ''}</p>
+    <div class="tscroll"><table><tr><th></th><th>Exercise</th><th>Average</th><th>Fastest</th><th>Last</th><th>Sets</th><th>Practices</th></tr>${rows}</table></div>
+    <div class="callout blue tpick-total" style="margin-bottom:0">Tick exercises to estimate a practice.</div></div>`;
+}
+
 /** Days swapped to a stand-in (knee rest instead of legs): count per stand-in, with the dates. */
 function swapsHTML() {
   const days = swappedDays(TODAY);
@@ -90,5 +109,6 @@ export function renderProgress() {
   </div>
   <div class="card"><h2>Strength — where every exercise is now</h2>${swapsHTML()}
     <div class="tscroll"><table><tr><th>Exercise</th><th>Start</th><th>Next session</th><th>Gained</th><th>Logged</th><th>Last</th></tr>${strengthRows()}</table></div>
-  </div>`;
+  </div>
+  ${timingHTML()}`;
 }

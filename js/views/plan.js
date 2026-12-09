@@ -11,9 +11,12 @@ import { LEGEND, bodyMap, muscleChips } from '../ui/bodymap.js';
 import { howLinks } from '../ui/how-links.js';
 import { exerciseMedia, mobilityRoutine } from '../ui/media.js';
 import { practiceLogHTML, sessionCardClass, sessionCardHTML, sessionControlsHTML } from './session.js';
-import { clock, restFor, restLabel } from '../domain/session.js';
+import { clock, estimateSec, restFor, restLabel, timingHistory } from '../domain/session.js';
 
-const RESULTS = [['done', '✅ Done'], ['easy', '💪 Easy'], ['partial', '⚠️ Missed reps'], ['skip', '⏭ Skipped']];
+/** Result buttons: first whether it was done (Done and Skipped exclude each other), then how it went. */
+const RESULT_MAIN = [['done', '✅ Done'], ['skip', '⏭ Skipped']];
+const RESULT_FEEL = [['easy', '💪 Easy'], ['hard', '🥵 Hard'], ['partial', '⚠️ Missed reps']];
+const DONE = new Set(['done', 'easy', 'hard', 'partial']);
 
 function timelineHTML() {
   const total = D.phases.totalWeeks, st = S.settings.start;
@@ -104,17 +107,18 @@ function liftHTML(d, typeId, dl, L, stt, future) {
   const allP = new Set(), allS = new Set();
   ids.forEach(id => { D.exercises[id].p.forEach(m => allP.add(m)); D.exercises[id].x.forEach(m => allS.add(m)); });
   const t = dayTypeOf(typeId), sets = ids.reduce((a, id) => a + (dl ? 2 : D.exercises[id].s), 0);
+  const hist = timingHistory(), est = dl ? null : estimateSec(ids, hist);
   let html = `<div class="grid2" style="margin-top:12px">
      <div><div class="daymap">${bodyMap([...allP], [...allS], 200, true)}</div>${LEGEND}</div>
      <div>
-       <div class="row" style="gap:18px"><div><div class="kpi">${ids.length}</div><small>exercises</small></div><div><div class="kpi">${sets}</div><small>sets</small></div><div><div class="kpi">~${Math.round(sets * (t.minPerSet || 2.4) + 8)}</div><small>minutes</small></div></div>
+       <div class="row" style="gap:18px"><div><div class="kpi">${ids.length}</div><small>exercises</small></div><div><div class="kpi">${sets}</div><small>sets</small></div><div><div class="kpi">~${est ? Math.round(est / 60 + 7) : Math.round(sets * (t.minPerSet || 2.4) + 8)}</div><small>minutes${est ? ' (your times)' : ''}</small></div></div>
        <div class="chips">${muscleChips([...allP], [...allS], true)}</div>
        <details><summary>Warm-up (7 min) — do it every time, you're 40 now 😉</summary><ul class="tight">
          ${(t.warmup || []).map(w => `<li>${esc(w)}</li>`).join('')}</ul></details>
        ${D.content.autoAdjust}
      </div></div>`;
   html += sessionControlsHTML(d, future) + practiceLogHTML(L.practice);
-  ids.forEach((id, i) => { html += exerciseHTML(d, id, i, st, L, dl, future); });
+  ids.forEach((id, i) => { html += exerciseHTML(d, id, i, st, L, dl, future, hist); });
   if (!future) html += `<div class="row" style="margin-top:10px">
       <button class="btn primary" data-act="alldone" data-d="${d}">✅ Mark the rest as done</button>
       <button class="btn" data-act="daymissed" data-d="${d}">${stt === 'missed' ? 'Undo missed' : '❌ Missed this day'}</button>
@@ -123,7 +127,7 @@ function liftHTML(d, typeId, dl, L, stt, future) {
   return html + `<div style="margin-top:10px"><textarea placeholder="Notes (sleep, pain, energy…)" data-act="note" data-d="${d}">${esc(L.note || '')}</textarea></div>`;
 }
 
-function exerciseHTML(d, id, i, st, L, dl, future) {
+function exerciseHTML(d, id, i, st, L, dl, future, hist) {
   const ex = D.exercises[id], x = stateOf(st, id), e = (L.ex || {})[id] || {}, nSets = dl ? 2 : ex.s;
   const w = typeof e.w === 'number' ? e.w : x.w;
   const lp = loadPlan(ex.t, w);
@@ -131,16 +135,21 @@ function exerciseHTML(d, id, i, st, L, dl, future) {
   const each = ex.each ? ` per ${ex.each}` : '';
   const wInput = ex.t === 'time' ? '' : `<label class="inline" style="margin:0">Used <input type="number" step="0.5" min="0" value="${w}" data-act="w" data-d="${d}" data-id="${id}"${future ? ' disabled' : ''}> kg${ex.t === 'bw' ? ' extra' : ''}</label>`;
   const rInput = `<label class="inline" style="margin:0" title="What you actually did per set (if the sets differed, the lowest). Fewer than the target counts as missed reps.">${ex.t === 'time' ? 'Held' : 'Reps'} <input type="number" step="1" min="0" value="${typeof e.r === 'number' ? e.r : x.t}" data-act="reps" data-d="${d}" data-id="${id}"${future ? ' disabled' : ''}>${ex.t === 'time' ? ' s' : ''}</label>`;
+  const btn = ([s, l], on) => `<button class="o${on ? ' on' : ''}" data-s="${s}" data-act="res" data-d="${d}" data-id="${id}">${l}</button>`;
   const btns = future ? '<span class="muted" style="font-size:.85rem">Log it on the day.</span>' :
-    RESULTS.map(([s, l]) => `<button class="o${e.s === s ? ' on' : ''}" data-s="${s}" data-act="res" data-d="${d}" data-id="${id}">${l}</button>`).join('');
+    `<span class="resgroup">${RESULT_MAIN.map(r => btn(r, r[0] === 'done' ? DONE.has(e.s) : e.s === r[0])).join('')}</span>
+     <span class="resgroup feel${DONE.has(e.s) ? '' : ' idle'}" title="How did it go? (counts as Done)"><small class="muted">How was it?</small>${RESULT_FEEL.map(r => btn(r, e.s === r[0])).join('')}</span>`;
+  const tm = hist.ex[id];
+  const timing = tm ? `<div class="avgline">⏱ Usually ${clock(tm.avg)} on this exercise (${tm.n} practice${tm.n === 1 ? '' : 's'} · fastest ${clock(tm.best)} · last ${clock(tm.last)})</div>` : '';
   return `<div class="ex st-${e.s || 'none'}${sessionCardClass(d, id)}" data-ex="${id}">
       <div class="ex-head"><div class="num">${i + 1}</div><div class="info">
         <h4 style="margin:0">${ex.n} ${howLinks(id)}</h4>
         <div class="rx">${nSets} × ${reps}${each}${ex.t !== 'time' ? ' · ' + loadLabel(ex.t, w) : ''}</div>
         <div class="load${lp.ok ? '' : ' bad'}">${lp.txt ? '🏋 ' + lp.txt + ' · ' : ''}range ${ex.r[0]}–${ex.r[1]}${ex.t === 'time' ? ' s' : ''} · rest ${restLabel(restFor(id))}</div>
+        ${timing}
         <div class="chips">${muscleChips(ex.p, ex.x)}</div>
       </div><div class="mini">${bodyMap(ex.p, ex.x, 96, false)}</div></div>
-      ${sessionCardHTML(d, id, nSets)}
+      ${sessionCardHTML(d, id, nSets, hist)}
       ${exerciseMedia(id)}
       <div class="why${x.warn ? ' warn' : ''}">${x.n ? '↗ ' : ''}${esc(x.why)}</div>
       <details><summary>How to do it</summary><ol>${ex.c.map(c => `<li>${esc(c)}</li>`).join('')}</ol>${ex.alt ? `<div class="muted" style="font-size:.85rem">💡 ${esc(ex.alt)}</div>` : ''}</details>

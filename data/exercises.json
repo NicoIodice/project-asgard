@@ -187,6 +187,7 @@
  },
  "lateral_raise": {
   "n": "Lateral raise",
+  "restMin": 60,
   "t": "db2",
   "r": [
    10,

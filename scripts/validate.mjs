@@ -32,7 +32,8 @@ const TYPES = ['db2', 'db1', 'bar', 'bw', 'time'];
 for (const [id, e] of Object.entries(exercises)) {
   for (const k of ['n', 't', 'r', 's', 'w', 'inc', 'p', 'x', 'c']) if (e[k] == null) err(`exercises.json ${id}: missing "${k}"`);
   if (!TYPES.includes(e.t)) err(`exercises.json ${id}: unknown type "${e.t}"`);
-  if (e.rest != null) err(`exercises.json ${id}: "rest" is no longer used — rest times are in Settings (mark heavy lifts with "heavy": true)`);
+  if (e.rest != null) err(`exercises.json ${id}: "rest" is no longer used — rest times are in Settings (mark heavy lifts with "heavy": true, or set a minimum with "restMin")`);
+  if (e.restMin != null && !(typeof e.restMin === 'number' && e.restMin > 0)) err(`exercises.json ${id}: "restMin" must be a positive number of seconds`);
   if (e.heavy != null && typeof e.heavy !== 'boolean') err(`exercises.json ${id}: "heavy" must be true or false`);
   if (!Array.isArray(e.r) || e.r.length !== 2 || e.r[0] > e.r[1]) err(`exercises.json ${id}: "r" must be [min, max]`);
   for (const m of [...(e.p || []), ...(e.x || [])]) if (!muscles[m]) err(`exercises.json ${id}: unknown muscle "${m}"`);
