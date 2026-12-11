@@ -9,7 +9,7 @@ import { dayExercises, dayType, isDeload } from '../domain/plan.js';
 import {
   clock, holdAt, lastSetEnd, nextExerciseId, restExSec, restLabel, restTarget, segmentsByExercise, session, timingHistory, unmarkedIds
 } from '../domain/session.js';
-import { alarm, beep, keepAwake } from '../ui/alarm.js';
+import { alarm, beep, keepAwake, tickBeep } from '../ui/alarm.js';
 
 const MODE_LABEL = { idle: 'Ready', work: 'Set running', 'rest-set': 'Resting between sets', 'rest-ex': 'Resting before next exercise' };
 
@@ -61,7 +61,7 @@ export function sessionControlsHTML(d, future) {
   const s = session();
   if (future) return '';
   if (!s) return `<div class="row" style="margin-top:12px"><button class="btn primary" data-act="sess-start" data-d="${d}">▶ Start practice</button>
-    <span class="muted" style="font-size:.85rem">Rests start by themselves (${restLabel(Number(S.settings.restSet))} between sets, ${restLabel(Number(S.settings.restHeavy))} on heavy lifts, ${restLabel(restExSec())} between exercises) and ${S.settings.alarm === false ? 'show when they are over' : 'ring an alarm when over'}. Planks count down from their target (after 2 s to get in position). Change the times in Settings.</span></div>`;
+    <span class="muted" style="font-size:.85rem">Rests start by themselves (${restLabel(Number(S.settings.restSet))} between sets, ${restLabel(Number(S.settings.restHeavy))} on heavy lifts, ${restLabel(restExSec())} between exercises) and ${S.settings.alarm === false ? 'show when they are over' : 'ring an alarm when over'}. Planks count down from their target (after 2 s to get in position, 5 s to switch sides). Change the times in Settings.</span></div>`;
   if (s.d !== d) return `<div class="callout blue" style="margin-top:12px">A practice is running on ${esc(s.d)}. Finish it before starting another.</div>`;
   return `<div class="callout blue sess-running" style="margin-top:12px"><b>Practice running</b> · ${clockEl(s.start)}
     <span class="muted">— pick an exercise below and start a set. Rests start by themselves; keep this page open (the screen stays on). Mark every exercise Done or Skipped to finish.</span></div>`;
@@ -148,35 +148,36 @@ export function renderSessionBar() {
 }
 
 /* ---------- ticker ---------- */
-/** Rings at the end of a rest, then again 15 s and 30 s later if nothing was pressed. */
-const RINGS = [0, 15, 30];
-const rung = new Map();   // rest / set start (ms) -> how many rings are done
-
-function checkRest(s, now) {
+/** Sounds of the running countdown, in seconds since it started: a short tick on each of the last beepLead
+    seconds (Settings), then at 0 the alarm (end of a rest, rung again 15 s and 30 s later if nothing was
+    pressed; end of the last hold of a set) or a "go" beep (get ready / switch sides over, first side done). */
+function countdownEvents(s) {
+  const lead = Math.max(0, Math.floor(Number(S.settings.beepLead)) || 0), ev = [];
+  const ticks = (from, to) => { for (let k = lead; k >= 1; k--) if (to - k > from) ev.push({ at: to - k, k: 'tick', late: 1 }); };
+  if (s.mode === 'work' && s.hold) {
+    let t = 0;
+    s.hold.forEach(([, len], i) => { ticks(t, t + len); t += len; ev.push({ at: t, k: i === s.hold.length - 1 ? 'alarm' : 'go', late: 3 }); });
+    return ev;
+  }
   const target = restTarget(s);
-  if (!target) return;
-  const sec = (now - s.since) / 1000;
-  let i = rung.get(s.since) || 0;
-  while (i < RINGS.length && sec >= target + RINGS[i] + 15) i++;   // long past (reload, phone asleep): skip, don't ring late
-  if (i < RINGS.length && sec >= target + RINGS[i]) { alarm(); i++; }
-  rung.set(s.since, i);
+  if (!target) return ev;
+  ticks(0, target);
+  [0, 15, 30].forEach(x => ev.push({ at: target + x, k: 'alarm', late: 15 }));
+  return ev;
 }
-
-/** Timed hold: a short beep when each hold starts (after the get-ready seconds), a beep between sides, the alarm at the end. */
-function checkHold(s, now) {
-  const sec = (now - s.since) / 1000, events = [];
-  let t = 0;
-  s.hold.forEach(([, len]) => { t += len; events.push(t); });
-  let i = rung.get(s.since) || 0;
-  while (i < events.length && sec >= events[i] + 3) i++;   // long past: skip
-  if (i < events.length && sec >= events[i]) { i === events.length - 1 ? alarm() : beep(); i++; }
-  rung.set(s.since, i);
-}
+const SOUND = { tick: tickBeep, go: beep, alarm };
+const fired = new Map();   // countdown start (ms) -> how many of its sounds are done
 
 function checkAlarm(now) {
   const s = session();
   if (!s || S.settings.alarm === false) return;
-  if (s.mode === 'work' && s.hold) checkHold(s, now); else checkRest(s, now);
+  const ev = countdownEvents(s);
+  if (!ev.length) return;
+  const sec = (now - s.since) / 1000;
+  let i = fired.get(s.since) || 0;
+  while (i < ev.length && sec >= ev[i].at + ev[i].late) i++;   // long past (reload, phone asleep): skip, don't sound late
+  if (i < ev.length && sec >= ev[i].at) { SOUND[ev[i].k](); i++; }
+  fired.set(s.since, i);
 }
 
 function tickPace(el, now) {

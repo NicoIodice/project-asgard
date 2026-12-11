@@ -120,7 +120,7 @@ function liftHTML(d, typeId, dl, L, stt, future) {
   html += sessionControlsHTML(d, future) + practiceLogHTML(L.practice);
   ids.forEach((id, i) => { html += exerciseHTML(d, id, i, st, L, dl, future, hist); });
   if (!future) html += `<div class="row" style="margin-top:10px">
-      <button class="btn primary" data-act="alldone" data-d="${d}">✅ Mark the rest as done</button>
+      ${stt === 'done' ? '' : `<button class="btn primary" data-act="alldone" data-d="${d}">✅ Mark the rest as done</button>`}
       <button class="btn" data-act="daymissed" data-d="${d}">${stt === 'missed' ? 'Undo missed' : '❌ Missed this day'}</button>
       <button class="btn" data-act="clearday" data-d="${d}">Clear log</button>
       <span class="muted right">${stt === 'done' ? '✅ Session complete' : stt === 'missed' ? '❌ Marked as missed' : ''}</span></div>`;

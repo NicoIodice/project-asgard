@@ -69,7 +69,7 @@ Stored under the `thorPlan2027.v1` localStorage key, the same key the original s
 
 On a planned Lower A / Lower B day the Plan tab shows **Knee not ready for legs today? → Swap to Core + Back — knee rest**. It changes only that day, is saved with your other day changes (and in the backup), and **Back to Lower A/B** undoes it. Nothing is ever swapped automatically.
 
-Progression only replays logged results, so on a swapped day the leg exercises get no log and stay at the weight and reps of your last leg session, however many weeks the swap lasts. The abs exercises the core day shares with the leg days (crunch, leg raise, Russian twist, side plank) are really trained, so they keep progressing. The Progress tab lists every swapped day so far.
+Progression only replays logged results, so on a swapped day the leg exercises get no log and stay at the weight and reps of your last leg session, however many weeks the swap lasts. The abs exercises the core day shares with the leg days (crunch, leg raise, Russian twist, side plank) and with Upper A (plank) are really trained, so they keep progressing. The Progress tab lists every swapped day so far.
 
 A stand-in day is any day type with `"replaces": [...]` in `data/day-types.json` (plus `swapPrompt`, `swapNote`; `minPerSet` tunes the time estimate). Every lift day has its own `warmup` list there.
 
@@ -77,7 +77,9 @@ A stand-in day is any day type with `"replaces": [...]` in `data/day-types.json`
 
 On a lift day (not football / recovery / rest, not future days) press **▶ Start practice**. A floating bar with the total time and the running countdown stays visible on every tab. Then, per exercise: pick it (its card is highlighted), **Start set** → **End set**. Ending a set starts the rest between sets by itself; **Finish exercise** starts the rest between exercises (not after the last exercise). **▶ Next: …** ends that rest, highlights the next exercise, scrolls to it and starts its first set. Rests count down to the times in Settings → Practice timers (default 30 s between sets, 90 s for exercises marked `"heavy": true` in `data/exercises.json`, 2 min between exercises; `"restMin"` on an exercise sets a minimum, e.g. 60 s for the lateral raise) and stop at 0:00. At 0:00 an alarm rings (and the phone vibrates), again 15 s and 30 s later if you press nothing; it can be switched off there. While a practice runs the page asks the browser to keep the screen on, so the timers and the alarm keep working with the phone lying down.
 
-Timed exercises (plank, side plank) count down instead: **Start set** gives 2 s to get into position (a beep says go), then the hold counts down from the target to 0:00 and the alarm rings. Per-side holds count each side, with 2 s to switch.
+Timed exercises (plank, side plank) count down instead: **Start set** gives 2 s to get into position (a beep says go), then the hold counts down from the target to 0:00 and the alarm rings. Per-side holds count each side, with 5 s to switch.
+
+Every countdown (rests, holds, get ready, switch sides) beeps once a second over its last 5 s, so you know the end is coming without looking. Change the number (0 = no beeps) in Settings → Practice timers → **Beep the last … s**; the sounds switch can turn all of them off.
 
 Every set and rest is logged with its duration. **🏁 Finish** (bar) / **🏁 End practice** (last exercise) only works once every exercise of the day has a result (Done or Skipped); until then it scrolls to the first one left. It stores the summary (total / work / rest time, sets, time per exercise) and the log on the day, shown as **⏱ Practice log** in the day view. The session survives a reload.
 

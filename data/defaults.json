@@ -33,7 +33,8 @@
   "restSet": 30,
   "restHeavy": 90,
   "restEx": 120,
-  "alarm": true
+  "alarm": true,
+  "beepLead": 5
  },
  "logs": {},
  "overrides": {

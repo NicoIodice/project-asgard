@@ -31,21 +31,27 @@ export function alarm() {
   try { navigator.vibrate && navigator.vibrate([300, 150, 300, 150, 300]); } catch (e) { /* not supported */ }
 }
 
-/** One short beep: "go" when a timed hold starts after its get-ready seconds. */
-export function beep() {
+function tone(freq, len, vib) {
   try {
     unlockAudio();
-    if (!ctx) return;
-    const t = ctx.currentTime + 0.02, o = ctx.createOscillator(), g = ctx.createGain();
-    o.type = 'square'; o.frequency.value = 784;
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(0.3, t + 0.01);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.25);
-    o.connect(g); g.connect(ctx.destination);
-    o.start(t); o.stop(t + 0.26);
+    if (ctx) {
+      const t = ctx.currentTime + 0.02, o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'square'; o.frequency.value = freq;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.3, t + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(t); o.stop(t + len + 0.01);
+    }
   } catch (e) { /* audio not available */ }
-  try { navigator.vibrate && navigator.vibrate(200); } catch (e) { /* not supported */ }
+  try { navigator.vibrate && navigator.vibrate(vib); } catch (e) { /* not supported */ }
 }
+
+/** One beep: "go" when a timed hold starts (after the get-ready or switch-sides seconds). */
+export const beep = () => tone(784, 0.25, 200);
+
+/** Short tick for each of the last seconds of a countdown (Settings: beepLead). */
+export const tickBeep = () => tone(1046, 0.08, 60);
 
 /** Keep the screen on while `on` (and the page is visible); released when off. Silently does nothing if unsupported. */
 export async function keepAwake(on) {
