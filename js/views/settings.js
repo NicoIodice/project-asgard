@@ -29,7 +29,8 @@ export function renderSettings() {
     <div class="card"><h2>Equipment</h2>
       <label class="inline"><input type="checkbox" data-act="chk" data-k="hasBar"${s.hasBar ? ' checked' : ''}> I have a pull-up bar</label>
       <label class="inline"><input type="checkbox" data-act="chk" data-k="hasBench"${s.hasBench ? ' checked' : ''}> I have a bench</label>
-      <h3 style="margin-top:12px">Plates (total count you own)</h3><div class="row">${plates}</div></div>
+      <h3 style="margin-top:12px">Plates (total count you own)</h3><div class="row">${plates}</div>
+      <label class="inline" style="margin-top:8px">Fixed dumbbell pairs <input type="text" value="${(s.dbPairs || []).join(', ')}" data-act="pairs" style="width:110px"> kg each (comma-separated)</label></div>
   </div>
   <div class="card"><h2>Practice timers</h2>
     <p class="muted">In practice mode the rest starts by itself when you end a set or finish an exercise, and counts down to these times.

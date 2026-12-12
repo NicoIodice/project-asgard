@@ -3,7 +3,7 @@ import { D } from '../data.js';
 import { S } from '../state.js';
 import { fmt } from '../util/dates.js';
 import { dayType, exercisesOn, isDeload } from './plan.js';
-import { loadPlan, loadLabel } from './plates.js';
+import { loadPlan, loadLabel, nextLoad } from './plates.js';
 
 export function initialExerciseState(id) {
   const e = D.exercises[id], sw = S.settings.startWeights[id];
@@ -31,7 +31,7 @@ function applyOutcome(x, ex, e, deload, d) {
   if (deload) { x.why = `Deload week (${when}) — no change.`; return; }
   const up = () => {
     if (ex.t === 'time') { x.t = hi; x.why = `Max time reached (${when}) — use the harder version from the cues.`; return; }
-    const nw = x.w + ex.inc;
+    const nw = nextLoad(ex.t, x.w, ex.inc);
     if (ex.t !== 'bw' && !loadPlan(ex.t, nw).ok) {
       x.t = hi; x.warn = true;
       x.why = `Ready for ${nw} kg but your plates can't make it. Stay at ${x.w} kg: lower in 3–4 s and add a 4th set until you buy plates.`;

@@ -84,8 +84,10 @@ for (const [d, list] of Object.entries(defaults.weightChanges || {})) {
   for (const [id, c] of Object.entries(list)) {
     if (!exercises[id]) err(`defaults.json: weightChanges ${d} unknown exercise "${id}"`);
     if (typeof c.w !== 'number' || c.w < 0) err(`defaults.json: weightChanges ${d} ${id} needs a weight "w" (kg)`);
+    if (c.t != null && !(Number.isInteger(c.t) && c.t > 0)) err(`defaults.json: weightChanges ${d} ${id} target "t" must be a positive whole number`);
   }
 }
+if (defaults.settings.dbPairs != null && !(Array.isArray(defaults.settings.dbPairs) && defaults.settings.dbPairs.every(n => n > 0))) err('defaults.json: settings.dbPairs must be a list of kg values');
 if (!(defaults.settings.beepLead >= 0)) err('defaults.json: settings.beepLead must be 0 or more seconds');
 if (!(defaults.settings.warmupMin > 0)) err('defaults.json: settings.warmupMin must be a positive number of minutes');
 for (const k of ['restSet', 'restHeavy', 'restEx']) if (!(defaults.settings[k] > 0)) err(`defaults.json: settings.${k} must be a positive number of seconds`);

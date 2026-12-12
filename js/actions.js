@@ -246,6 +246,8 @@ const change = {
   setsel(el) { S.settings[el.dataset.k] = el.value; save(); renderHeader(); },
   setdate(el) { if (el.value) { S.settings.start = mondayOf(el.value); commit(); } },
   chk(el) { S.settings[el.dataset.k] = el.checked; save(); renderHeader(); },
+  /** Fixed dumbbell pairs: '5, 8' -> [5, 8]. */
+  pairs(el) { S.settings.dbPairs = [...new Set(el.value.split(/[,;\s]+/).map(Number).filter(n => n > 0))].sort((a, b) => a - b); save(); },
   plate(el) { const v = parseInt(el.value, 10); S.settings.plates[el.dataset.k] = isNaN(v) ? 0 : Math.max(0, v); save(); },
   tmpl(el) { S.settings.template[Number(el.dataset.i)] = el.value; save(); },
   sw(el) {
