@@ -33,12 +33,18 @@ const byMode = v => (v && !Array.isArray(v) && typeof v === 'object') ? v[S.sett
 export const phaseKcal = p => byMode(p.kcal) ?? D.phases.defaults.kcal;
 export const phaseRate = p => byMode(p.rate) ?? D.phases.defaults.rate;
 
-/** Exercise ids of a day type, resolving equipment-dependent swaps (pull-up bar, bench). */
-export function dayExercises(typeId, settings = S.settings) {
+/** Exercise ids of a day type, resolving equipment-dependent swaps (pull-up bar, bench). With a date, a day type
+    whose list changed ("history" in day-types.json: [{ until, exercises }], oldest first) gives the list that was
+    in force on that date, so a change never rewrites days already done. */
+export function dayExercises(typeId, settings = S.settings, date = null) {
   const t = D.dayTypes[typeId];
   if (!t || !t.exercises) return [];
-  return t.exercises.map(x => typeof x === 'string' ? x : (settings[x.flag] ? x.yes : x.no));
+  const old = date && (t.history || []).find(h => date <= h.until);
+  return (old ? old.exercises : t.exercises).map(x => typeof x === 'string' ? x : (settings[x.flag] ? x.yes : x.no));
 }
+
+/** The exercises of a given date (its day type, as it was on that date). */
+export const exercisesOn = (d, typeId = dayType(d)) => dayExercises(typeId, S.settings, d);
 
 export const LIFT_TYPES = ['upperA', 'upperB', 'lowerA', 'lowerB', 'core'];
 

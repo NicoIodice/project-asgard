@@ -1104,5 +1104,37 @@
    "assets/exercises/db_side_bend/start.jpg",
    "assets/exercises/db_side_bend/end.jpg"
   ]
+ },
+ "mountain_climber": {
+  "n": "Mountain climber",
+  "t": "time",
+  "r": [
+   20,
+   40
+  ],
+  "s": 3,
+  "w": 0,
+  "inc": 5,
+  "p": [
+   "abs"
+  ],
+  "x": [
+   "obliques",
+   "quads",
+   "delts-front"
+  ],
+  "c": [
+   "High plank: hands under shoulders, body in a straight line from head to heels.",
+   "Drive one knee towards your chest, put the foot back and switch legs at a steady rhythm; hips stay level, no piking up.",
+   "Brace the abs the whole time: this is a core drill, so control beats speed.",
+   "Knee still sensitive? Go slower and bring the knee only as far as is comfortable; stop if it hurts."
+  ],
+  "alt": "Easier: hands on the couch seat (incline). Harder: a faster pace, or bring each knee towards the opposite elbow.",
+  "q": "mountain climbers",
+  "imgSrc": "Mountain_Climbers",
+  "images": [
+   "assets/exercises/mountain_climber/start.jpg",
+   "assets/exercises/mountain_climber/end.jpg"
+  ]
  }
 }

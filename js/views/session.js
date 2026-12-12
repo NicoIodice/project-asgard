@@ -5,7 +5,7 @@
 import { D } from '../data.js';
 import { S } from '../state.js';
 import { $, esc } from '../util/html.js';
-import { dayExercises, dayType, isDeload } from '../domain/plan.js';
+import { dayType, exercisesOn, isDeload } from '../domain/plan.js';
 import {
   clock, holdAt, lastSetEnd, nextExerciseId, restExSec, restLabel, restTarget, segmentsByExercise, session, timingHistory, unmarkedIds
 } from '../domain/session.js';
@@ -93,7 +93,7 @@ export function sessionCardHTML(d, id, nSets, hist = timingHistory()) {
     ${paceHTML(avg, span)}
     ${segs.length ? `<div class="seglog muted">${segLine(segs)}</div>` : ''}`;
   const more = n >= nSets;
-  const next = nextExerciseId(dayExercises(dayType(d)));
+  const next = nextExerciseId(exercisesOn(d));
   const nextBtn = next ? `<button class="btn primary" data-act="sess-next">▶ Next: ${esc(D.exercises[next].n)}</button>` : endPracticeBtn(d);
   const setBtn = (primary = true) => `<button class="btn${primary && !more ? ' primary' : ''}${more ? ' small' : ''}" data-act="sess-startset">${more ? '+ Extra set' : `▶ Start set ${n + 1}`}</button>`;
   const finishBtn = n ? `<button class="btn${more ? ' primary' : ' small'}" data-act="sess-finish-ex">✔ Finish exercise</button>` : '';

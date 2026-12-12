@@ -10,7 +10,7 @@
    when the tab is in the background or the page is reloaded, and the day keeps a log of each activity. */
 import { D } from '../data.js';
 import { S } from '../state.js';
-import { dayExercises, dayType } from './plan.js';
+import { exercisesOn } from './plan.js';
 
 export const session = () => S.session || null;
 
@@ -135,7 +135,7 @@ export function nextExerciseId(ids) {
 /** Exercises of the day without a result yet (Done / Skipped…): a practice can only be finished once this is empty. */
 export function unmarkedIds(d) {
   const ex = ((S.logs[d] || {}).ex) || {};
-  return dayExercises(dayType(d)).filter(id => !(ex[id] && ex[id].s));
+  return exercisesOn(d).filter(id => !(ex[id] && ex[id].s));
 }
 
 /** When the last set of an exercise ended (ms), or null before its first set. */

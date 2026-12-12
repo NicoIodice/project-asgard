@@ -4,7 +4,7 @@ import { S } from '../state.js';
 import { ui } from '../ui-state.js';
 import { TODAY, addDays, diffDays, fmt, parse, weekdayIndex } from '../util/dates.js';
 import { $, esc } from '../util/html.js';
-import { dayExercises, dayType, dayTypeOf, isDeload, phaseOf, plannedType, swapOptions, swappedFrom, weekNo } from '../domain/plan.js';
+import { dayType, dayTypeOf, exercisesOn, isDeload, phaseOf, plannedType, swapOptions, swappedFrom, weekNo } from '../domain/plan.js';
 import { dayStatus, replay, stateOf } from '../domain/progression.js';
 import { loadLabel, loadPlan } from '../domain/plates.js';
 import { LEGEND, bodyMap, muscleChips } from '../ui/bodymap.js';
@@ -103,7 +103,7 @@ export function renderDay() {
 }
 
 function liftHTML(d, typeId, dl, L, stt, future) {
-  const st = replay(d), ids = dayExercises(typeId);
+  const st = replay(d), ids = exercisesOn(d, typeId);
   const allP = new Set(), allS = new Set();
   ids.forEach(id => { D.exercises[id].p.forEach(m => allP.add(m)); D.exercises[id].x.forEach(m => allS.add(m)); });
   const t = dayTypeOf(typeId), sets = ids.reduce((a, id) => a + (dl ? 2 : D.exercises[id].s), 0);

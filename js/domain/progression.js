@@ -2,7 +2,7 @@
 import { D } from '../data.js';
 import { S } from '../state.js';
 import { fmt } from '../util/dates.js';
-import { dayExercises, dayType, isDeload } from './plan.js';
+import { dayType, exercisesOn, isDeload } from './plan.js';
 import { loadPlan, loadLabel } from './plates.js';
 
 export function initialExerciseState(id) {
@@ -92,7 +92,7 @@ export function dayStatus(d) {
   if (!L) return null;
   if (L.status) return L.status;
   if (L.ex) {
-    const ids = dayExercises(L.type || dayType(d));
+    const ids = exercisesOn(d, L.type || dayType(d));
     if (ids.length && ids.every(id => L.ex[id] && L.ex[id].s)) return 'done';
   }
   return null;

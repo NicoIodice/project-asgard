@@ -27,6 +27,9 @@
    "swapNote": "Swaps only this day. The leg exercises are put on hold: no log, no change, so their weights and reps pick up exactly where your last leg session left them. The abs exercises shared with the leg days keep progressing.",
    "minPerSet": 1.6,
    "warmup": ["2–3 min marching on the spot or walking around the house (skip the bike while the knee is sore).", "10 slow cat-cows on the mat (folded towel under the knees, or standing with hands on your thighs), 10 pelvic tilts lying on your back.", "First exercise: 1 easy set of dead bugs without the dumbbell."],
-   "exercises": ["dead_bug", "superman", "db_crunch", "db_side_bend", "leg_raise", "russian_twist", "plank", "side_plank"] },
+   "exercises": ["dead_bug", "superman", "db_crunch", "db_side_bend", "leg_raise", "russian_twist", "mountain_climber", "side_plank"],
+   "history": [
+     { "until": "2026-12-11", "exercises": ["dead_bug", "superman", "db_crunch", "db_side_bend", "leg_raise", "russian_twist", "side_plank"] }
+   ] },
  "rest": { "name": "Rest", "short": "Rest", "icon": "😴", "kind": "rest" }
 }

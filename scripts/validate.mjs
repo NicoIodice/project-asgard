@@ -60,6 +60,14 @@ for (const [id, t] of Object.entries(dayTypes)) {
     if (typeof x !== 'string' && !['hasBar', 'hasBench'].includes(x.flag)) err(`day-types.json ${id}: unknown flag "${x.flag}"`);
     for (const e of ids) if (!exercises[e]) err(`day-types.json ${id}: unknown exercise "${e}"`);
   }
+  let prev = '';
+  for (const h of t.history || []) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(h.until || '')) err(`day-types.json ${id}: history "until" must be YYYY-MM-DD`);
+    else if (h.until <= prev) err(`day-types.json ${id}: history must be oldest first`);
+    prev = h.until || prev;
+    if (!Array.isArray(h.exercises) || !h.exercises.length) err(`day-types.json ${id}: history ${h.until} needs an "exercises" list`);
+    for (const x of h.exercises || []) for (const e of typeof x === 'string' ? [x] : [x.yes, x.no]) if (!exercises[e]) err(`day-types.json ${id}: history ${h.until} unknown exercise "${e}"`);
+  }
   if (t.kind === 'lift' && !(Array.isArray(t.warmup) && t.warmup.length)) err(`day-types.json ${id}: lift day needs a "warmup" list`);
   if (t.minPerSet != null && !(typeof t.minPerSet === 'number' && t.minPerSet > 0)) err(`day-types.json ${id}: "minPerSet" must be a positive number`);
   for (const r of t.replaces || []) {

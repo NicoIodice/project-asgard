@@ -4,7 +4,7 @@ import { S, save, resetState, importState } from './state.js';
 import { ui } from './ui-state.js';
 import { TODAY, addDays, fmt, mondayOf, weekdayIndex } from './util/dates.js';
 import { $ } from './util/html.js';
-import { dayExercises, dayType, plannedType } from './domain/plan.js';
+import { dayType, exercisesOn, plannedType } from './domain/plan.js';
 import { replay, stateOf } from './domain/progression.js';
 import * as practice from './domain/session.js';
 import { loadLabel, loadPlan } from './domain/plates.js';
@@ -61,7 +61,7 @@ const click = {
   alldone(el) {
     const d = el.dataset.d, L = ensureLog(d), st = replay(d);
     delete L.status;
-    dayExercises(dayType(d)).forEach(id => {
+    exercisesOn(d).forEach(id => {
       const cur = L.ex[id] || {};
       if (!cur.s) {
         cur.s = 'done';
@@ -139,13 +139,13 @@ const click = {
   /** No rest before the next exercise when there is none left. */
   'sess-finish-ex'() {
     const s = practice.session(); if (!s) return;
-    practice.finishExercise(Date.now(), !!practice.nextExerciseId(dayExercises(dayType(s.d))));
+    practice.finishExercise(Date.now(), !!practice.nextExerciseId(exercisesOn(s.d)));
     commit();
   },
   /** Next exercise: ends the rest, highlights the next one, scrolls to it and starts its first set. */
   'sess-next'() {
     const s = practice.session(); if (!s) return;
-    const next = practice.nextExerciseId(dayExercises(dayType(s.d)));
+    const next = practice.nextExerciseId(exercisesOn(s.d));
     if (!next) return;
     practice.activate(next);
     startSet();

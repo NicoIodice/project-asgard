@@ -56,6 +56,7 @@ archive/original/          the original single-file workout-plan.html, kept for 
 ## Changing things
 
 - **Add or edit an exercise:** `data/exercises.json`, then put its id in a day type in `data/day-types.json`.
+- **Change the exercises of a day type without touching past days:** before editing its `exercises`, copy the old list into its `history` as `{ "until": "<last day it applies to>", "exercises": [...] }` (oldest first). Days up to that date keep the old list (and stay complete); later days get the new one. Core + Back got mountain climbers this way from 12 Dec 2026.
 - **Change the plan length, phases or deload weeks:** `data/phases.json` (phases must be contiguous and end at `totalWeeks`).
 - **Change the mobility routine:** `data/mobility.json` (`n` name, `d` description; `images` for photos, plus `imgSrc` when they come from free-exercise-db).
 - **Change the static texts:** `data/content.json`. `{{prot}}`, `{{height}}`, `{{maxDb}}`, `{{maxBar}}` are filled in by the views.
@@ -69,7 +70,7 @@ Stored under the `thorPlan2027.v1` localStorage key, the same key the original s
 
 On a planned Lower A / Lower B day the Plan tab shows **Knee not ready for legs today? → Swap to Core + Back — knee rest**. It changes only that day, is saved with your other day changes (and in the backup), and **Back to Lower A/B** undoes it. Nothing is ever swapped automatically.
 
-Progression only replays logged results, so on a swapped day the leg exercises get no log and stay at the weight and reps of your last leg session, however many weeks the swap lasts. The abs exercises the core day shares with the leg days (crunch, leg raise, Russian twist, side plank) and with Upper A (plank) are really trained, so they keep progressing. The Progress tab lists every swapped day so far.
+Progression only replays logged results, so on a swapped day the leg exercises get no log and stay at the weight and reps of your last leg session, however many weeks the swap lasts. The abs exercises the core day shares with the leg days (crunch, leg raise, Russian twist, side plank) are really trained, so they keep progressing. The Progress tab lists every swapped day so far.
 
 A stand-in day is any day type with `"replaces": [...]` in `data/day-types.json` (plus `swapPrompt`, `swapNote`; `minPerSet` tunes the time estimate). Every lift day has its own `warmup` list there.
 
