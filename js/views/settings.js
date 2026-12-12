@@ -39,11 +39,12 @@ export function renderSettings() {
       <label class="inline">Between sets <input type="number" min="10" step="5" value="${s.restSet}" data-act="set" data-k="restSet"> s</label>
       <label class="inline">Between sets, heavy lifts <input type="number" min="10" step="5" value="${s.restHeavy}" data-act="set" data-k="restHeavy"> s</label>
       <label class="inline">Between exercises <input type="number" min="10" step="5" value="${s.restEx}" data-act="set" data-k="restEx"> s</label>
+      <label class="inline">Warm-up <input type="number" min="1" step="1" value="${s.warmupMin ?? 10}" data-act="set" data-k="warmupMin"> min</label>
       <label class="inline">Beep the last <input type="number" min="0" max="15" step="1" value="${s.beepLead ?? 5}" data-act="set" data-k="beepLead"> s of every countdown (0 = no beeps)</label></div>
     <div class="row" style="margin-top:8px">
-      <label class="inline"><input type="checkbox" data-act="chk" data-k="alarm"${s.alarm === false ? '' : ' checked'}> Sounds: the alarm when a rest or a plank hold is over (a rest rings again after 15 s and 30 s if you don't press anything) and the countdown beeps</label>
+      <label class="inline"><input type="checkbox" data-act="chk" data-k="alarm"${s.alarm === false ? '' : ' checked'}> Sounds: the alarm when a rest, the warm-up or a plank hold is over (a rest rings again after 15 s and 30 s if you don't press anything) and the countdown beeps</label>
       <button class="btn small" data-act="testalarm">🔔 Test alarm</button></div>
-    <p class="muted" style="font-size:.85rem;margin-bottom:0">Keep the page open during a practice: the screen stays on so the timers and the alarm keep working. Turn the phone volume up.</p></div>
+    <p class="muted" style="font-size:.85rem;margin-bottom:0">The sounds are scheduled ahead on the audio clock, so they also ring with the page in the background or another app in front; during a practice the page keeps an inaudible sound running so the browser doesn't put it to sleep. Keep the page open (the screen stays on while it is in front) and turn the volume up. Vibration only works with the page in front.</p></div>
   <div class="card"><h2>Weekly template</h2><p class="muted">Default day for each weekday. You can still change any single day on the Plan tab.</p><div>${tmpl}</div>
     <label class="inline" style="margin-top:8px">Plan start (a Monday) <input type="date" value="${s.start}" data-act="setdate" data-k="start"></label></div>
   <div class="card"><h2>Starting weights</h2><p class="muted">These are my estimates from what you told me (12 kg dumbbells, 18 kg bar). Correct them before your first session — progress is calculated from here.</p>

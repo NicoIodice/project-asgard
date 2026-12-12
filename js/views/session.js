@@ -1,17 +1,19 @@
 /* Practice-session UI: start/finish controls, per-exercise timer block, the floating bar, the activity log
    and the ticker. Clocks are plain text nodes carrying data-ts (start, ms); the ticker rewrites only their
-   text, so inputs and scroll position are never disturbed. The rest and hold alarms follow the session state,
-   not the DOM, so they ring on any tab. */
+   text, so inputs and scroll position are never disturbed. The rest, warm-up and hold alarms follow the session
+   state, not the DOM, so they ring on any tab; they are scheduled on the audio clock, so they also ring with the
+   page in the background. */
 import { D } from '../data.js';
 import { S } from '../state.js';
 import { $, esc } from '../util/html.js';
 import { dayType, exercisesOn, isDeload } from '../domain/plan.js';
 import {
-  clock, holdAt, lastSetEnd, nextExerciseId, restExSec, restLabel, restTarget, segmentsByExercise, session, timingHistory, unmarkedIds
+  WARMUP, clock, holdAt, lastSetEnd, nextExerciseId, notStarted, restExSec, restLabel, restTarget, segmentsByExercise, session, timingHistory, unmarkedIds
 } from '../domain/session.js';
-import { alarm, beep, keepAwake, tickBeep } from '../ui/alarm.js';
+import { keepAlive, keepAwake, scheduleSounds, vibrate } from '../ui/alarm.js';
 
-const MODE_LABEL = { idle: 'Ready', work: 'Set running', 'rest-set': 'Resting between sets', 'rest-ex': 'Resting before next exercise' };
+const MODE_LABEL = { warmup: 'Warming up', idle: 'Ready', work: 'Set running', 'rest-set': 'Resting between sets', 'rest-ex': 'Resting before next exercise' };
+const exName = id => id === WARMUP ? 'Warm-up' : (D.exercises[id] || { n: id }).n;
 
 /** <span> that the ticker keeps updated. down (s) makes it a countdown to a rest target (stops at 0:00); end freezes it. */
 const clockEl = (ts, { down, end, cls = '' } = {}) =>
@@ -28,6 +30,7 @@ const restClock = (s, label) => `<div class="bigclock">${clockEl(s.since, { down
 function segLine(segs) {
   let n = 0;
   return segs.map(g => g.k === 'work' ? `Set ${++n} <b>${clock(g.sec)}</b>`
+    : g.k === 'warmup' ? `<b>${clock(g.sec)}</b>`
     : g.k === 'rest-set' ? `rest ${clock(g.sec)}` : `rest before next ${clock(g.sec)}`).join(' · ');
 }
 const liveSegs = (s, id) => (s.seg || []).filter(g => g.id === id).map(g => ({ k: g.k, sec: Math.round((g.e - g.s) / 1000) }));
@@ -61,18 +64,41 @@ export function sessionControlsHTML(d, future) {
   const s = session();
   if (future) return '';
   if (!s) return `<div class="row" style="margin-top:12px"><button class="btn primary" data-act="sess-start" data-d="${d}">▶ Start practice</button>
-    <span class="muted" style="font-size:.85rem">Rests start by themselves (${restLabel(Number(S.settings.restSet))} between sets, ${restLabel(Number(S.settings.restHeavy))} on heavy lifts, ${restLabel(restExSec())} between exercises) and ${S.settings.alarm === false ? 'show when they are over' : 'ring an alarm when over'}. Planks count down from their target (after 2 s to get in position, 5 s to switch sides). Change the times in Settings.</span></div>`;
+    <span class="muted" style="font-size:.85rem">It starts with the ${S.settings.warmupMin || 10}-min warm-up (go to the first exercise whenever you are ready). Rests start by themselves (${restLabel(Number(S.settings.restSet))} between sets, ${restLabel(Number(S.settings.restHeavy))} on heavy lifts, ${restLabel(restExSec())} between exercises) and ${S.settings.alarm === false ? 'show when they are over' : 'ring an alarm when over'}. Planks count down from their target (after 2 s to get in position, 5 s to switch sides). Change the times in Settings.</span></div>`;
   if (s.d !== d) return `<div class="callout blue" style="margin-top:12px">A practice is running on ${esc(s.d)}. Finish it before starting another.</div>`;
   return `<div class="callout blue sess-running" style="margin-top:12px"><b>Practice running</b> · ${clockEl(s.start)}
-    <span class="muted">— pick an exercise below and start a set. Rests start by themselves; keep this page open (the screen stays on). Mark every exercise Done or Skipped to finish.</span></div>`;
+    <span class="muted">— ${s.mode === 'warmup' ? 'warm up, then go to the first exercise.' : 'pick an exercise below and start a set.'} Rests start by themselves; keep this page open (the screen stays on). Mark every exercise Done or Skipped to finish.</span></div>`;
 }
 
 /** Saved activity log of a finished practice (day view). */
 export function practiceLogHTML(p) {
   if (!p || !p.seg || !p.seg.length) return '';
   const rows = segmentsByExercise(p.seg).map(([id, segs]) =>
-    `<li><b>${esc((D.exercises[id] || { n: id }).n)}</b>${p.ex && p.ex[id] ? ` (${clock(p.ex[id].sec)})` : ''}: ${segLine(segs)}</li>`).join('');
-  return `<details style="margin-top:10px"><summary>⏱ Practice log — ${clock(p.sec)} total · work ${clock(p.work)} · rest ${clock(p.rest)}</summary><ul class="tight seglog">${rows}</ul></details>`;
+    `<li><b>${esc(exName(id))}</b>${p.ex && p.ex[id] ? ` (${clock(p.ex[id].sec)})` : ''}: ${segLine(segs)}</li>`).join('');
+  return `<details style="margin-top:10px"><summary>⏱ Practice log — ${clock(p.sec)} total${p.warm ? ` · warm-up ${clock(p.warm)}` : ''} · work ${clock(p.work)} · rest ${clock(p.rest)}</summary><ul class="tight seglog">${rows}</ul></details>`;
+}
+
+/** The block inside the warm-up card (exercise 0) while a practice is running on that day: its countdown, and
+    the way on to the first exercise (whose first set starts right away), whether or not the time is up. */
+export function sessionWarmupHTML(d) {
+  const s = session();
+  if (!s || s.d !== d) return '';
+  if (s.mode === 'warmup') {
+    const next = nextExerciseId(exercisesOn(d));
+    return `<div class="sess sess-active"><div class="sess-head"><span class="sess-label">${MODE_LABEL.warmup}</span></div>
+      ${restClock(s, 'warm-up')}
+      <div class="row">${next ? `<button class="btn primary" data-act="sess-next">▶ Warmed up: start ${esc(D.exercises[next].n)}</button>
+        <span class="muted" style="font-size:.85rem">Ready before the time is up? Go ahead: its first set starts now.</span>` : endPracticeBtn(d)}</div></div>`;
+  }
+  const g = (s.seg || []).find(x => x.k === 'warmup');
+  return g ? `<div class="sess sess-done">✔ Warm-up ${clock((g.e - g.s) / 1000)}</div>` : '';
+}
+
+/** CSS state of the warm-up card. */
+export function warmupCardClass(d) {
+  const s = session();
+  if (!s || s.d !== d) return '';
+  return s.mode === 'warmup' ? ' ex-active ex-resting' : ' ex-finished';
 }
 
 /** The block inside an exercise card while a practice is running on that day. */
@@ -83,7 +109,7 @@ export function sessionCardHTML(d, id, nSets, hist = timingHistory()) {
   if (s.ex !== id) {
     if (l && l.done) return `<div class="sess sess-done">✔ ${n} set${n === 1 ? '' : 's'} · ${clockEl(l.first, { end: lastSetEnd(l) || l.end })}
       <button class="btn small" data-act="sess-activate" data-id="${id}">Resume</button></div>`;
-    return `<div class="sess"><button class="btn small primary" data-act="sess-activate" data-id="${id}">▶ Start this exercise</button>${avg ? ` <span class="muted" style="font-size:.85rem">usually ${clock(avg)}</span>` : ''}</div>`;
+    return `<div class="sess"><button class="btn small primary" data-act="sess-activate" data-id="${id}"${notStarted(id) ? ' title="Starts its first set"' : ''}>▶ Start this exercise</button>${avg ? ` <span class="muted" style="font-size:.85rem">usually ${clock(avg)}</span>` : ''}</div>`;
   }
   const dots = [...Array(Math.max(nSets, n))].map((_, i) => `<i class="${i < n ? 'on' : i === n && s.mode === 'work' ? 'cur' : ''}"></i>`).join('');
   const span = exerciseSpan(s, l, nSets);
@@ -101,8 +127,8 @@ export function sessionCardHTML(d, id, nSets, hist = timingHistory()) {
   if (s.mode === 'rest-ex' && l && l.done) {
     body = `${restClock(s, 'rest before the next exercise')}
       <div class="row">${nextBtn}${setBtn(false)}</div>`;
-  } else if (s.mode === 'rest-ex') {
-    body = `${restClock(s, 'rest before this exercise')}
+  } else if (s.mode === 'rest-ex' || s.mode === 'warmup') {
+    body = `${restClock(s, s.mode === 'warmup' ? 'warm-up' : 'rest before this exercise')}
       <div class="row"><button class="btn primary" data-act="sess-startset">▶ Start set ${n + 1}</button></div>`;
   } else if (l && l.done) {
     body = `<div class="row">${next ? '<button class="btn" data-act="sess-rest-ex">⏱ Rest before next exercise</button>' : ''}
@@ -141,7 +167,7 @@ export function renderSessionBar() {
   bar.hidden = false;
   bar.innerHTML = `<div class="wrap sessbar">
     <div><small>Practice${dayAvg ? ` · avg ${clock(dayAvg)}` : ''}</small><b>${clockEl(s.start)}</b></div>
-    <div class="grow"><small>${MODE_LABEL[s.mode]}</small><b>${ex ? esc(ex.n) : 'Pick an exercise'}</b>
+    <div class="grow"><small>${MODE_LABEL[s.mode]}</small><b>${ex ? esc(ex.n) : s.mode === 'warmup' ? 'Warm-up' : 'Pick an exercise'}</b>
       ${modeClock}${ex ? paceHTML((hist.ex[s.ex] || {}).avg, span, true) : ''}</div>
     <button class="btn small" data-act="sess-goto">Open</button>
     ${endPracticeBtn(s.d, true)}</div>`;
@@ -149,8 +175,9 @@ export function renderSessionBar() {
 
 /* ---------- ticker ---------- */
 /** Sounds of the running countdown, in seconds since it started: a short tick on each of the last beepLead
-    seconds (Settings), then at 0 the alarm (end of a rest, rung again 15 s and 30 s later if nothing was
-    pressed; end of the last hold of a set) or a "go" beep (get ready / switch sides over, first side done). */
+    seconds (Settings), then at 0 the alarm (end of a rest or the warm-up, rung again 15 s and 30 s later if
+    nothing was pressed; end of the last hold of a set) or a "go" beep (get ready / switch sides over, first side done).
+    late: how long after its time a sound is still worth playing (e.g. after a reload). */
 function countdownEvents(s) {
   const lead = Math.max(0, Math.floor(Number(S.settings.beepLead)) || 0), ev = [];
   const ticks = (from, to) => { for (let k = lead; k >= 1; k--) if (to - k > from) ev.push({ at: to - k, k: 'tick', late: 1 }); };
@@ -165,18 +192,22 @@ function countdownEvents(s) {
   [0, 15, 30].forEach(x => ev.push({ at: target + x, k: 'alarm', late: 15 }));
   return ev;
 }
-const SOUND = { tick: tickBeep, go: beep, alarm };
-const fired = new Map();   // countdown start (ms) -> how many of its sounds are done
+const fired = new Map();   // countdown start (ms) -> how many of its vibrations are done
 
-function checkAlarm(now) {
-  const s = session();
-  if (!s || S.settings.alarm === false) return;
-  const ev = countdownEvents(s);
-  if (!ev.length) return;
+/** Hands the running countdown's sounds to the audio clock (once per countdown; a new countdown replaces them)
+    and keeps the page awake for the browser. Vibrations can't be scheduled: the ticker does them, so they only
+    happen while the page is in front. */
+function syncSounds(now) {
+  const s = session(), on = !!s && S.settings.alarm !== false;
+  keepAlive(on);
+  const ev = on ? countdownEvents(s) : [];
+  if (!ev.length) { scheduleSounds(null, []); return; }
   const sec = (now - s.since) / 1000;
+  scheduleSounds(`${s.since}|${s.mode}|${ev.map(e => e.k + e.at).join(',')}`,
+    ev.filter(e => sec < e.at + e.late).map(e => ({ in: e.at - sec, k: e.k })));   // long past (reload): not played late
   let i = fired.get(s.since) || 0;
-  while (i < ev.length && sec >= ev[i].at + ev[i].late) i++;   // long past (reload, phone asleep): skip, don't sound late
-  if (i < ev.length && sec >= ev[i].at) { SOUND[ev[i].k](); i++; }
+  while (i < ev.length && sec >= ev[i].at + ev[i].late) i++;
+  if (i < ev.length && sec >= ev[i].at) { vibrate(ev[i].k); i++; }
   fired.set(s.since, i);
 }
 
@@ -212,7 +243,7 @@ export function tick() {
     el.classList.toggle('reached', h.over);
   });
   document.querySelectorAll('[data-pace]').forEach(el => tickPace(el, now));
-  checkAlarm(now);
+  syncSounds(now);
 }
 
 export function startTicker() {

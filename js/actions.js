@@ -127,11 +127,19 @@ const click = {
   kcalreset() { S.settings.kcalAdj = 0; commit(); },
 
   /* ----- practice session (timers) ----- */
+  /** Starts with the warm-up countdown (exercise 0). */
   'sess-start'(el) {
     ui.sel = el.dataset.d; ui.week = mondayOf(ui.sel);
-    practice.startSession(el.dataset.d); commit();
+    practice.startSession(el.dataset.d); commit(); focusActive();
   },
-  'sess-activate'(el) { practice.activate(el.dataset.id); commit(); focusActive(); },
+  /** Start this exercise: an exercise not started yet in this practice starts its first set right away
+      (Resume, on one already finished, only makes it active again). */
+  'sess-activate'(el) {
+    const id = el.dataset.id, fresh = practice.notStarted(id);
+    practice.activate(id);
+    if (fresh) startSet();
+    commit(); focusActive();
+  },
   'sess-startset'() { startSet(); commit(); },
   'sess-endset'() { practice.endSet(); commit(); },
   'sess-rest-set'() { practice.startRest('rest-set'); commit(); },
@@ -142,7 +150,7 @@ const click = {
     practice.finishExercise(Date.now(), !!practice.nextExerciseId(exercisesOn(s.d)));
     commit();
   },
-  /** Next exercise: ends the rest, highlights the next one, scrolls to it and starts its first set. */
+  /** Next exercise (also "Warmed up" on the warm-up): ends the rest or warm-up, highlights the next one, scrolls to it and starts its first set. */
   'sess-next'() {
     const s = practice.session(); if (!s) return;
     const next = practice.nextExerciseId(exercisesOn(s.d));
@@ -224,7 +232,7 @@ const change = {
     const picked = [...box.querySelectorAll('input[data-act="tpick"]:checked')];
     const sum = picked.reduce((a, i) => a + Number(i.dataset.sec), 0), rest = Number(box.dataset.rest) || 0;
     const sec = picked.length ? sum + (picked.length - 1) * rest : 0, out = box.querySelector('.tpick-total');
-    if (out) out.textContent = picked.length ? `${picked.length} exercise${picked.length === 1 ? '' : 's'}: ~${practice.clock(sec)} (+ ~7 min warm-up)` : 'Tick exercises to estimate a practice.';
+    if (out) out.textContent = picked.length ? `${picked.length} exercise${picked.length === 1 ? '' : 's'}: ~${practice.clock(sec)} (+ ${S.settings.warmupMin || 10} min warm-up)` : 'Tick exercises to estimate a practice.';
   },
   note(el) { const d = el.dataset.d, L = ensureLog(d); L.note = el.value; cleanLog(d); save(); },
 

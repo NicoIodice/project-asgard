@@ -1,11 +1,14 @@
 /* Practice session: a stopwatch flow for one workout day. Stored in S.session so a reload keeps it running.
 
-   mode: 'idle'     nothing running (waiting for you to press something)
+   mode: 'warmup'   the warm-up (exercise 0): starts with the practice, counts down from Settings → warm-up
+                    minutes, ends when the first set of any exercise starts
+         'idle'     nothing running (waiting for you to press something)
          'work'     a set is running (a timed hold also carries s.hold: its get-ready / hold phases)
          'rest-set' resting between two sets of the same exercise (starts by itself when a set ends)
          'rest-ex'  resting between exercises (starts by itself on "Finish exercise" unless it was the last
                     one, ends when the next exercise's first set starts)
-   Moving on is always a button press: rests start on their own, but sets and exercises never do.
+   Moving on is always a button press: rests start on their own; a set starts when you press Start set, Next
+   exercise or Start this exercise (an exercise without sets yet), never on its own.
    Every set and rest is kept as a segment { k, id, s, e } (ms timestamps), so the clocks stay correct
    when the tab is in the background or the page is reloaded, and the day keeps a log of each activity. */
 import { D } from '../data.js';
@@ -22,12 +25,16 @@ export function restFor(id) {
   return Math.max(base, Number(e.restMin) || 0);
 }
 export const restExSec = () => Number(S.settings.restEx) || 120;
+export const warmupSec = () => Math.round((Number(S.settings.warmupMin) || 10) * 60);
+/** Id of the warm-up in the segment log (it is "exercise 0", not an exercise of exercises.json). */
+export const WARMUP = 'warmup';
 /** 30 -> '30 s', 90 -> '90 s', 120 -> '2 min', 150 -> '2:30 min' */
 export const restLabel = sec => sec >= 120 && sec % 60 === 0 ? `${sec / 60} min` : sec > 120 ? `${clock(sec)} min` : `${sec} s`;
 
-/** Target of the rest that is running, or 0. */
+/** Target of the countdown that is running (a rest or the warm-up), or 0. */
 export function restTarget(s = session()) {
   if (!s) return 0;
+  if (s.mode === 'warmup') return warmupSec();
   if (s.mode === 'rest-set') return restFor(s.segId || s.ex);
   if (s.mode === 'rest-ex') return restExSec();
   return 0;
@@ -67,6 +74,7 @@ function closeSegment(s, now) {
   const sec = Math.max(0, Math.round((now - s.since) / 1000));
   if (s.mode === 'work') { s.work += sec; entry(s, s.ex).sets.push({ s: s.since, e: now }); }
   else if (s.mode === 'rest-set' || s.mode === 'rest-ex') s.rest += sec;
+  else if (s.mode === 'warmup') s.warm = (s.warm || 0) + sec;
   /* A rest you skip straight past (e.g. Finish exercise right after the last set) is not worth a log line. */
   if (s.mode === 'work' || (s.mode !== 'idle' && now - s.since >= 2000)) (s.seg || (s.seg = [])).push({ k: s.mode, id: s.segId || s.ex, s: s.since, e: now });
   s.mode = 'idle';
@@ -76,16 +84,23 @@ function closeSegment(s, now) {
 
 function begin(s, mode, now) { s.mode = mode; s.since = now; s.segId = s.ex; }
 
+/** A practice starts with the warm-up countdown. */
 export function startSession(d, now = Date.now()) {
-  S.session = { d, start: now, ex: null, mode: 'idle', since: now, segId: null, work: 0, rest: 0, log: {}, seg: [] };
+  S.session = { d, start: now, ex: null, mode: 'warmup', since: now, segId: WARMUP, work: 0, rest: 0, warm: 0, log: {}, seg: [] };
 }
 
-/** Make an exercise the active one. A rest between exercises keeps running (it is the rest before this one). */
+/** Make an exercise the active one. The warm-up and a rest between exercises keep running (they lead into this
+    one; its first set ends them). Leaving an exercise that has sets for another one finishes it. */
 export function activate(id, now = Date.now()) {
   const s = S.session; if (!s) return;
-  if (s.mode !== 'rest-ex' || !id) closeSegment(s, now);
+  if ((s.mode !== 'rest-ex' && s.mode !== 'warmup') || !id) closeSegment(s, now);
+  const prev = s.ex && s.ex !== id ? s.log[s.ex] : null;
+  if (prev && prev.sets.length && !prev.done) { prev.done = true; prev.end = lastSetEnd(prev); }
   s.ex = id;
 }
+
+/** An exercise not started in this practice yet (no sets, not finished): picking it starts its first set. */
+export const notStarted = id => { const l = S.session && S.session.log[id]; return !l || (!l.done && !l.sets.length); };
 
 /** Starts a set of the active exercise. hold: holdPhases() of a timed exercise, so its countdown and alarm run. */
 export function startSet(now = Date.now(), hold = null) {
@@ -152,7 +167,7 @@ export function finishSession(now = Date.now()) {
     if (l.first != null && end) ex[id] = { sec: Math.max(0, Math.round((end - l.first) / 1000)), sets: l.sets.length };
   });
   const summary = {
-    start: s.start, end: now, sec: Math.round((now - s.start) / 1000), work: s.work, rest: s.rest,
+    start: s.start, end: now, sec: Math.round((now - s.start) / 1000), work: s.work, rest: s.rest, warm: s.warm || 0,
     exercises: Object.values(s.log).filter(l => l.done).length,
     sets: Object.values(s.log).reduce((a, l) => a + l.sets.length, 0),
     ex,

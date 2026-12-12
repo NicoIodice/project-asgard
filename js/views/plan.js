@@ -10,7 +10,7 @@ import { loadLabel, loadPlan } from '../domain/plates.js';
 import { LEGEND, bodyMap, muscleChips } from '../ui/bodymap.js';
 import { howLinks } from '../ui/how-links.js';
 import { exerciseMedia, mobilityRoutine } from '../ui/media.js';
-import { practiceLogHTML, sessionCardClass, sessionCardHTML, sessionControlsHTML } from './session.js';
+import { practiceLogHTML, sessionCardClass, sessionCardHTML, sessionControlsHTML, sessionWarmupHTML, warmupCardClass } from './session.js';
 import { clock, estimateSec, restFor, restLabel, timingHistory } from '../domain/session.js';
 
 /** Result buttons: first whether it was done (Done and Skipped exclude each other), then how it went. */
@@ -107,17 +107,15 @@ function liftHTML(d, typeId, dl, L, stt, future) {
   const allP = new Set(), allS = new Set();
   ids.forEach(id => { D.exercises[id].p.forEach(m => allP.add(m)); D.exercises[id].x.forEach(m => allS.add(m)); });
   const t = dayTypeOf(typeId), sets = ids.reduce((a, id) => a + (dl ? 2 : D.exercises[id].s), 0);
-  const hist = timingHistory(), est = dl ? null : estimateSec(ids, hist);
+  const hist = timingHistory(), est = dl ? null : estimateSec(ids, hist), warm = Number(S.settings.warmupMin) || 10;
   let html = `<div class="grid2" style="margin-top:12px">
      <div><div class="daymap">${bodyMap([...allP], [...allS], 200, true)}</div>${LEGEND}</div>
      <div>
-       <div class="row" style="gap:18px"><div><div class="kpi">${ids.length}</div><small>exercises</small></div><div><div class="kpi">${sets}</div><small>sets</small></div><div><div class="kpi">~${est ? Math.round(est / 60 + 7) : Math.round(sets * (t.minPerSet || 2.4) + 8)}</div><small>minutes${est ? ' (your times)' : ''}</small></div></div>
+       <div class="row" style="gap:18px"><div><div class="kpi">${ids.length}</div><small>exercises</small></div><div><div class="kpi">${sets}</div><small>sets</small></div><div><div class="kpi">~${est ? Math.round(est / 60 + warm) : Math.round(sets * (t.minPerSet || 2.4) + 1 + warm)}</div><small>minutes${est ? ' (your times)' : ''}, warm-up included</small></div></div>
        <div class="chips">${muscleChips([...allP], [...allS], true)}</div>
-       <details><summary>Warm-up (7 min) — do it every time, you're 40 now 😉</summary><ul class="tight">
-         ${(t.warmup || []).map(w => `<li>${esc(w)}</li>`).join('')}</ul></details>
        ${D.content.autoAdjust}
      </div></div>`;
-  html += sessionControlsHTML(d, future) + practiceLogHTML(L.practice);
+  html += sessionControlsHTML(d, future) + practiceLogHTML(L.practice) + warmupHTML(d, t, warm);
   ids.forEach((id, i) => { html += exerciseHTML(d, id, i, st, L, dl, future, hist); });
   if (!future) html += `<div class="row" style="margin-top:10px">
       ${stt === 'done' ? '' : `<button class="btn primary" data-act="alldone" data-d="${d}">✅ Mark the rest as done</button>`}
@@ -125,6 +123,17 @@ function liftHTML(d, typeId, dl, L, stt, future) {
       <button class="btn" data-act="clearday" data-d="${d}">Clear log</button>
       <span class="muted right">${stt === 'done' ? '✅ Session complete' : stt === 'missed' ? '❌ Marked as missed' : ''}</span></div>`;
   return html + `<div style="margin-top:10px"><textarea placeholder="Notes (sleep, pain, energy…)" data-act="note" data-d="${d}">${esc(L.note || '')}</textarea></div>`;
+}
+
+/** Exercise 0: the warm-up. In a practice it counts down and leads on to the first exercise. */
+function warmupHTML(d, t, min) {
+  return `<div class="ex ex-warm${warmupCardClass(d)}" data-ex="warmup">
+      <div class="ex-head"><div class="num">0</div><div class="info">
+        <h4 style="margin:0">Warm-up</h4>
+        <div class="rx">${min} min · every time, you're 40 now 😉</div>
+        <ul class="tight">${(t.warmup || []).map(w => `<li>${esc(w)}</li>`).join('')}</ul>
+      </div></div>
+      ${sessionWarmupHTML(d)}</div>`;
 }
 
 function exerciseHTML(d, id, i, st, L, dl, future, hist) {

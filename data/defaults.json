@@ -33,6 +33,7 @@
   "restSet": 30,
   "restHeavy": 90,
   "restEx": 120,
+  "warmupMin": 10,
   "alarm": true,
   "beepLead": 5
  },
@@ -47,6 +48,11 @@
   "2026-12-08": {
    "hammer_curl": {
     "w": 8
+   }
+  },
+  "2026-12-13": {
+   "db_curl": {
+    "w": 4
    }
   }
  },

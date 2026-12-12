@@ -87,6 +87,7 @@ for (const [d, list] of Object.entries(defaults.weightChanges || {})) {
   }
 }
 if (!(defaults.settings.beepLead >= 0)) err('defaults.json: settings.beepLead must be 0 or more seconds');
+if (!(defaults.settings.warmupMin > 0)) err('defaults.json: settings.warmupMin must be a positive number of minutes');
 for (const k of ['restSet', 'restHeavy', 'restEx']) if (!(defaults.settings[k] > 0)) err(`defaults.json: settings.${k} must be a positive number of seconds`);
 
 // 5) phases: contiguous, covering weeks 1..totalWeeks, deloads inside the range
