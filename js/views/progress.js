@@ -3,11 +3,11 @@ import { D } from '../data.js';
 import { S } from '../state.js';
 import { TODAY, addDays, diffDays, fmt } from '../util/dates.js';
 import { $ } from '../util/html.js';
-import { byDate, trend, weighIns } from '../domain/body.js';
+import { BODY_FIELDS, byDate, checkinStatus, trend, weighIns } from '../domain/body.js';
 import { dayType, dayTypeOf, phaseOf, phaseRate, swappedDays, swappedFrom, usedExercises } from '../domain/plan.js';
 import { dayStatus, initialExerciseState, replay, stateOf } from '../domain/progression.js';
 import { loadLabel } from '../domain/plates.js';
-import { clock, restExSec, timingHistory } from '../domain/session.js';
+import { clock } from '../domain/session.js';
 
 function chartSVG() {
   const pts = weighIns();
@@ -56,24 +56,6 @@ function strengthRows() {
   }).join('');
 }
 
-/** Average time per exercise from finished practices, with a picker to estimate a custom practice. */
-function timingHTML() {
-  const h = timingHistory(), ids = Object.keys(h.ex).filter(id => D.exercises[id]);
-  if (!ids.length) return `<div class="card"><h2>⏱ Time per exercise</h2><p class="muted">Finish a practice (▶ Start practice on a lift day) and the average time you spend on each exercise shows up here.</p></div>`;
-  const rest = h.restEx ?? restExSec();
-  ids.sort((a, b) => D.exercises[a].n.localeCompare(D.exercises[b].n));
-  const rows = ids.map(id => {
-    const o = h.ex[id];
-    return `<tr><td><input type="checkbox" data-act="tpick" data-sec="${o.avg}" aria-label="Pick ${D.exercises[id].n}"></td><td>${D.exercises[id].n}</td><td><b>${clock(o.avg)}</b></td><td>${clock(o.best)}</td><td>${clock(o.last)} <small class="muted">${fmt(o.lastD, { day: 'numeric', month: 'short' })}</small></td><td>${o.sets}</td><td>${o.n}</td></tr>`;
-  }).join('');
-  const days = Object.entries(h.day).map(([t, o]) => `${dayTypeOf(t).icon} ${dayTypeOf(t).short} <b>${clock(o.avg)}</b> (${o.n}×)`).join(' · ');
-  return `<div class="card" data-tpick data-rest="${rest}"><h2>⏱ Time per exercise</h2>
-    <p class="muted">From the first set's start to the last set's end (sets plus the rests between them), averaged over every finished practice.
-      Rest between exercises: ${h.restEx != null ? `<b>${clock(h.restEx)}</b> on average` : `${clock(rest)} (Settings)`}.${days ? ` Whole practice: ${days}.` : ''}</p>
-    <div class="tscroll"><table><tr><th></th><th>Exercise</th><th>Average</th><th>Fastest</th><th>Last</th><th>Sets</th><th>Practices</th></tr>${rows}</table></div>
-    <div class="callout blue tpick-total" style="margin-bottom:0">Tick exercises to estimate a practice.</div></div>`;
-}
-
 /** Days swapped to a stand-in (knee rest instead of legs): count per stand-in, with the dates. */
 function swapsHTML() {
   const days = swappedDays(TODAY);
@@ -87,7 +69,8 @@ function swapsHTML() {
 export function renderProgress() {
   const { planned, done, missed } = adherence();
   const rate = trend(21), p = phaseOf(TODAY), [lo, hi] = phaseRate(p);
-  const bodyRows = [...S.body].sort((a, c) => (a.d < c.d ? 1 : -1)).map(b => `<tr><td>${fmt(b.d, { day: 'numeric', month: 'short', year: 'numeric' })}</td><td>${b.kg ?? '—'}</td><td>${b.waist ?? '—'}</td><td>${b.arm ?? '—'}</td><td><button class="btn small" data-act="delbody" data-d="${b.d}">✕</button></td></tr>`).join('');
+  const bodyRows = [...S.body].sort((a, c) => (a.d < c.d ? 1 : -1)).map(b => `<tr><td>${fmt(b.d, { day: 'numeric', month: 'short', year: 'numeric' })}</td>${BODY_FIELDS.map(f => `<td>${b[f.k] ?? '—'}</td>`).join('')}<td><button class="btn small" data-act="delbody" data-d="${b.d}">✕</button></td></tr>`).join('');
+  const due = checkinStatus().filter(x => x.left <= 0);
   $('tab-progress').innerHTML = `
   <div class="grid3">
     <div class="card"><small class="muted">Sessions planned (last 4 weeks)</small><div class="kpi">${planned}</div></div>
@@ -97,18 +80,19 @@ export function renderProgress() {
       <small>${p.name} target: ${lo > 0 ? '+' : ''}${lo} to ${hi > 0 ? '+' : ''}${hi} kg/wk</small></div>
   </div>
   <div class="card"><h2>Body weight &amp; measurements</h2>
-    <p class="muted">Weigh yourself 3 mornings a week (after the toilet, before food) and log the average once a week. Waist: tape at the navel, relaxed. Arm: flexed, widest point.</p>
+    <p class="muted">Weigh yourself 3 mornings a week (after the toilet, before food) and log the average once a week: the weight trend is what tells the Nutrition tab to eat more or less.
+      Waist every 2 weeks, arm / chest / thigh every 4 weeks (they change slowly; measuring more often only shows noise). Same time of day, same tape, same spot. Intervals in Settings.</p>
+    ${due.length ? `<div class="callout swap">📏 Due now: <b>${due.map(x => x.f.n).join(', ')}</b>. A practice can't be finished until it is logged. <button class="btn small" data-act="checkin-open">📏 Check-in</button></div>` : ''}
     <div class="row">
-      <input type="date" id="bDate" value="${TODAY}">
-      <label class="inline">Weight <input type="number" id="bKg" step="0.1" placeholder="kg"></label>
-      <label class="inline">Waist <input type="number" id="bWaist" step="0.5" placeholder="cm"></label>
-      <label class="inline">Arm <input type="number" id="bArm" step="0.5" placeholder="cm"></label>
+      <input type="date" id="bDate" value="${TODAY}" max="${TODAY}">
+      ${BODY_FIELDS.map(f => `<label class="inline">${f.n} <input type="number" id="b_${f.k}" step="${f.step}" min="0" placeholder="${f.unit}" title="${f.hint}"></label>`).join('')}
       <button class="btn primary" data-act="addbody">Add</button></div>
     <div style="margin-top:12px">${chartSVG()}</div>
-    <details><summary>All entries</summary><div class="tscroll"><table><tr><th>Date</th><th>kg</th><th>Waist</th><th>Arm</th><th></th></tr>${bodyRows}</table></div></details>
+    <details><summary>All entries</summary><div class="tscroll"><table><tr><th>Date</th>${BODY_FIELDS.map(f => `<th>${f.k === 'kg' ? 'kg' : f.n}</th>`).join('')}<th></th></tr>${bodyRows}</table></div></details>
   </div>
   <div class="card"><h2>Strength — where every exercise is now</h2>${swapsHTML()}
     <div class="tscroll"><table><tr><th>Exercise</th><th>Start</th><th>Next session</th><th>Gained</th><th>Logged</th><th>Last</th></tr>${strengthRows()}</table></div>
   </div>
-  ${timingHTML()}`;
+  <div class="card row"><span>⏱ <b>Time per exercise</b> and every practice you've done, with its length against your usual one, are in the training history.</span>
+    <button class="btn small right" data-act="open-history">📜 Open history</button></div>`;
 }

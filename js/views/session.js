@@ -11,6 +11,7 @@ import {
   WARMUP, clock, holdAt, lastSetEnd, nextExerciseId, notStarted, restExSec, restLabel, restTarget, segmentsByExercise, session, timingHistory, unmarkedIds
 } from '../domain/session.js';
 import { keepAlive, keepAwake, scheduleSounds, vibrate } from '../ui/alarm.js';
+import { checkinDue } from '../domain/body.js';
 
 const MODE_LABEL = { warmup: 'Warming up', idle: 'Ready', work: 'Set running', 'rest-set': 'Resting between sets', 'rest-ex': 'Resting before next exercise' };
 const exName = id => id === WARMUP ? 'Warm-up' : (D.exercises[id] || { n: id }).n;
@@ -51,11 +52,14 @@ function paceHTML(avg, span, compact = false) {
   return `<div class="pace" ${attrs}><div class="pace-bar"><i></i></div><span class="pace-txt"></span></div>`;
 }
 
-/** "End practice" button: only a real one once every exercise of the day has a result (Done, Skipped…). */
+/** "End practice" button: only a real one once every exercise of the day has a result (Done, Skipped…) and the
+    body check-in that is due (weight, waist, measurements) is saved. */
 function endPracticeBtn(d, small = false) {
   const left = unmarkedIds(d).length;
   if (left) return `<button class="btn${small ? ' small' : ''} locked" data-act="sess-finish" aria-disabled="true"
     title="Mark every exercise (Done or Skipped) before finishing">🏁 ${small ? 'Finish' : 'End practice'} · ${left} to mark</button>`;
+  if (checkinDue().length) return `<button class="btn${small ? ' small' : ''} locked" data-act="sess-finish" aria-disabled="true"
+    title="Save the body check-in that is due before finishing">🏁 ${small ? 'Finish' : 'End practice'} · 📏 check-in</button>`;
   return `<button class="btn${small ? ' small' : ''} primary" data-act="sess-finish">🏁 ${small ? 'Finish' : 'End practice'}</button>`;
 }
 
@@ -70,12 +74,17 @@ export function sessionControlsHTML(d, future) {
     <span class="muted">— ${s.mode === 'warmup' ? 'warm up, then go to the first exercise.' : 'pick an exercise below and start a set.'} Rests start by themselves; keep this page open (the screen stays on). Mark every exercise Done or Skipped to finish.</span></div>`;
 }
 
+/** Every set and rest of a finished practice, one line per exercise. */
+export function practiceSegListHTML(p) {
+  if (!p || !p.seg || !p.seg.length) return '';
+  return `<ul class="tight seglog">${segmentsByExercise(p.seg).map(([id, segs]) =>
+    `<li><b>${esc(exName(id))}</b>${p.ex && p.ex[id] ? ` (${clock(p.ex[id].sec)})` : ''}: ${segLine(segs)}</li>`).join('')}</ul>`;
+}
+
 /** Saved activity log of a finished practice (day view). */
 export function practiceLogHTML(p) {
   if (!p || !p.seg || !p.seg.length) return '';
-  const rows = segmentsByExercise(p.seg).map(([id, segs]) =>
-    `<li><b>${esc(exName(id))}</b>${p.ex && p.ex[id] ? ` (${clock(p.ex[id].sec)})` : ''}: ${segLine(segs)}</li>`).join('');
-  return `<details style="margin-top:10px"><summary>⏱ Practice log — ${clock(p.sec)} total${p.warm ? ` · warm-up ${clock(p.warm)}` : ''} · work ${clock(p.work)} · rest ${clock(p.rest)}</summary><ul class="tight seglog">${rows}</ul></details>`;
+  return `<details style="margin-top:10px"><summary>⏱ Practice log — ${clock(p.sec)} total${p.warm ? ` · warm-up ${clock(p.warm)}` : ''} · work ${clock(p.work)} · rest ${clock(p.rest)}</summary>${practiceSegListHTML(p)}</details>`;
 }
 
 /** The block inside the warm-up card (exercise 0) while a practice is running on that day: its countdown, and
@@ -164,12 +173,14 @@ export function renderSessionBar() {
   const dayAvg = (hist.day[(S.logs[s.d] || {}).type || dayType(s.d)] || {}).avg;
   const nSets = ex ? (isDeload(s.d) ? 2 : ex.s) : 0, span = ex ? exerciseSpan(s, s.log[s.ex], nSets) : null;
   const modeClock = s.mode === 'work' && s.hold ? holdEl(s, 'mode') : s.mode !== 'idle' ? clockEl(s.since, { cls: 'mode', down: restTarget(s) }) : '';
+  const due = checkinDue().length;
   bar.hidden = false;
   bar.innerHTML = `<div class="wrap sessbar">
     <div><small>Practice${dayAvg ? ` · avg ${clock(dayAvg)}` : ''}</small><b>${clockEl(s.start)}</b></div>
     <div class="grow"><small>${MODE_LABEL[s.mode]}</small><b>${ex ? esc(ex.n) : s.mode === 'warmup' ? 'Warm-up' : 'Pick an exercise'}</b>
       ${modeClock}${ex ? paceHTML((hist.ex[s.ex] || {}).avg, span, true) : ''}</div>
     <button class="btn small" data-act="sess-goto">Open</button>
+    <button class="btn small checkin-btn${due ? ' due' : ''}" data-act="checkin-open" title="${due ? 'Body check-in due: needed before finishing' : 'Body check-in: nothing due'}">📏${due ? `<span class="badge">${due}</span>` : ''}<span class="lbl"> Check-in</span></button>
     ${endPracticeBtn(s.d, true)}</div>`;
 }
 

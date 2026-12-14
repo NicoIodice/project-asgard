@@ -46,6 +46,12 @@ export function renderSettings() {
       <label class="inline"><input type="checkbox" data-act="chk" data-k="alarm"${s.alarm === false ? '' : ' checked'}> Sounds: the alarm when a rest, the warm-up or a plank hold is over (a rest rings again after 15 s and 30 s if you don't press anything) and the countdown beeps</label>
       <button class="btn small" data-act="testalarm">🔔 Test alarm</button></div>
     <p class="muted" style="font-size:.85rem;margin-bottom:0">The sounds are scheduled ahead on the audio clock, so they also ring with the page in the background or another app in front; during a practice the page keeps an inaudible sound running so the browser doesn't put it to sleep. Keep the page open (the screen stays on while it is in front) and turn the volume up. Vibration only works with the page in front.</p></div>
+  <div class="card"><h2>Body check-in</h2>
+    <p class="muted">How often the 📏 check-in asks for each measurement. When one is due, a practice can only be finished after logging it (0 = never ask).</p>
+    <div class="row">
+      <label class="inline">Weight every <input type="number" min="0" step="1" value="${s.weighEvery ?? 7}" data-act="set" data-k="weighEvery"> days</label>
+      <label class="inline">Waist every <input type="number" min="0" step="1" value="${s.waistEvery ?? 14}" data-act="set" data-k="waistEvery"> days</label>
+      <label class="inline">Arm, chest, thigh every <input type="number" min="0" step="1" value="${s.measureEvery ?? 28}" data-act="set" data-k="measureEvery"> days</label></div></div>
   <div class="card"><h2>Weekly template</h2><p class="muted">Default day for each weekday. You can still change any single day on the Plan tab.</p><div>${tmpl}</div>
     <label class="inline" style="margin-top:8px">Plan start (a Monday) <input type="date" value="${s.start}" data-act="setdate" data-k="start"></label></div>
   <div class="card"><h2>Starting weights</h2><p class="muted">These are my estimates from what you told me (12 kg dumbbells, 18 kg bar). Correct them before your first session — progress is calculated from here.</p>

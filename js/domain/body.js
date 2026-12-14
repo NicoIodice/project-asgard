@@ -21,3 +21,47 @@ export function trend(days) {
   xs.forEach((x, i) => { num += (x - mx) * (ys[i] - my); den += (x - mx) ** 2; });
   return den ? num / den * 7 : null;
 }
+
+/* ---------- body check-in: what to measure, and how often ---------- */
+/** Fields of a body entry. every: the setting holding how many days between two of them (0 = never asked). */
+export const BODY_FIELDS = [
+  { k: 'kg', n: 'Weight', unit: 'kg', step: 0.1, every: 'weighEvery', def: 7, hint: 'average of this week\'s morning weigh-ins (after the toilet, before food)' },
+  { k: 'waist', n: 'Waist', unit: 'cm', step: 0.5, every: 'waistEvery', def: 14, hint: 'tape at the navel, relaxed, after a normal breath out' },
+  { k: 'arm', n: 'Arm', unit: 'cm', step: 0.5, every: 'measureEvery', def: 28, hint: 'right arm flexed, widest point' },
+  { k: 'chest', n: 'Chest', unit: 'cm', step: 0.5, every: 'measureEvery', def: 28, hint: 'at nipple height, arms down, after a normal breath out' },
+  { k: 'thigh', n: 'Thigh', unit: 'cm', step: 0.5, every: 'measureEvery', def: 28, hint: 'right thigh, widest point, standing relaxed' }
+];
+
+export const everyDays = f => { const v = Number(S.settings[f.every]); return Number.isFinite(v) && v >= 0 ? v : f.def; };
+
+/** Latest and first entry (up to today) that has this field: { d, v } or null. */
+export function lastValue(k, until = TODAY) {
+  const e = S.body.filter(b => typeof b[k] === 'number' && b.d <= until).sort(byDate).pop();
+  return e ? { d: e.d, v: e[k] } : null;
+}
+export function firstValue(k) {
+  const e = S.body.filter(b => typeof b[k] === 'number').sort(byDate)[0];
+  return e ? { d: e.d, v: e[k] } : null;
+}
+
+/** Status of each field: { f, last, first, every, left } — left: days until it is due again (≤ 0: due now). */
+export function checkinStatus() {
+  return BODY_FIELDS.map(f => {
+    const last = lastValue(f.k), every = everyDays(f);
+    const left = !every ? Infinity : last ? every - diffDays(last.d, TODAY) : 0;
+    return { f, last, first: firstValue(f.k), every, left };
+  });
+}
+
+/** Fields due today (asked before a practice can be finished). */
+export const checkinDue = () => checkinStatus().filter(x => x.left <= 0);
+
+/** Merge measured values ({ kg: 70.2, arm: 33 }) into the entry of date d. Returns how many were stored. */
+export function saveBody(d, vals) {
+  const ok = Object.entries(vals).filter(([, v]) => typeof v === 'number' && v > 0 && Number.isFinite(v));
+  if (!d || !ok.length) return 0;
+  let e = S.body.find(b => b.d === d);
+  if (!e) { e = { d }; BODY_FIELDS.forEach(f => { e[f.k] = null; }); S.body.push(e); }
+  ok.forEach(([k, v]) => { e[k] = v; });
+  return ok.length;
+}

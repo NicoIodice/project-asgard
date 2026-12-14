@@ -2,7 +2,9 @@
 import { S } from './state.js';
 import { TODAY, mondayOf } from './util/dates.js';
 
-export const ui = { tab: 'plan', sel: '', week: '' };
+/* libView: 'lib' (exercise library) or 'history' (training history) on the Exercises tab; histType: its filter.
+   finishAfter: the check-in sheet was opened by Finish, so saving it carries on finishing the practice. */
+export const ui = { tab: 'plan', sel: '', week: '', libView: 'lib', histType: 'all', finishAfter: false };
 
 export function initUi() {
   ui.sel = TODAY < S.settings.start ? S.settings.start : TODAY;

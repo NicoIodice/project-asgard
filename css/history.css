@@ -1,0 +1,66 @@
+/* Exercises tab: Library / History switch */
+.seg{display:inline-flex;margin-bottom:14px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--panel)}
+.seg button{background:none;border:0;color:var(--muted);padding:8px 16px;font:inherit;font-weight:600;cursor:pointer}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button.on{background:var(--panel2);color:var(--text);box-shadow:inset 0 -3px 0 var(--accent)}
+.badge{display:inline-block;min-width:18px;padding:0 5px;border-radius:99px;background:var(--chip);border:1px solid var(--line);font-size:.72rem;line-height:16px;text-align:center;color:var(--text)}
+/* header shortcut to the history */
+.stat.link{cursor:pointer}
+.stat.link:hover,.stat.link:focus-visible{border-color:rgba(255,255,255,.45)}
+
+/* training days list */
+.hlist{border-top:1px solid var(--line)}
+.hrow{border-bottom:1px solid var(--line)}
+.hrow>summary{list-style:none;display:grid;grid-template-columns:7.5em minmax(0,13em) 9.5em 4.5em minmax(7.5em,1fr);gap:10px;align-items:center;padding:9px 4px;color:var(--text);font-size:.92rem;margin:0;font-variant-numeric:tabular-nums}
+.hrow>summary::-webkit-details-marker{display:none}
+.hrow>summary:hover{background:var(--panel2)}
+.hrow[open]>summary{background:var(--panel2)}
+.hrow.k-cardio>summary,.hrow.k-rest>summary{color:var(--muted)}
+.hd{font-weight:600}
+.ht{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ht .pill{font-size:.7rem;padding:0 6px;margin-left:4px}
+.hdur{display:inline-flex;align-items:center;gap:8px}
+.hsets{color:var(--muted);font-size:.85rem}
+.hst{font-size:.85rem;text-align:right}
+.hst small{color:var(--muted)}
+.hbody{padding:6px 10px 12px 14px;font-size:.88rem;border-left:3px solid var(--line);margin:0 0 10px 4px}
+.hsplit{color:var(--muted);margin-bottom:4px;font-variant-numeric:tabular-nums}
+.hsplit b{color:var(--text)}
+.hex{columns:2 260px;column-gap:24px}
+.hex li{break-inside:avoid}
+.hnote{margin-top:6px;padding:6px 10px;background:var(--panel2);border-radius:8px}
+.htype .kpi{font-variant-numeric:tabular-nums}
+
+/* duration against the day type's average: a dot plus a thin bar with a tick at the average */
+.dur-mark{display:inline-flex;align-items:center;gap:5px;--c:var(--muted);vertical-align:middle}
+.dur-mark .dot{width:8px;height:8px;border-radius:50%;background:var(--c);flex:0 0 auto}
+.dur-mark.usual{--c:var(--ok)}
+.dur-mark.long{--c:var(--warn)}
+.dur-mark.short{--c:var(--accent2)}
+.dur-mark.first{color:var(--muted);font-weight:700}
+.dur-bar{position:relative;width:44px;height:4px;border-radius:99px;background:var(--line);overflow:visible}
+.dur-bar i{display:block;height:100%;border-radius:99px;background:var(--c);opacity:.75}
+.dur-bar::after{content:'';position:absolute;left:50%;top:-3px;width:1px;height:10px;background:var(--text);opacity:.55}
+
+@media (max-width:640px){
+  .hrow>summary{grid-template-columns:6.2em minmax(0,1fr) auto;row-gap:2px}
+  .hsets{display:none}
+  .hst{grid-column:2 / 4;text-align:left}
+}
+
+/* body check-in: button on the practice bar and the sheet */
+.checkin-btn{position:relative}
+.checkin-btn.due{border-color:var(--warn);color:var(--warn)}
+.checkin-btn .badge{position:absolute;top:-7px;right:-7px;background:var(--warn);border-color:var(--warn);color:#2a1b00;font-weight:800}
+@media (max-width:640px){.checkin-btn .lbl{display:none}}
+#checkinSheet[hidden]{display:none}
+.ci-backdrop{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.45)}
+.ci-sheet{position:fixed;left:50%;bottom:0;transform:translateX(-50%);z-index:31;width:min(560px,100vw);max-height:88vh;overflow-y:auto;margin:0;border-radius:16px 16px 0 0;box-shadow:0 -8px 30px rgba(0,0,0,.4)}
+body.ci-open{overflow:hidden}
+.ci-fields{display:grid;gap:8px}
+.ci-field{padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel2)}
+.ci-field.is-due{border-color:var(--warn)}
+.ci-field label{display:flex;align-items:center;gap:8px}
+.ci-name{font-weight:700;min-width:4.5em}
+.ci-meta,.ci-hint{font-size:.8rem;margin-top:3px}
+.pill.due{background:color-mix(in srgb,var(--warn) 18%,transparent);border-color:var(--warn);color:var(--warn)}

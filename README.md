@@ -27,17 +27,18 @@ css/                       loaded in this order (cascade order matters)
   tokens.css               colour tokens (dark default, light via prefers-color-scheme)
   base.css  layout.css  components.css   reset/typography, header + tabs + cards, buttons/forms/tables
   plan.css  workout.css  bodymap.css     timeline + week strip, exercise cards, SVG body map
-  utilities.css  chart.css  responsive.css
+  utilities.css  chart.css  media.css  session.css  history.css  responsive.css
 js/                        ES modules, entry point main.js
   main.js                  loads data, restores state, binds tabs/actions, first render
   config.js  data.js       constants, JSON loader (all data files fetched in parallel)
   state.js  ui-state.js    persistent state (localStorage) / transient UI state (tab, selected day)
   render.js  actions.js    render the header + active tab / click and change handlers (event delegation)
   util/                    dates.js, html.js (escape, placeholders, error banner)
-  domain/                  pure plan logic, no DOM: plan, plates, progression, body, nutrition, session (practice timers)
+  domain/                  pure plan logic, no DOM: plan, plates, progression, body (+ check-in), nutrition, session (practice timers), history
   ui/                      bodymap.js (SVG + muscle chips), how-links.js, media.js (start/end photos)
   views/                   one renderer per tab: plan, progress, food, goal, library, gear, settings, header,
-                           plus session.js (practice timers, floating bar, 250 ms ticker)
+                           plus session.js (practice timers, floating bar, 250 ms ticker), history.js (Exercises → History),
+                           checkin.js (body check-in sheet)
 data/
   exercises.json           every exercise: sets/reps range, start weight, cues, muscles, how-to search term
   day-types.json           Upper A/B, Lower A/B, football, recovery, rest (with bar/bench swaps)
@@ -88,7 +89,19 @@ Every set and rest is logged with its duration. **🏁 Finish** (bar) / **🏁 E
 
 ## Time per exercise
 
-A finished practice keeps the time spent on each exercise (first set's start → last set's end, so the sets and the rests between them). Each exercise card shows your average, fastest and last time; while you practise a bar shows the running time against your average (green under 85 %, amber up to 100 %, red over). The day's minute estimate switches to your own times once every exercise has one. Progress → **⏱ Time per exercise** lists them all, with the average rest between exercises and per day type; tick exercises there to estimate a custom practice.
+A finished practice keeps the time spent on each exercise (first set's start → last set's end, so the sets and the rests between them). Each exercise card shows your average, fastest and last time; while you practise a bar shows the running time against your average (green under 85 %, amber up to 100 %, red over). The day's minute estimate switches to your own times once every exercise has one. Exercises → **📜 History** → **⏱ Time per exercise** lists them all, with the average rest between exercises; tick exercises there to estimate a custom practice.
+
+## Training history
+
+Exercises tab → **📜 History** (or tap **Sessions done ›** in the header) lists every logged day up to today, newest first: date, day type, practice length, sets and how many exercises were done / skipped (football and recovery show Done / Missed). Tap a day for its breakdown (warm-up / work / rest, each exercise with weight × reps and its time, the set-by-set log, the note) and **Open this day in the Plan →**. Cards at the top give the usual length of each kind of day (average and range).
+
+Next to each practice length a small marker compares it with the average of that day type: green dot = within ±10 %, amber = longer, blue = shorter (`BAND` in `js/domain/history.js`). The thin bar runs from half to 1.5× the average, with a line at the average. A day type needs 2 timed practices before anything is compared. Days logged before practice mode existed are listed too, without a length.
+
+## Body check-in
+
+Weight drives the calorie advice on the Nutrition tab (it needs 3+ weigh-ins over 10+ days), so it is asked every week; waist every 2 weeks; arm, chest and thigh every 4 weeks (they move slowly, more often only shows noise). Change the intervals in Settings → Body check-in (0 = never ask); the fields are `BODY_FIELDS` in `js/domain/body.js`. The first value of each is its baseline, and the check-in shows the change since then.
+
+During a practice the bar has a **📏 Check-in** button (with a count when something is due). When something is due, **🏁 Finish** is locked like it is for unmarked exercises: it opens the check-in, and saving it carries on to finishing. Fill in only what you measured; whatever is still due keeps Finish locked. Outside a practice, log the same values in Progress → Body weight & measurements.
 
 ## Logging reps and changing a weight
 

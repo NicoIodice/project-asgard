@@ -11,6 +11,8 @@ import { loadLabel, loadPlan } from './domain/plates.js';
 import { restFor, restLabel, unmarkedIds } from './domain/session.js';
 import { alarm, unlockAudio } from './ui/alarm.js';
 import { render, renderHeader, renderPlan, setTab } from './render.js';
+import { BODY_FIELDS, checkinDue, saveBody } from './domain/body.js';
+import { checkinOpen, closeCheckin, openCheckin } from './views/checkin.js';
 
 /* ---------- log helpers ---------- */
 function ensureLog(d) {
@@ -38,9 +40,22 @@ function startSet() {
   practice.startSet(Date.now(), holdFor(s.d, s.ex));
 }
 
+/** Numbers typed in the body inputs with this id prefix: { kg: 70.2, … } (empty ones left out). */
+function bodyValues(prefix) {
+  const out = {};
+  BODY_FIELDS.forEach(f => { const el = $(prefix + f.k), v = el ? parseFloat(el.value) : NaN; if (!isNaN(v)) out[f.k] = v; });
+  return out;
+}
+
 /* ---------- click actions ---------- */
 const click = {
   sel(el) { ui.sel = el.dataset.d; renderPlan(); },
+  /** Exercises tab: the library or the training history. */
+  'lib-view'(el) { ui.libView = el.dataset.v; render(); },
+  'hist-type'(el) { ui.histType = el.dataset.t; render(); },
+  'open-history'() { ui.libView = 'history'; setTab('lib'); },
+  /** History row → that day in the Plan tab. */
+  'open-day'(el) { ui.sel = el.dataset.d; ui.week = mondayOf(ui.sel); setTab('plan'); window.scrollTo({ top: 0 }); },
   wk(el) { ui.week = addDays(ui.week, Number(el.dataset.n)); ui.sel = ui.week; renderPlan(); },
   today() { ui.sel = TODAY; ui.week = mondayOf(TODAY); renderPlan(); },
 
@@ -110,14 +125,19 @@ const click = {
   },
 
   addbody() {
-    const dd = $('bDate').value, kg = parseFloat($('bKg').value), wa = parseFloat($('bWaist').value), ar = parseFloat($('bArm').value);
-    if (!dd || (isNaN(kg) && isNaN(wa) && isNaN(ar))) return;
-    let entry = S.body.find(b => b.d === dd);
-    if (!entry) { entry = { d: dd, kg: null, waist: null, arm: null }; S.body.push(entry); }
-    if (!isNaN(kg)) entry.kg = kg;
-    if (!isNaN(wa)) entry.waist = wa;
-    if (!isNaN(ar)) entry.arm = ar;
-    commit();
+    if (saveBody($('bDate').value, bodyValues('b_'))) commit();
+  },
+  /* ----- body check-in (📏 on the practice bar, or Progress) ----- */
+  'checkin-open'() { ui.finishAfter = false; openCheckin(); },
+  'checkin-close'() { ui.finishAfter = false; closeCheckin(); },
+  'checkin-save'() {
+    const n = saveBody($('ci_date').value, bodyValues('ci_'));
+    if (!n) { const m = document.querySelector('#checkinSheet .ci-msg'); if (m) m.textContent = 'Fill in at least one value.'; return; }
+    const go = ui.finishAfter;
+    ui.finishAfter = false;
+    closeCheckin(); commit();
+    /* Opened by Finish: carry on finishing once nothing is due any more. */
+    if (go && practice.session() && !checkinDue().length) click['sess-finish']();
   },
   delbody(el) { S.body = S.body.filter(b => b.d !== el.dataset.d); commit(); },
 
@@ -177,6 +197,8 @@ const click = {
       focusCard(`.ex[data-ex="${left[0]}"]`);
       return;
     }
+    /* The body check-in that is due (weight weekly, waist / measurements less often) comes first. */
+    if (checkinDue().length) { ui.finishAfter = true; openCheckin(); return; }
     if (!confirm('Finish this practice?')) return;
     const d = s.d, summary = practice.finishSession();
     ensureLog(d).practice = summary;
@@ -275,6 +297,12 @@ export function bindActions() {
     if (!el || FORM_TAGS.has(el.tagName)) return;
     if (el.dataset.act.startsWith('sess-')) unlockAudio();   // sound is only allowed after a tap
     click[el.dataset.act]?.(el);
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && checkinOpen()) click['checkin-close']();
+    /* Non-button elements acting as buttons (role="button", e.g. the header's Sessions done) work with the keyboard too. */
+    const el = e.target;
+    if ((e.key === 'Enter' || e.key === ' ') && el.getAttribute && el.getAttribute('role') === 'button' && el.dataset.act) { e.preventDefault(); click[el.dataset.act]?.(el); }
   });
   document.addEventListener('change', e => {
     const el = e.target, a = el.dataset && el.dataset.act;

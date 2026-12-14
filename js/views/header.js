@@ -15,6 +15,6 @@ export function renderHeader() {
     `<div class="stat"><small>Week</small><b>${w < 1 ? '–' : Math.min(w, total)} / ${total}</b></div>` +
     `<div class="stat"><small>Phase</small><b style="color:${p.color}">${p.name}</b></div>` +
     `<div class="stat"><small>To 1 July</small><b>${toTarget > 0 ? toTarget + ' days' : '🏖️'}</b></div>` +
-    `<div class="stat"><small>Sessions done</small><b>${done}</b></div>` +
+    `<div class="stat link" data-act="open-history" role="button" tabindex="0" title="Open the training history"><small>Sessions done ›</small><b>${done}</b></div>` +
     `<div class="stat"><small>Weight</small><b>${latestKg()} kg</b></div>`;
 }

@@ -38,7 +38,10 @@
   "restEx": 120,
   "warmupMin": 10,
   "alarm": true,
-  "beepLead": 5
+  "beepLead": 5,
+  "weighEvery": 7,
+  "waistEvery": 14,
+  "measureEvery": 28
  },
  "logs": {},
  "overrides": {
