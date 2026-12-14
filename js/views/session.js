@@ -173,14 +173,14 @@ export function renderSessionBar() {
   const dayAvg = (hist.day[(S.logs[s.d] || {}).type || dayType(s.d)] || {}).avg;
   const nSets = ex ? (isDeload(s.d) ? 2 : ex.s) : 0, span = ex ? exerciseSpan(s, s.log[s.ex], nSets) : null;
   const modeClock = s.mode === 'work' && s.hold ? holdEl(s, 'mode') : s.mode !== 'idle' ? clockEl(s.since, { cls: 'mode', down: restTarget(s) }) : '';
-  const due = checkinDue().length;
+  const due = checkinDue().length;   // the 📏 button only shows on a practice where something is due (Settings intervals)
   bar.hidden = false;
   bar.innerHTML = `<div class="wrap sessbar">
     <div><small>Practice${dayAvg ? ` · avg ${clock(dayAvg)}` : ''}</small><b>${clockEl(s.start)}</b></div>
     <div class="grow"><small>${MODE_LABEL[s.mode]}</small><b>${ex ? esc(ex.n) : s.mode === 'warmup' ? 'Warm-up' : 'Pick an exercise'}</b>
       ${modeClock}${ex ? paceHTML((hist.ex[s.ex] || {}).avg, span, true) : ''}</div>
     <button class="btn small" data-act="sess-goto">Open</button>
-    <button class="btn small checkin-btn${due ? ' due' : ''}" data-act="checkin-open" title="${due ? 'Body check-in due: needed before finishing' : 'Body check-in: nothing due'}">📏${due ? `<span class="badge">${due}</span>` : ''}<span class="lbl"> Check-in</span></button>
+    ${due ? `<button class="btn small checkin-btn due" data-act="checkin-open" title="Body check-in due: needed before finishing">📏<span class="badge">${due}</span><span class="lbl"> Check-in</span></button>` : ''}
     ${endPracticeBtn(s.d, true)}</div>`;
 }
 

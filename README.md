@@ -101,7 +101,7 @@ Next to each practice length a small marker compares it with the average of that
 
 Weight drives the calorie advice on the Nutrition tab (it needs 3+ weigh-ins over 10+ days), so it is asked every week; waist every 2 weeks; arm, chest and thigh every 4 weeks (they move slowly, more often only shows noise). Change the intervals in Settings → Body check-in (0 = never ask); the fields are `BODY_FIELDS` in `js/domain/body.js`. The first value of each is its baseline, and the check-in shows the change since then.
 
-During a practice the bar has a **📏 Check-in** button (with a count when something is due). When something is due, **🏁 Finish** is locked like it is for unmarked exercises: it opens the check-in, and saving it carries on to finishing. Fill in only what you measured; whatever is still due keeps Finish locked. Outside a practice, log the same values in Progress → Body weight & measurements.
+The practice bar shows a **📏 Check-in** button only when something is due (with how many); on other days it is not there. When something is due, **🏁 Finish** is also locked like it is for unmarked exercises: it opens the check-in, and saving it carries on to finishing. Fill in only what you measured; whatever is still due keeps Finish locked. Outside a practice, log the same values in Progress → Body weight & measurements.
 
 ## Logging reps and changing a weight
 
