@@ -28,6 +28,7 @@ export default defineConfig({
     command: `${python} scripts/serve.py ${PORT}`,
     url: `http://127.0.0.1:${PORT}/`,
     reuseExistingServer: !process.env.CI,
-    env: { ASGARD_LOCAL_DIR: 'test-results/local' }   // never the real local/progress.json
+    env: { ASGARD_LOCAL_DIR: 'test-results/local' },   // never the real local/progress.json
+    stderr: process.env.CI ? 'pipe' : 'ignore'         // the server's request log: only in the pipeline
   }
 });
