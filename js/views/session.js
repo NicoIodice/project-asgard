@@ -6,9 +6,9 @@
 import { D } from '../data.js';
 import { S } from '../state.js';
 import { $, esc } from '../util/html.js';
-import { dayType, exercisesOn, isDeload } from '../domain/plan.js';
+import { dayType, exercisesOn } from '../domain/plan.js';
 import {
-  WARMUP, clock, holdAt, lastSetEnd, nextExerciseId, notStarted, restExSec, restLabel, restTarget, segmentsByExercise, session, timingHistory, unmarkedIds
+  WARMUP, baseSets, clock, holdAt, lastSetEnd, nextExerciseId, notStarted, restExSec, restLabel, restTarget, segmentsByExercise, session, setsPlanned, timingHistory, unmarkedIds
 } from '../domain/session.js';
 import { keepAlive, keepAwake, scheduleSounds, vibrate } from '../ui/alarm.js';
 import { checkinDue } from '../domain/body.js';
@@ -110,47 +110,63 @@ export function warmupCardClass(d) {
   return s.mode === 'warmup' ? ' ex-active ex-resting' : ' ex-finished';
 }
 
-/** The block inside an exercise card while a practice is running on that day. */
-export function sessionCardHTML(d, id, nSets, hist = timingHistory()) {
+/** ＋ / − on the number of sets of this exercise in this practice (any time, before or during it). */
+function setsCtl(id, plan, base, min) {
+  return `<span class="setctl" title="Sets in this practice${plan !== base ? ` (plan: ${base})` : ''}">
+    <button class="btn tiny" data-act="sess-sets" data-id="${id}" data-n="-1" aria-label="One set less"${plan <= min ? ' disabled' : ''}>−</button>
+    <b>${plan} set${plan === 1 ? '' : 's'}</b>${plan !== base ? `<small class="muted"> (${plan > base ? '+' : ''}${plan - base})</small>` : ''}
+    <button class="btn tiny" data-act="sess-sets" data-id="${id}" data-n="1" aria-label="One more set">＋</button></span>`;
+}
+
+/** The block inside an exercise card while a practice is running on that day. base: the sets the plan gives it.
+    Ending the last planned set finishes the exercise (and marks it Done); ＋ / − changes the number of sets any time;
+    after finishing, ↩ One more set reopens it. */
+export function sessionCardHTML(d, id, base, hist = timingHistory()) {
   const s = session();
   if (!s || s.d !== d) return '';
-  const l = s.log[id], n = l ? l.sets.length : 0, avg = (hist.ex[id] || {}).avg;
+  const l = s.log[id], n = l ? l.sets.length : 0, avg = (hist.ex[id] || {}).avg, plan = setsPlanned(id, base, s);
+  const moreBtn = (cls = 'small') => `<button class="btn ${cls}" data-act="sess-more" data-id="${id}" title="Reopens this exercise and starts one more set">↩ One more set</button>`;
   if (s.ex !== id) {
     if (l && l.done) return `<div class="sess sess-done">✔ ${n} set${n === 1 ? '' : 's'} · ${clockEl(l.first, { end: lastSetEnd(l) || l.end })}
-      <button class="btn small" data-act="sess-activate" data-id="${id}">Resume</button></div>`;
-    return `<div class="sess"><button class="btn small primary" data-act="sess-activate" data-id="${id}"${notStarted(id) ? ' title="Starts its first set"' : ''}>▶ Start this exercise</button>${avg ? ` <span class="muted" style="font-size:.85rem">usually ${clock(avg)}</span>` : ''}</div>`;
+      ${moreBtn()}</div>`;
+    return `<div class="sess row"><button class="btn small primary" data-act="sess-activate" data-id="${id}"${notStarted(id) ? ' title="Starts its first set"' : ''}>▶ Start this exercise</button>
+      ${setsCtl(id, plan, base, Math.max(1, n))}${avg ? ` <span class="muted" style="font-size:.85rem">usually ${clock(avg)}</span>` : ''}</div>`;
   }
-  const dots = [...Array(Math.max(nSets, n))].map((_, i) => `<i class="${i < n ? 'on' : i === n && s.mode === 'work' ? 'cur' : ''}"></i>`).join('');
-  const span = exerciseSpan(s, l, nSets);
+  const working = s.mode === 'work';
+  const dots = [...Array(Math.max(plan, n))].map((_, i) => `<i class="${i < n ? 'on' : i === n && working ? 'cur' : ''}"></i>`).join('');
+  const span = exerciseSpan(s, l, plan);
   const total = span ? `<span class="muted">on this exercise: ${clockEl(span.ts, { end: span.end })}</span>` : '';
-  const segs = liveSegs(s, id);
-  const head = `<div class="sess-head"><span class="sets">${dots}</span><span class="sess-label">${MODE_LABEL[s.mode]}</span>${total}</div>
+  const segs = liveSegs(s, id), done = !!(l && l.done);
+  const head = `<div class="sess-head"><span class="sets">${dots}</span>${done ? '' : setsCtl(id, plan, base, Math.max(1, n + (working ? 1 : 0)))}<span class="sess-label">${MODE_LABEL[s.mode]}</span>${total}</div>
     ${paceHTML(avg, span)}
     ${segs.length ? `<div class="seglog muted">${segLine(segs)}</div>` : ''}`;
-  const more = n >= nSets;
+  const allDone = n >= plan;
   const next = nextExerciseId(exercisesOn(d));
   const nextBtn = next ? `<button class="btn primary" data-act="sess-next">▶ Next: ${esc(D.exercises[next].n)}</button>` : endPracticeBtn(d);
-  const setBtn = (primary = true) => `<button class="btn${primary && !more ? ' primary' : ''}${more ? ' small' : ''}" data-act="sess-startset">${more ? '+ Extra set' : `▶ Start set ${n + 1}`}</button>`;
-  const finishBtn = n ? `<button class="btn${more ? ' primary' : ' small'}" data-act="sess-finish-ex">✔ Finish exercise</button>` : '';
+  const startBtn = `<button class="btn primary" data-act="sess-startset">▶ Start set ${n + 1}${plan > 1 ? ` of ${Math.max(plan, n + 1)}` : ''}</button>`;
+  const finishBtn = cls => n ? `<button class="btn ${cls}" data-act="sess-finish-ex" title="Finishes the exercise and marks it Done">✔ Finish exercise</button>` : '';
   let body = '';
-  if (s.mode === 'rest-ex' && l && l.done) {
+  if (s.mode === 'rest-ex' && done) {
     body = `${restClock(s, 'rest before the next exercise')}
-      <div class="row">${nextBtn}${setBtn(false)}</div>`;
+      <div class="row">${nextBtn}${moreBtn()}</div>`;
   } else if (s.mode === 'rest-ex' || s.mode === 'warmup') {
     body = `${restClock(s, s.mode === 'warmup' ? 'warm-up' : 'rest before this exercise')}
-      <div class="row"><button class="btn primary" data-act="sess-startset">▶ Start set ${n + 1}</button></div>`;
-  } else if (l && l.done) {
+      <div class="row">${startBtn}</div>`;
+  } else if (done) {
     body = `<div class="row">${next ? '<button class="btn" data-act="sess-rest-ex">⏱ Rest before next exercise</button>' : ''}
-      ${nextBtn}${setBtn(false)}</div>`;
-  } else if (s.mode === 'work') {
+      ${nextBtn}${moreBtn()}</div>`;
+  } else if (working) {
+    const last = n + 1 >= plan;
     body = `<div class="bigclock">${s.hold ? holdEl(s) : clockEl(s.since)}</div>
-      <div class="row"><button class="btn primary" data-act="sess-endset">■ End set ${n + 1}</button></div>`;
+      <div class="row"><button class="btn primary" data-act="sess-endset">■ End set ${n + 1}${last ? ' · finish exercise' : ''}</button>
+      ${last ? `<span class="muted" style="font-size:.85rem">Last set: ${next ? 'the rest before the next exercise starts' : 'that was the last exercise'} and it is marked Done.</span>` : ''}</div>`;
   } else if (s.mode === 'rest-set') {
-    body = `${restClock(s, 'rest between sets')}<div class="row">${setBtn()}${finishBtn}</div>`;
+    /* Only reached with every planned set done after − (or a reopened exercise): finishing is then the way on. */
+    body = `${restClock(s, 'rest between sets')}<div class="row">${allDone ? `${finishBtn('primary')}${moreBtn()}` : `${startBtn}${finishBtn('small')}`}</div>`;
   } else if (n === 0) {
-    body = `<div class="row"><button class="btn primary" data-act="sess-startset">▶ Start set 1</button></div>`;
+    body = `<div class="row">${startBtn}</div>`;
   } else {
-    body = `<div class="row">${setBtn()}<button class="btn small" data-act="sess-rest-set">⏱ Rest between sets</button>${finishBtn}</div>`;
+    body = `<div class="row">${allDone ? finishBtn('primary') : startBtn}<button class="btn small" data-act="sess-rest-set">⏱ Rest between sets</button>${allDone ? '' : finishBtn('small')}</div>`;
   }
   return `<div class="sess sess-active">${head}${body}</div>`;
 }
@@ -171,7 +187,7 @@ export function renderSessionBar() {
   if (!s) { bar.innerHTML = ''; bar.hidden = true; return; }
   const ex = s.ex ? D.exercises[s.ex] : null, hist = timingHistory();
   const dayAvg = (hist.day[(S.logs[s.d] || {}).type || dayType(s.d)] || {}).avg;
-  const nSets = ex ? (isDeload(s.d) ? 2 : ex.s) : 0, span = ex ? exerciseSpan(s, s.log[s.ex], nSets) : null;
+  const nSets = ex ? setsPlanned(s.ex, baseSets(s.d, s.ex), s) : 0, span = ex ? exerciseSpan(s, s.log[s.ex], nSets) : null;
   const modeClock = s.mode === 'work' && s.hold ? holdEl(s, 'mode') : s.mode !== 'idle' ? clockEl(s.since, { cls: 'mode', down: restTarget(s) }) : '';
   const due = checkinDue().length;   // the 📏 button only shows on a practice where something is due (Settings intervals)
   bar.hidden = false;

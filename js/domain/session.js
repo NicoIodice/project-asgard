@@ -13,7 +13,7 @@
    when the tab is in the background or the page is reloaded, and the day keeps a log of each activity. */
 import { D } from '../data.js';
 import { S } from '../state.js';
-import { exercisesOn } from './plan.js';
+import { exercisesOn, isDeload } from './plan.js';
 
 export const session = () => S.session || null;
 
@@ -125,6 +125,39 @@ export function startRest(kind, now = Date.now()) {
   const s = S.session; if (!s || !s.ex) return;
   closeSegment(s, now);
   begin(s, kind, now);
+}
+
+/* ---------- sets planned for an exercise in this practice ---------- */
+/** Sets the plan gives an exercise on its day (2 in a deload week). */
+export const baseSets = (d, id) => (isDeload(d) ? 2 : (D.exercises[id] || {}).s || 3);
+/** Sets planned in this practice: the plan's, unless changed with ＋ / − (s.log[id].plan). */
+export function setsPlanned(id, base, s = session()) {
+  const l = s && s.log[id];
+  return l && l.plan > 0 ? l.plan : base;
+}
+/** ＋ / − on the set count, any time (before the first set, during a set or a rest). Never below the sets already
+    done (plus the one running), never below 1. */
+export function changeSets(id, delta, base) {
+  const s = S.session; if (!s) return;
+  const l = entry(s, id), running = s.ex === id && s.mode === 'work' ? 1 : 0;
+  l.plan = Math.max(1, l.sets.length + running, setsPlanned(id, base, s) + delta);
+}
+/** True while the running set is the last one planned: ending it finishes the exercise. */
+export function onLastSet(base, s = session()) {
+  if (!s || !s.ex || s.mode !== 'work') return false;
+  return entry(s, s.ex).sets.length + 1 >= setsPlanned(s.ex, base, s);
+}
+/** One more set on a finished exercise (changed your mind during the rest before the next one): it becomes the
+    active, unfinished exercise again with one more set planned, and the time rested so far counts as rest between
+    sets. The caller then starts the set. */
+export function reopen(id, base) {
+  const s = S.session; if (!s) return;
+  const l = entry(s, id);
+  if (s.mode === 'rest-ex' && s.ex === id) { s.mode = 'rest-set'; s.segId = id; }
+  else if (s.ex !== id) activate(id);
+  s.ex = id;
+  l.done = false; l.end = null;
+  l.plan = Math.max(setsPlanned(id, base, s), l.sets.length + 1);
 }
 
 /** Marks the active exercise finished and, unless it was the last one (rest = false), starts the rest before the next. */

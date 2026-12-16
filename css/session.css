@@ -53,3 +53,8 @@ button.btn.locked{opacity:.75;border-style:dashed}
 .sessbar .grow b{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}
 .sessbar .clock.mode{margin-left:6px}
 body.has-session main{padding-bottom:84px}
+/* ＋ / − sets of an exercise in this practice */
+.setctl{display:inline-flex;align-items:center;gap:6px;font-size:.85rem;font-variant-numeric:tabular-nums}
+.setctl small{font-size:.75rem}
+button.btn.tiny{padding:0;width:26px;height:26px;line-height:1;font-size:1rem;border-radius:8px}
+button.btn.tiny[disabled]{opacity:.4;cursor:default}

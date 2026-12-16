@@ -39,6 +39,34 @@ function startSet() {
   const s = practice.session(); if (!s || !s.ex) return;
   practice.startSet(Date.now(), holdFor(s.d, s.ex));
 }
+/** Finishing an exercise in a practice marks it Done (as if Done was pressed), unless it already has a result
+    (Easy / Hard / Missed reps / Skipped are still pressed by hand). Weight and reps: what is typed on the card,
+    else the plan's target. */
+function markDone(d, id) {
+  if (!id || !D.exercises[id]) return;
+  const L = ensureLog(d), cur = L.ex[id] || {};
+  if (cur.s) return;
+  const x = stateOf(replay(d), id);
+  cur.s = 'done';
+  if (typeof cur.w !== 'number') cur.w = x.w;
+  if (typeof cur.r !== 'number') cur.r = x.t;
+  L.ex[id] = cur;
+  if (L.status === 'missed') delete L.status;
+}
+/** Finish the active exercise: rest before the next one (none after the last), and mark it Done. */
+function finishActive() {
+  const s = practice.session(); if (!s || !s.ex) return;
+  const id = s.ex;
+  practice.finishExercise(Date.now(), !!practice.nextExerciseId(exercisesOn(s.d)));
+  markDone(s.d, id);
+}
+/** Make an exercise active; one left behind with sets gets finished by that, so it is marked Done too. */
+function activate(id) {
+  const s = practice.session(); if (!s) return;
+  const prev = s.ex;
+  practice.activate(id);
+  if (prev && prev !== id && s.log[prev] && s.log[prev].done) markDone(s.d, prev);
+}
 
 /** Numbers typed in the body inputs with this id prefix: { kg: 70.2, … } (empty ones left out). */
 function bodyValues(prefix) {
@@ -60,7 +88,7 @@ const click = {
   today() { ui.sel = TODAY; ui.week = mondayOf(TODAY); renderPlan(); },
 
   res(el) {
-    const d = el.dataset.d, id = el.dataset.id, L = ensureLog(d), cur = L.ex[id] || {};
+    const d = el.dataset.d, id = el.dataset.id, L = ensureLog(d), cur = L.ex[id] || {}, cur0 = cur.s;
     const num = act => { const i = document.querySelector(`input[data-act="${act}"][data-id="${id}"]`); return i && i.value !== '' ? Number(i.value) : NaN; };
     const w = num('w'), r = num('reps'), want = el.dataset.s;
     let next;
@@ -71,6 +99,12 @@ const click = {
     else { cur.s = next; if (next !== 'skip') { if (!isNaN(w)) cur.w = w; if (!isNaN(r)) cur.r = r; } }
     L.ex[id] = cur;
     if (L.status === 'missed') delete L.status;
+    /* Done (or Easy / Hard / Missed reps) on the exercise being practised, after at least one set, finishes it like
+       ✔ Finish exercise: a running set ends, and the rest before the next exercise starts. */
+    const s = practice.session(), l = s && s.d === d && s.ex === id && s.log[id];
+    if (l && !l.done && DONE.has(next) && !DONE.has(cur0) && (l.sets.length || s.mode === 'work')) {
+      practice.finishExercise(Date.now(), !!practice.nextExerciseId(exercisesOn(d)));
+    }
     cleanLog(d); commit();
   },
   alldone(el) {
@@ -156,26 +190,42 @@ const click = {
       (Resume, on one already finished, only makes it active again). */
   'sess-activate'(el) {
     const id = el.dataset.id, fresh = practice.notStarted(id);
-    practice.activate(id);
+    activate(id);
     if (fresh) startSet();
     commit(); focusActive();
   },
   'sess-startset'() { startSet(); commit(); },
-  'sess-endset'() { practice.endSet(); commit(); },
-  'sess-rest-set'() { practice.startRest('rest-set'); commit(); },
-  'sess-rest-ex'() { practice.startRest('rest-ex'); commit(); },
-  /** No rest before the next exercise when there is none left. */
-  'sess-finish-ex'() {
-    const s = practice.session(); if (!s) return;
-    practice.finishExercise(Date.now(), !!practice.nextExerciseId(exercisesOn(s.d)));
+  /** Ending the last planned set finishes the exercise (rest before the next one, marked Done); any other set
+      starts the rest between sets. */
+  'sess-endset'() {
+    const s = practice.session(); if (!s || !s.ex) return;
+    if (practice.onLastSet(practice.baseSets(s.d, s.ex))) finishActive(); else practice.endSet();
     commit();
   },
+  /** ＋ / − on an exercise's number of sets in this practice. */
+  'sess-sets'(el) {
+    const s = practice.session(); if (!s) return;
+    practice.changeSets(el.dataset.id, Number(el.dataset.n), practice.baseSets(s.d, el.dataset.id));
+    commit();
+  },
+  /** ↩ One more set on a finished exercise: reopen it and start the set (the rest so far counts as between sets). */
+  'sess-more'(el) {
+    const s = practice.session(); if (!s) return;
+    const id = el.dataset.id || s.ex;
+    practice.reopen(id, practice.baseSets(s.d, id));
+    startSet();
+    commit(); focusActive();
+  },
+  'sess-rest-set'() { practice.startRest('rest-set'); commit(); },
+  'sess-rest-ex'() { practice.startRest('rest-ex'); commit(); },
+  /** Marks it Done too; no rest before the next exercise when there is none left. */
+  'sess-finish-ex'() { finishActive(); commit(); },
   /** Next exercise (also "Warmed up" on the warm-up): ends the rest or warm-up, highlights the next one, scrolls to it and starts its first set. */
   'sess-next'() {
     const s = practice.session(); if (!s) return;
     const next = practice.nextExerciseId(exercisesOn(s.d));
     if (!next) return;
-    practice.activate(next);
+    activate(next);
     startSet();
     ui.sel = s.d; ui.week = mondayOf(s.d);
     commit(); focusActive();
