@@ -159,8 +159,8 @@ function exerciseHTML(d, id, i, st, L, dl, future, hist) {
         <div class="chips">${muscleChips(ex.p, ex.x)}</div>
       </div><div class="mini">${bodyMap(ex.p, ex.x, 96, false)}</div></div>
       ${sessionCardHTML(d, id, nSets, hist)}
-      ${exerciseMedia(id)}
       <div class="why${x.warn ? ' warn' : ''}">${x.n ? '↗ ' : ''}${esc(x.why)}</div>
+      ${exerciseMedia(id)}
       <details><summary>How to do it</summary><ol>${ex.c.map(c => `<li>${esc(c)}</li>`).join('')}</ol>${ex.alt ? `<div class="muted" style="font-size:.85rem">💡 ${esc(ex.alt)}</div>` : ''}</details>
       <div class="logrow">${wInput}${rInput}${btns}</div></div>`;
 }
