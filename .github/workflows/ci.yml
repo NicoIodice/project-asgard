@@ -1,0 +1,47 @@
+# Every pull request (and every push to main) runs all the tests. The "All tests" check is required by the
+# branch protection on main, so a pull request can only be merged once it is green.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    name: All tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - run: npm ci
+      - name: Data checks
+        run: npm run validate
+      - name: Unit + integration tests
+        run: npm test
+      - name: Install the test browser
+        run: npx playwright install --with-deps chromium
+      - name: Browser tests (component + e2e)
+        run: npx playwright test
+        env:
+          PYTHON: python
+      - name: Upload the test report
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7

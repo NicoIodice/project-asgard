@@ -70,13 +70,26 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         os.replace(tmp, PROGRESS)
         self._reply(204)
 
+    def handle(self):
+        try:
+            super().handle()
+        except (ConnectionAbortedError, ConnectionResetError, BrokenPipeError):
+            pass   # the browser closed the tab or cancelled a download: nothing to do
+
     def log_message(self, fmt, *args):
         if self._is_endpoint() and self.command == 'PUT':
             return   # one per save: too chatty
         super().log_message(fmt, *args)
 
 
+class Server(http.server.ThreadingHTTPServer):
+    # The default backlog (5) refuses connections when the page asks for its ~40 modules and data files at once
+    # (a refused module stops the app from starting); several browser tabs or test workers make that likely.
+    request_queue_size = 128
+    daemon_threads = True
+
+
 if __name__ == '__main__':
     port = int(sys.argv[1]) if len(sys.argv) > 1 else 8600
     print(f'Serving at http://localhost:{port}/  (Ctrl+C to stop) · progress file: {PROGRESS}')
-    http.server.ThreadingHTTPServer(('127.0.0.1', port), Handler).serve_forever()
+    Server(('127.0.0.1', port), Handler).serve_forever()

@@ -1,0 +1,86 @@
+/* A practice from start to finish on today's Upper A, through the UI only, with the clock moved by hand. */
+import { test, expect, saved, SEED, TODAY } from '../fixtures.js';
+
+const bar = page => page.locator('#sessionBar');
+const card = (page, id) => page.locator(`.ex[data-ex="${id}"]`);
+
+test('sets, rests, last set finishing the exercise, Done ↔ finish, check-in, finish', async ({ page, seed }) => {
+  await seed({ ...SEED, body: [] });                             // no measurements yet: the check-in will be due
+  page.on('dialog', d => d.accept());                            // "Finish this practice?"
+
+  await page.getByRole('button', { name: '▶ Start practice' }).click();
+  await expect(bar(page)).toContainText('Warming up');
+  await expect(bar(page).getByRole('button', { name: /Check-in/ })).toBeVisible();   // due: 📏 shows
+
+  await page.clock.fastForward('05:00');
+  await page.getByRole('button', { name: /Warmed up: start Dumbbell floor press/ }).click();
+  const press = card(page, 'db_floor_press');
+  await expect(press).toHaveClass(/ex-working/);
+
+  /* sets 1 and 2 rest between sets; set 3 of 3 finishes the exercise */
+  for (const n of [1, 2]) {
+    await page.clock.fastForward('00:40');
+    await press.getByRole('button', { name: `■ End set ${n}` }).click();
+    await expect(bar(page)).toContainText('Resting between sets');
+    await page.clock.fastForward('01:30');
+    await press.getByRole('button', { name: `▶ Start set ${n + 1} of 3` }).click();
+  }
+  await page.clock.fastForward('00:40');
+  await press.getByRole('button', { name: '■ End set 3 · finish exercise' }).click();
+  await expect(bar(page)).toContainText('Resting before next exercise');
+  await expect(press.locator('.logrow .o[data-s="done"]')).toHaveClass(/on/);     // marked Done by finishing
+
+  /* next exercise: pressing Done during its first set finishes it */
+  await page.getByRole('button', { name: /Next: One-arm dumbbell row/ }).first().click();
+  const row = card(page, 'db_row');
+  await expect(row).toHaveClass(/ex-working/);
+  await page.clock.fastForward('00:40');
+  await row.locator('.logrow .o[data-s="done"]').click();
+  await expect(bar(page)).toContainText('Resting before next exercise');
+  await expect(row.getByRole('button', { name: /One more set/ })).toBeVisible();
+
+  /* Finish: locked until every exercise has a result, then asks for the check-in */
+  await expect(bar(page).getByRole('button', { name: /Finish · 6 to mark/ })).toBeVisible();
+  await page.getByRole('button', { name: '✅ Mark the rest as done' }).click();
+  await bar(page).getByRole('button', { name: /Finish · 📏 check-in/ }).click();
+  const sheet = page.getByRole('dialog', { name: '📏 Body check-in' });
+  await expect(sheet).toBeVisible();
+  await page.locator('#ci_kg').fill('67.8');
+  await page.getByRole('button', { name: 'Save check-in' }).click();
+  await expect(sheet.locator('.ci-msg')).toHaveCount(0);       // closed, but 4 still due
+  await expect(bar(page).getByRole('button', { name: /Finish · 📏 check-in/ })).toBeVisible();
+  await bar(page).getByRole('button', { name: /Check-in/ }).click();
+  for (const [k, v] of [['waist', '81'], ['arm', '32.5'], ['chest', '96'], ['thigh', '55']]) await page.locator(`#ci_${k}`).fill(v);
+  await page.getByRole('button', { name: 'Save check-in' }).click();
+  await expect(bar(page).getByRole('button', { name: /Check-in/ })).toHaveCount(0);   // nothing due: 📏 gone
+  await bar(page).getByRole('button', { name: '🏁 Finish' }).click();             // unlocked (dialog accepted)
+
+  await expect(bar(page)).toBeHidden();
+  const s = await saved(page);
+  expect(s.session).toBeNull();
+  expect(s.logs[TODAY].practice.sets).toBe(4);
+  expect(s.logs[TODAY].practice.ex.db_floor_press.sets).toBe(3);
+  expect(s.body.find(b => b.d === TODAY)).toMatchObject({ kg: 67.8, waist: 81, arm: 32.5, chest: 96, thigh: 55 });
+  await expect(page.locator('#dayDetail')).toContainText('⏱ Practice');
+});
+
+test('＋ during a set adds one; − back to three', async ({ page, seed }) => {
+  await seed();
+  await page.getByRole('button', { name: '▶ Start practice' }).click();
+  await page.getByRole('button', { name: /Warmed up/ }).click();
+  const press = card(page, 'db_floor_press');
+  await press.getByRole('button', { name: 'One more set' }).click();
+  await expect(press.locator('.setctl')).toContainText('4 sets (+1)');
+  await expect(press.getByRole('button', { name: '■ End set 1' })).toBeVisible();
+  await press.getByRole('button', { name: 'One set less' }).click();
+  await expect(press.locator('.setctl')).toContainText('3 sets');
+});
+
+test('a running practice survives a reload', async ({ page, seed }) => {
+  await seed();
+  await page.getByRole('button', { name: '▶ Start practice' }).click();
+  await page.getByRole('button', { name: /Warmed up/ }).click();
+  await page.reload();
+  await expect(card(page, 'db_floor_press')).toHaveClass(/ex-working/);
+  await expect(bar(page)).toContainText('Dumbbell floor press');
+});

@@ -56,9 +56,9 @@ function paceHTML(avg, span, compact = false) {
     body check-in that is due (weight, waist, measurements) is saved. */
 function endPracticeBtn(d, small = false) {
   const left = unmarkedIds(d).length;
-  if (left) return `<button class="btn${small ? ' small' : ''} locked" data-act="sess-finish" aria-disabled="true"
+  if (left) return `<button class="btn${small ? ' small' : ''} locked" data-act="sess-finish"
     title="Mark every exercise (Done or Skipped) before finishing">🏁 ${small ? 'Finish' : 'End practice'} · ${left} to mark</button>`;
-  if (checkinDue().length) return `<button class="btn${small ? ' small' : ''} locked" data-act="sess-finish" aria-disabled="true"
+  if (checkinDue().length) return `<button class="btn${small ? ' small' : ''} locked" data-act="sess-finish"
     title="Save the body check-in that is due before finishing">🏁 ${small ? 'Finish' : 'End practice'} · 📏 check-in</button>`;
   return `<button class="btn${small ? ' small' : ''} primary" data-act="sess-finish">🏁 ${small ? 'Finish' : 'End practice'}</button>`;
 }

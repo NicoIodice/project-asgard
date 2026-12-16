@@ -1,0 +1,15 @@
+#!/bin/sh
+# Runs every test before a push (installed by `npm install`, which sets core.hooksPath to .githooks).
+# The pipeline (.github/workflows/ci.yml) runs the same on every pull request and is what guards main;
+# this only saves a round trip. Faster push: ASGARD_PUSH_FAST=1 git push (skips the browser tests).
+# Skip entirely, at your own risk: git push --no-verify
+set -e
+echo "pre-push: data checks + unit/integration tests"
+npm run --silent validate
+npm test --silent
+if [ "$ASGARD_PUSH_FAST" = "1" ]; then
+  echo "pre-push: browser tests skipped (ASGARD_PUSH_FAST=1); the pipeline will run them"
+else
+  echo "pre-push: browser tests (component + e2e)"
+  npx playwright test --reporter=dot
+fi

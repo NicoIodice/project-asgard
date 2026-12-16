@@ -5,7 +5,15 @@
   "type": "module",
   "scripts": {
     "test": "node --test \"tests/**/*.test.js\"",
+    "test:component": "playwright test --project=component",
+    "test:e2e": "playwright test --project=e2e",
+    "test:browser": "playwright test",
+    "test:all": "npm run validate && npm test && npm run test:browser",
     "validate": "node scripts/validate.mjs",
-    "serve": "python scripts/serve.py"
+    "serve": "python scripts/serve.py",
+    "prepare": "git config core.hooksPath .githooks"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.0"
   }
 }
