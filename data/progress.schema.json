@@ -1,0 +1,85 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "Thor Plan progress (local/progress.json, backup files)",
+ "description": "Everything the app saves. Written by the app in this exact key order (js/state.js serialize): v, savedAt, settings, overrides, weightChanges, logs (by date), body (by date), session. Dates are local 'YYYY-MM-DD'. Times in practice summaries are seconds; start/end and savedAt are epoch milliseconds. When editing by hand, set savedAt to the current time in ms, or the browser keeps its own (older-looking) copy. Check with: node scripts/validate.mjs",
+ "type": "object",
+ "required": ["v", "settings", "logs", "body"],
+ "$defs": {
+  "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+  "dayType": { "type": "string", "description": "A key of data/day-types.json: football, recovery, upperA, upperB, lowerA, lowerB, core, rest" },
+  "result": {
+   "type": "object",
+   "description": "What was logged on one exercise. Omit s for 'not marked yet'.",
+   "properties": {
+    "s": { "enum": ["done", "easy", "hard", "partial", "skip"], "description": "done = target reached (+1 rep next time); easy = +2; hard = same target; partial = missed reps (two in a row lower the weight); skip = not done" },
+    "w": { "type": "number", "minimum": 0, "description": "kg used: per dumbbell (db2), the one dumbbell (db1), the whole bar (bar), extra load (bw). Not used for timed exercises" },
+    "r": { "type": "integer", "minimum": 0, "description": "reps per set (the lowest if sets differed); seconds held for timed exercises" }
+   },
+   "additionalProperties": false
+  },
+  "practice": {
+   "type": "object",
+   "description": "Summary of a timed practice (practice mode), stored when it is finished",
+   "required": ["start", "end", "sec", "work", "rest", "sets"],
+   "properties": {
+    "start": { "type": "integer", "description": "epoch ms" },
+    "end": { "type": "integer", "description": "epoch ms" },
+    "sec": { "type": "integer", "minimum": 0, "description": "whole practice, warm-up included" },
+    "work": { "type": "integer", "minimum": 0, "description": "seconds in sets" },
+    "rest": { "type": "integer", "minimum": 0, "description": "seconds resting (between sets and between exercises)" },
+    "warm": { "type": "integer", "minimum": 0, "description": "seconds of warm-up" },
+    "exercises": { "type": "integer", "minimum": 0, "description": "exercises finished" },
+    "sets": { "type": "integer", "minimum": 0 },
+    "ex": {
+     "type": "object",
+     "description": "per exercise id: time from its first set's start to its last set's end, and its sets",
+     "additionalProperties": { "type": "object", "properties": { "sec": { "type": "integer", "minimum": 0 }, "sets": { "type": "integer", "minimum": 0 } }, "required": ["sec", "sets"] }
+    },
+    "seg": {
+     "type": "array",
+     "description": "every set and rest in order",
+     "items": { "type": "object", "required": ["k", "id", "sec"], "properties": { "k": { "enum": ["warmup", "work", "rest-set", "rest-ex"] }, "id": { "type": "string", "description": "exercise id, or 'warmup'" }, "sec": { "type": "integer", "minimum": 0 } } }
+    }
+   }
+  }
+ },
+ "properties": {
+  "v": { "const": 1 },
+  "savedAt": { "type": "integer", "description": "epoch ms of the last save; the newer copy (browser or file) wins at startup" },
+  "settings": { "type": "object", "description": "See data/defaults.json for every key and its default" },
+  "overrides": { "type": "object", "description": "date -> day type, for days changed from the weekly template", "propertyNames": { "$ref": "#/$defs/date" }, "additionalProperties": { "$ref": "#/$defs/dayType" } },
+  "weightChanges": { "type": "object", "description": "date -> { exercise id: { w, t? } }: a weight set from that day on", "propertyNames": { "$ref": "#/$defs/date" } },
+  "logs": {
+   "type": "object",
+   "description": "date -> what happened that day",
+   "propertyNames": { "$ref": "#/$defs/date" },
+   "additionalProperties": {
+    "type": "object",
+    "required": ["type"],
+    "properties": {
+     "type": { "$ref": "#/$defs/dayType" },
+     "status": { "enum": ["done", "missed"], "description": "football / recovery / rest: done or not done; lift days: only 'missed' (a lift day is done once every exercise has a result)" },
+     "ex": { "type": "object", "description": "exercise id (data/exercises.json) -> result", "additionalProperties": { "$ref": "#/$defs/result" } },
+     "note": { "type": "string" },
+     "practice": { "$ref": "#/$defs/practice" }
+    },
+    "additionalProperties": false
+   }
+  },
+  "body": {
+   "type": "array",
+   "description": "one entry per measuring day; null = not measured that day",
+   "items": {
+    "type": "object",
+    "required": ["d"],
+    "properties": {
+     "d": { "$ref": "#/$defs/date" },
+     "kg": { "type": ["number", "null"] }, "waist": { "type": ["number", "null"] }, "arm": { "type": ["number", "null"] },
+     "chest": { "type": ["number", "null"] }, "thigh": { "type": ["number", "null"] }
+    },
+    "additionalProperties": false
+   }
+  },
+  "session": { "type": ["object", "null"], "description": "a practice still running (null when none); written by the app only" }
+ }
+}

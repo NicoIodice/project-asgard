@@ -13,10 +13,11 @@ python scripts/serve.py 8000
 # then open http://localhost:8000
 ```
 
-On Windows you can double-click `start-server.bat` instead (default port 8600). `scripts/serve.py` is `python -m http.server` plus a `Cache-Control: no-cache` header, so replaced images and edited JSON show up on a normal reload (plain `http.server` lets the browser keep stale copies). No build step, no dependencies. To check the data after editing it:
+On Windows you can double-click `start-server.bat` instead (default port 8600). `scripts/serve.py` is `python -m http.server` plus a `Cache-Control: no-cache` header, so replaced images and edited JSON show up on a normal reload (plain `http.server` lets the browser keep stale copies), plus the endpoint that keeps your progress in `local/progress.json` (see [Saved data](#saved-data)). No build step, no runtime dependencies. To check the data after editing it, and to run the tests (Node 20+, nothing to install):
 
 ```bash
-node scripts/validate.mjs
+node scripts/validate.mjs     # or: npm run validate
+npm test                      # unit + integration tests, see Testing
 ```
 
 ## Project layout
@@ -35,7 +36,7 @@ js/                        ES modules, entry point main.js
   render.js  actions.js    render the header + active tab / click and change handlers (event delegation)
   util/                    dates.js, html.js (escape, placeholders, error banner)
   domain/                  pure plan logic, no DOM: plan, plates, progression, body (+ check-in), nutrition, session (practice timers), history
-  ui/                      bodymap.js (SVG + muscle chips), how-links.js, media.js (start/end photos)
+  ui/                      bodymap.js (SVG + muscle chips), how-links.js, media.js (start/end photos), ex-tip.js (photo tooltip)
   views/                   one renderer per tab: plan, progress, food, goal, library, gear, settings, header,
                            plus session.js (practice timers, floating bar, 250 ms ticker), history.js (Exercises → History),
                            checkin.js (body check-in sheet)
@@ -47,9 +48,14 @@ data/
   muscles.json  body-map.json  weekdays.json
   mobility.json            the 10-min mobility routine (shown on recovery and rest days), with optional photos
   content.json             long static text blocks (nutrition, goal, equipment) with {{placeholders}}
+  progress.schema.json     the format of saved progress (local/progress.json, backups): every key explained
+  progress.template.json   a small example of that format (checked by validate.mjs and the tests)
+local/                     git-ignored: progress.json (your saved progress) and backups/, written by serve.py
+tests/                     node:test suites: unit/ (one domain module each), integration/ (practice flow, data, server)
 assets/exercises/<id>/     start.jpg + end.jpg for every exercise (self-hosted)
 assets/mobility/<id>/      start.jpg + end.jpg for the mobility moves that have a photo
-scripts/validate.mjs       data sanity checks (also checks that every image exists)
+scripts/validate.mjs       data sanity checks (every image exists; the progress template and local/progress.json are well-formed)
+scripts/serve.py           local server: no-cache static files + GET/PUT /__progress
 scripts/fetch-images.mjs   re-downloads the exercise photos listed in data/exercises.json
 archive/original/          the original single-file workout-plan.html, kept for reference
 ```
@@ -65,7 +71,19 @@ archive/original/          the original single-file workout-plan.html, kept for 
 
 ## Saved data
 
-Stored under the `thorPlan2027.v1` localStorage key, the same key the original single-file version used, so existing progress carries over as long as the page is opened from the same origin. Browsers keep `file://` and `http://localhost` data separate, so use Settings → Export backup in the old page and Import backup in the new one if you are moving over.
+Stored under the `thorPlan2027.v1` localStorage key, the same key the original single-file version used, so existing progress carries over as long as the page is opened from the same origin. Browsers keep `file://`, `http://localhost:<port>` and GitHub Pages data separate (and the phone separate from the computer), so use Settings → Export backup in one and Import backup in the other if you are moving over.
+
+### Progress data file (`local/progress.json`)
+
+When the app is served by `scripts/serve.py` (or `start-server.bat`), everything is also kept in **`local/progress.json`**, which git ignores:
+
+- every save writes the file (through `PUT /__progress`, 0.4 s after the last change);
+- at startup the app reads it and keeps whichever copy is newer, the browser's or the file's, by their `savedAt` (epoch ms). So the file can be edited by hand (or by an AI) and the browser picks it up on the next load, as long as `savedAt` is raised to the current time;
+- before the first write of each day the previous file is copied to `local/backups/progress-YYYY-MM-DD.json`.
+
+Served anywhere else (GitHub Pages, plain `http.server`) there is no `/__progress` and only localStorage is used. Backups from Settings → Export backup have the same format, so one can be copied to `local/progress.json` (or imported, which also writes the file).
+
+The format is defined in `data/progress.schema.json`, with an example in `data/progress.template.json`. The app writes it deterministically (`serialize()` in `js/state.js`): keys in the order `v, savedAt, settings, overrides, weightChanges, logs, body, session`, logs and body entries by date, 1-space indent. Run `node scripts/validate.mjs` after editing it: it checks dates, day types, exercise ids, results and numbers.
 
 ## Swapping a leg day (knee rest)
 
@@ -89,11 +107,11 @@ Every set and rest is logged with its duration. **🏁 Finish** (bar) / **🏁 E
 
 ## Time per exercise
 
-A finished practice keeps the time spent on each exercise (first set's start → last set's end, so the sets and the rests between them). Each exercise card shows your average, fastest and last time; while you practise a bar shows the running time against your average (green under 85 %, amber up to 100 %, red over). The day's minute estimate switches to your own times once every exercise has one. Exercises → **📜 History** → **⏱ Time per exercise** lists them all, with the average rest between exercises; tick exercises there to estimate a custom practice.
+A finished practice keeps the time spent on each exercise (first set's start → last set's end, so the sets and the rests between them). Each exercise card shows your average, fastest and last time; while you practise a bar shows the running time against your average (green under 85 %, amber up to 100 %, red over). The day's minute estimate switches to your own times once every exercise has one. Exercises → **📜 History** → **⏱ Time per exercise** lists them all, with the average rest between exercises; tick exercises there to estimate a custom practice. Hovering a row (or tapping it on a phone) shows the exercise's start / end photos in a tooltip; every tooltip has the same size (two 3:2 frames, portrait photos shown whole).
 
 ## Training history
 
-Exercises tab → **📜 History** (or tap **Sessions done ›** in the header) lists every logged day up to today, newest first: date, day type, practice length, sets and how many exercises were done / skipped (football and recovery show Done / Missed). Tap a day for its breakdown (warm-up / work / rest, each exercise with weight × reps and its time, the set-by-set log, the note) and **Open this day in the Plan →**. Cards at the top give the usual length of each kind of day (average and range).
+Exercises tab → **📜 History** (or tap **Sessions done ›** in the header, or **📜 Open history** at the bottom of Progress; both open it at the top of the page) shows the training days as a **📅 Calendar** (default) or a **☰ List**. The calendar is one month, Monday first: a logged day is tinted (green done, red missed) with its icon and practice length (`55′`, `1h05`) or its result; a day not logged shows its planned type faded; ◀ ▶ change month. The list has every logged day up to today, newest first: date, day type, practice length, sets and how many exercises were done / skipped (football and recovery show Done / Missed). Tap a day (in either view) for its breakdown (warm-up / work / rest, each exercise with weight × reps and its time, the set-by-set log, the note) and **Open this day in the Plan →**. Cards at the top give the usual length of each kind of day (average and range).
 
 Next to each practice length a small marker compares it with the average of that day type: green dot = within ±10 %, amber = longer, blue = shorter (`BAND` in `js/domain/history.js`). The thin bar runs from half to 1.5× the average, with a line at the average. A day type needs 2 timed practices before anything is compared. Days logged before practice mode existed are listed too, without a length.
 
@@ -114,6 +132,15 @@ To change an exercise's weight from a given day on without touching earlier days
 ## Exercise photos
 
 Start/end photos come from [free-exercise-db](https://github.com/yuhonas/free-exercise-db) (Unlicense, public domain) and are stored in `assets/exercises/` and `assets/mobility/`. To change one, edit its `imgSrc` in `data/exercises.json` or `data/mobility.json`, delete the old files and run `node scripts/fetch-images.mjs`. Portrait photos get `"imgTall": true` in `data/exercises.json` so the card shows them in a tall frame instead of cropping them. 90/90 hip switches, open book and the doorway chest stretch have no match in that dataset; their photos were added by hand (no `imgSrc`, so the fetch script skips them).
+
+## Testing
+
+`npm test` runs every `tests/**/*.test.js` with Node's built-in test runner (`node:test`, no packages to install):
+
+- **unit** (`tests/unit/`): one file per pure module (dates, plan, progression, plates, history, body, state serializer), with fixed dates so they don't depend on today;
+- **integration** (`tests/integration/`): a whole practice through the session domain with explicit timestamps (warm-up, sets, last set finishing the exercise, ＋/− sets, reopening, timed holds), the data files and the progress template through the app's logic, and `serve.py`'s `/__progress` endpoint (started on a random port with `ASGARD_LOCAL_DIR` pointing at a temp folder, so it never touches `local/`).
+
+`tests/helpers.js` reads `data/*.json` from disk into `D` and gives each test a fresh state from `data/defaults.json` (`freshState({ logs: … })`). Views and the browser (rendering, clicks, timers, sounds) are not covered yet: that needs a real browser, i.e. Playwright, which is a separate install.
 
 ## Publishing on GitHub Pages
 

@@ -1,6 +1,6 @@
 /* User actions. Handlers are looked up by the element's data-act attribute (event delegation). */
 import { D } from './data.js';
-import { S, save, resetState, importState } from './state.js';
+import { S, save, resetState, importState, serialize } from './state.js';
 import { ui } from './ui-state.js';
 import { TODAY, addDays, fmt, mondayOf, weekdayIndex } from './util/dates.js';
 import { $ } from './util/html.js';
@@ -81,7 +81,15 @@ const click = {
   /** Exercises tab: the library or the training history. */
   'lib-view'(el) { ui.libView = el.dataset.v; render(); },
   'hist-type'(el) { ui.histType = el.dataset.t; render(); },
-  'open-history'() { ui.libView = 'history'; setTab('lib'); },
+  'hist-view'(el) { ui.histView = el.dataset.v; render(); },
+  'hist-month'(el) {
+    const x = new Date(ui.histMonth + '-01T12:00'); x.setMonth(x.getMonth() + Number(el.dataset.n));
+    ui.histMonth = `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}`; ui.histDay = ''; render();
+  },
+  /** Calendar day: show its breakdown (a second tap closes it). */
+  'hist-day'(el) { ui.histDay = ui.histDay === el.dataset.d ? '' : el.dataset.d; render(); },
+  /** From the header or Progress: open the history at the top of the page, where the Library / History switch is. */
+  'open-history'() { ui.libView = 'history'; setTab('lib'); window.scrollTo({ top: 0 }); },
   /** History row → that day in the Plan tab. */
   'open-day'(el) { ui.sel = el.dataset.d; ui.week = mondayOf(ui.sel); setTab('plan'); window.scrollTo({ top: 0 }); },
   wk(el) { ui.week = addDays(ui.week, Number(el.dataset.n)); ui.sel = ui.week; renderPlan(); },
@@ -256,7 +264,7 @@ const click = {
   },
 
   export() {
-    const blob = new Blob([JSON.stringify(S, null, 1)], { type: 'application/json' });
+    const blob = new Blob([serialize(S)], { type: 'application/json' });
     const u = URL.createObjectURL(blob), a = document.createElement('a');
     a.href = u; a.download = `thor-plan-backup-${TODAY}.json`;
     document.body.appendChild(a); a.click(); a.remove();

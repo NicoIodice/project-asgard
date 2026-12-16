@@ -5,6 +5,7 @@ import { initUi } from './ui-state.js';
 import { render, setTab } from './render.js';
 import { startTicker } from './views/session.js';
 import { bindActions } from './actions.js';
+import { bindExerciseTips } from './ui/ex-tip.js';
 import { $, showError } from './util/html.js';
 
 function bindTabs() {
@@ -18,10 +19,11 @@ function bindTabs() {
 (async function start() {
   try {
     await loadData();
-    initState();
+    await initState();
     initUi();
     bindTabs();
     bindActions();
+    bindExerciseTips();
     render();
     startTicker();
   } catch (err) {

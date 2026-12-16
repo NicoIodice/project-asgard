@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /* Sanity-checks every JSON file under data/ (run: node scripts/validate.mjs).
    Catches: invalid JSON, unknown muscle / exercise ids, missing exercise fields, bad phase ranges,
-   {{placeholders}} in content.json that the views do not fill. Exit code 1 on any problem. */
+   {{placeholders}} in content.json that the views do not fill, and malformed progress data (the template and
+   local/progress.json, see data/progress.schema.json). Exit code 1 on any problem. */
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -107,5 +108,62 @@ for (const [k, html] of Object.entries(content)) {
   for (const m of html.matchAll(/\{\{(\w+)\}\}/g)) if (!known.has(m[1])) err(`content.json ${k}: unknown placeholder {{${m[1]}}}`);
 }
 
+// 7) progress data: the template (data/progress.template.json) and, if there is one, local/progress.json.
+//    The rules follow data/progress.schema.json; ids must exist in exercises.json / day-types.json.
+const DATE = /^\d{4}-\d{2}-\d{2}$/;
+const RESULTS = new Set(['done', 'easy', 'hard', 'partial', 'skip']);
+const BODY_KEYS = new Set(['d', 'kg', 'waist', 'arm', 'chest', 'thigh']);
+const isInt0 = n => Number.isInteger(n) && n >= 0;
+function checkProgress(name, o) {
+  const e = m => err(`${name}: ${m}`);
+  if (!o || typeof o !== 'object' || !o.settings) return e('not a progress object (needs "settings")');
+  if (o.v !== 1) e('"v" must be 1');
+  if (o.savedAt != null && !Number.isInteger(o.savedAt)) e('"savedAt" must be epoch milliseconds');
+  for (const [d, t] of Object.entries(o.overrides || {})) {
+    if (!DATE.test(d)) e(`overrides: "${d}" is not YYYY-MM-DD`);
+    if (!dayTypes[t]) e(`overrides ${d}: unknown day type "${t}"`);
+  }
+  for (const [d, L] of Object.entries(o.logs || {})) {
+    if (!DATE.test(d)) e(`logs: "${d}" is not YYYY-MM-DD`);
+    if (!L || !dayTypes[L.type]) { e(`logs ${d}: unknown day type "${L && L.type}"`); continue; }
+    for (const k of Object.keys(L)) if (!['type', 'status', 'ex', 'note', 'practice'].includes(k)) e(`logs ${d}: unknown key "${k}"`);
+    if (L.status != null && !['done', 'missed'].includes(L.status)) e(`logs ${d}: status must be "done" or "missed"`);
+    for (const [id, r] of Object.entries(L.ex || {})) {
+      if (!exercises[id]) e(`logs ${d}: unknown exercise "${id}"`);
+      if (r.s != null && !RESULTS.has(r.s)) e(`logs ${d} ${id}: result "${r.s}" (use ${[...RESULTS].join(', ')})`);
+      if (r.w != null && !(typeof r.w === 'number' && r.w >= 0)) e(`logs ${d} ${id}: "w" must be kg (a number ≥ 0)`);
+      if (r.r != null && !isInt0(r.r)) e(`logs ${d} ${id}: "r" must be a whole number of reps / seconds`);
+    }
+    const p = L.practice;
+    if (p) {
+      for (const k of ['start', 'end', 'sec', 'work', 'rest', 'sets']) if (!isInt0(p[k])) e(`logs ${d} practice: "${k}" must be a whole number ≥ 0`);
+      if (p.end < p.start) e(`logs ${d} practice: ends before it starts`);
+      for (const id of Object.keys(p.ex || {})) if (!exercises[id]) e(`logs ${d} practice.ex: unknown exercise "${id}"`);
+      for (const g of p.seg || []) {
+        if (!['warmup', 'work', 'rest-set', 'rest-ex'].includes(g.k)) e(`logs ${d} practice.seg: unknown kind "${g.k}"`);
+        if (g.id !== 'warmup' && !exercises[g.id]) e(`logs ${d} practice.seg: unknown exercise "${g.id}"`);
+        if (!isInt0(g.sec)) e(`logs ${d} practice.seg: "sec" must be a whole number ≥ 0`);
+      }
+    }
+  }
+  const seen = new Set();
+  for (const b of o.body || []) {
+    if (!DATE.test(b.d || '')) e(`body: entry without a YYYY-MM-DD "d"`);
+    if (seen.has(b.d)) e(`body: two entries for ${b.d} (merge them)`);
+    seen.add(b.d);
+    for (const [k, v] of Object.entries(b)) {
+      if (!BODY_KEYS.has(k)) e(`body ${b.d}: unknown key "${k}"`);
+      else if (k !== 'd' && v != null && !(typeof v === 'number' && v > 0)) e(`body ${b.d}: "${k}" must be a positive number or null`);
+    }
+  }
+}
+checkProgress('data/progress.template.json', read('data/progress.template.json'));
+const localFile = path.join(root, 'local', 'progress.json');
+let localNote = '';
+if (fs.existsSync(localFile)) {
+  try { const o = JSON.parse(fs.readFileSync(localFile, 'utf8')); checkProgress('local/progress.json', o); localNote = `, local/progress.json: ${Object.keys(o.logs || {}).length} days logged`; }
+  catch (e) { err(`local/progress.json: invalid JSON (${e.message})`); }
+}
+
 if (errors.length) { console.error(errors.join('\n')); process.exit(1); }
-console.log(`OK: ${Object.keys(exercises).length} exercises, ${Object.keys(mobility).length} mobility moves, ${Object.keys(dayTypes).length} day types, ${phases.phases.length} phases.`);
+console.log(`OK: ${Object.keys(exercises).length} exercises, ${Object.keys(mobility).length} mobility moves, ${Object.keys(dayTypes).length} day types, ${phases.phases.length} phases${localNote}.`);

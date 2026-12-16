@@ -1,0 +1,11 @@
+{
+  "name": "project-asgard",
+  "private": true,
+  "description": "Thor Plan 2027: home training, progression and nutrition tracker (static site, no build step).",
+  "type": "module",
+  "scripts": {
+    "test": "node --test \"tests/**/*.test.js\"",
+    "validate": "node scripts/validate.mjs",
+    "serve": "python scripts/serve.py"
+  }
+}

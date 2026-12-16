@@ -1,0 +1,63 @@
+{
+ "v": 1,
+ "savedAt": 1765900800000,
+ "settings": {
+  "start": "2026-11-30"
+ },
+ "overrides": {
+  "2026-12-03": "core"
+ },
+ "weightChanges": {},
+ "logs": {
+  "2026-12-01": {
+   "type": "upperA",
+   "ex": {
+    "db_floor_press": { "s": "done", "w": 12, "r": 6 },
+    "db_row": { "s": "hard", "w": 12, "r": 8 },
+    "db_shoulder_press": { "s": "partial", "w": 10, "r": 5 },
+    "feet_elev_pushup": { "s": "easy", "w": 0, "r": 12 },
+    "lateral_raise": { "s": "done", "w": 4, "r": 12 },
+    "oh_triceps": { "s": "done", "w": 10, "r": 10 },
+    "couch_dips": { "s": "skip" },
+    "plank": { "s": "done", "r": 45 }
+   },
+   "note": "Slept 6 h",
+   "practice": {
+    "start": 1764612000000,
+    "end": 1764615300000,
+    "sec": 3300,
+    "work": 990,
+    "rest": 1710,
+    "warm": 600,
+    "exercises": 7,
+    "sets": 21,
+    "ex": {
+     "db_floor_press": { "sec": 290, "sets": 3 }
+    },
+    "seg": [
+     { "k": "warmup", "id": "warmup", "sec": 600 },
+     { "k": "work", "id": "db_floor_press", "sec": 40 },
+     { "k": "rest-set", "id": "db_floor_press", "sec": 90 },
+     { "k": "work", "id": "db_floor_press", "sec": 38 },
+     { "k": "rest-set", "id": "db_floor_press", "sec": 90 },
+     { "k": "work", "id": "db_floor_press", "sec": 32 },
+     { "k": "rest-ex", "id": "db_floor_press", "sec": 120 }
+    ]
+   }
+  },
+  "2026-12-02": {
+   "type": "recovery",
+   "status": "done"
+  },
+  "2026-12-03": {
+   "type": "core",
+   "status": "missed",
+   "note": "Knee sore"
+  }
+ },
+ "body": [
+  { "d": "2026-11-23", "kg": 66, "waist": null, "arm": null, "chest": null, "thigh": null },
+  { "d": "2026-12-14", "kg": 67.4, "waist": 80, "arm": 32, "chest": 95, "thigh": 54 }
+ ],
+ "session": null
+}
