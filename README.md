@@ -51,7 +51,9 @@ data/
   progress.schema.json     the format of saved progress (local/progress.json, backups): every key explained
   progress.template.json   a small example of that format (checked by validate.mjs and the tests)
 local/                     git-ignored: progress.json (your saved progress) and backups/, written by serve.py
-tests/                     node:test suites: unit/ (one domain module each), integration/ (practice flow, data, server)
+tests/                     unit/ + integration/ (node:test), browser/ (Playwright: component/, e2e/, fixtures.js)
+.githooks/pre-push         runs every test before a push
+.github/workflows/ci.yml   the pipeline: all tests on every pull request
 assets/exercises/<id>/     start.jpg + end.jpg for every exercise (self-hosted)
 assets/mobility/<id>/      start.jpg + end.jpg for the mobility moves that have a photo
 scripts/validate.mjs       data sanity checks (every image exists; the progress template and local/progress.json are well-formed)
@@ -135,12 +137,31 @@ Start/end photos come from [free-exercise-db](https://github.com/yuhonas/free-ex
 
 ## Testing
 
-`npm test` runs every `tests/**/*.test.js` with Node's built-in test runner (`node:test`, no packages to install):
+```bash
+npm install                 # once: Playwright (dev only) + sets up the pre-push hook
+npx playwright install chromium   # once: the test browser (~130 MB)
+npm run test:all            # everything: data checks, unit + integration, component + e2e
+```
 
-- **unit** (`tests/unit/`): one file per pure module (dates, plan, progression, plates, history, body, state serializer), with fixed dates so they don't depend on today;
-- **integration** (`tests/integration/`): a whole practice through the session domain with explicit timestamps (warm-up, sets, last set finishing the exercise, ＋/− sets, reopening, timed holds), the data files and the progress template through the app's logic, and `serve.py`'s `/__progress` endpoint (started on a random port with `ASGARD_LOCAL_DIR` pointing at a temp folder, so it never touches `local/`).
+| Kind | Where | Runs with | What |
+|---|---|---|---|
+| Data | `scripts/validate.mjs` | `npm run validate` | every data file, image, the progress template and `local/progress.json` |
+| Unit | `tests/unit/` | `npm test` (node:test) | one pure module each: dates, plan, progression, plates, history, body, state serializer |
+| Integration | `tests/integration/` | `npm test` | a whole practice through the session domain, the data and template through the app logic, `serve.py`'s `/__progress` (temp folder, never `local/`) |
+| Component | `tests/browser/component/` | `npm run test:component` (Playwright) | one view rendered on its own from fixed state: history calendar / list, exercise card in a practice, check-in sheet, photo tooltip |
+| End-to-end | `tests/browser/e2e/` | `npm run test:e2e` (Playwright) | real flows through the UI: a full practice with sets, rests, Done ↔ finish, check-in and finish; history navigation; reloads and the progress-file sync |
 
-`tests/helpers.js` reads `data/*.json` from disk into `D` and gives each test a fresh state from `data/defaults.json` (`freshState({ logs: … })`). Views and the browser (rendering, clicks, timers, sounds) are not covered yet: that needs a real browser, i.e. Playwright, which is a separate install.
+The browser tests start `scripts/serve.py` on port 8790 themselves, freeze the clock at 16 Dec 2026 18:00 (Lisbon), seed each test's own saved data and stub `/__progress`, so they are deterministic and independent (`tests/browser/fixtures.js`). No pixel screenshots: they differ between Windows and the Linux pipeline; the tests check the DOM and roles instead.
+
+## Development workflow
+
+`main` only receives tested changes:
+
+1. Every change is made on a branch from `main` (`feat/…`, `fix/…`).
+2. **Before each push** the `pre-push` hook (`.githooks/`, enabled by `npm install`) runs all the tests; `ASGARD_PUSH_FAST=1 git push` skips the browser ones, `--no-verify` skips everything.
+3. A **pull request** to `main` runs the **CI** pipeline (`.github/workflows/ci.yml`, GitHub Actions): data checks, unit + integration, component + e2e in Chromium. A failing run uploads the Playwright report.
+4. **Branch protection** on `main` requires a pull request and a green **All tests** check, also for admins, and blocks force pushes: a broken change cannot be merged, and nothing can be pushed to `main` directly.
+5. When the check is green the pull request is squash-merged; GitHub Pages then publishes `main`.
 
 ## Publishing on GitHub Pages
 

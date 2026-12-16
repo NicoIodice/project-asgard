@@ -9,3 +9,8 @@ Thumbs.db
 
 # Personal progress data (written by scripts/serve.py, see README "Progress data file")
 local/
+
+# Dependencies and test output
+node_modules/
+test-results/
+playwright-report/
