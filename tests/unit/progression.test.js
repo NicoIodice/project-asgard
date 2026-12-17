@@ -45,3 +45,16 @@ test('a lift day is done once every exercise has a result', async () => {
   ids.forEach(id => { S.logs['2026-12-16'].ex[id] = { s: 'skip' }; });
   assert.equal(dayStatus('2026-12-16'), 'done');
 });
+
+test('the note says what was done last time: the reps logged, else the target', async () => {
+  await freshState({ logs: { '2026-12-16': row('done', 6) } });
+  assert.equal(after('2026-12-17').why, 'Done on 16 Dec with 6 reps → target 7 reps (+1).');
+  await freshState({ logs: { '2026-12-16': row('easy', 6) } });
+  assert.match(after('2026-12-17').why, /^Easy on 16 Dec with 6 reps → target 8 reps \(\+2\)\.$/);
+  await freshState({ logs: { '2026-12-16': row('hard', 6) } });
+  assert.match(after('2026-12-17').why, /^Hard on 16 Dec with 6 reps → same target 6 reps/);
+  await freshState({ logs: { '2026-12-16': row('done', 8) } });
+  assert.match(after('2026-12-17').why, /^Top of the range hit on 16 Dec with 8 reps → weight up 14 → 16 kg/);
+  await freshState({ logs: { '2026-12-16': { type: 'upperA', ex: { db_row: { s: 'done', w: 14 } } } } });
+  assert.match(after('2026-12-17').why, /with 6 reps → target 7 reps/);
+});
