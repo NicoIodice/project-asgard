@@ -28,27 +28,29 @@ function applyOutcome(x, ex, e, deload, d) {
   const did = typeof e.r === 'number' && !isNaN(e.r) ? e.r : null, target = x.t;
   let s = e.s;
   if ((s === 'done' || s === 'easy' || s === 'hard') && did != null && did < target) s = 'partial';
-  if (deload) { x.why = `Deload week (${when}) — no change.`; return; }
+  /* What was done that day, for the note: the reps (or seconds) logged, else the target (Done without reps = hit it). */
+  const got = ` with ${did != null ? did : target}${unit}`;
+  if (deload) { x.why = `Deload week (${when}${got}) — no change.`; return; }
   const up = () => {
-    if (ex.t === 'time') { x.t = hi; x.why = `Max time reached (${when}) — use the harder version from the cues.`; return; }
+    if (ex.t === 'time') { x.t = hi; x.why = `Max time reached (${when}${got}) — use the harder version from the cues.`; return; }
     const nw = nextLoad(ex.t, x.w, ex.inc);
     if (ex.t !== 'bw' && !loadPlan(ex.t, nw).ok) {
       x.t = hi; x.warn = true;
       x.why = `Ready for ${nw} kg but your plates can't make it. Stay at ${x.w} kg: lower in 3–4 s and add a 4th set until you buy plates.`;
       return;
     }
-    x.why = `Top of the range hit on ${when} → weight up ${x.w} → ${nw} kg, reps back to ${lo}.`;
+    x.why = `Top of the range hit on ${when}${got} → weight up ${x.w} → ${nw} kg, reps back to ${lo}.`;
     x.w = nw; x.t = lo;
   };
   if (s === 'hard') {
     /* Target reached but it was a grind: repeat it (no extra reps, no weight jump) until it moves well. */
     x.stalls = 0;
     if (did != null && did > x.t) x.t = Math.min(hi, did);
-    x.why = `Hard on ${when}${did != null && did > target ? ` with ${did}${unit}` : ''} → same target ${x.t}${unit} next time; add more once it feels smoother.`;
+    x.why = `Hard on ${when}${got} → same target ${x.t}${unit} next time; add more once it feels smoother.`;
   } else if (s === 'done' || s === 'easy') {
     x.stalls = 0;
     if (did != null && did > x.t) x.t = Math.min(hi, did);
-    const jump = s === 'easy' ? 2 * step : step, got = did != null && did > target ? ` with ${did}${unit}` : '';
+    const jump = s === 'easy' ? 2 * step : step;
     if (x.t >= hi || (s === 'easy' && x.t + jump > hi)) up();
     else { x.t = Math.min(hi, x.t + jump); x.why = `${s === 'easy' ? 'Easy' : 'Done'} on ${when}${got} → target ${x.t}${unit}${s === 'easy' ? ' (+2)' : ' (+1)'}.`; }
   } else if (s === 'partial') {

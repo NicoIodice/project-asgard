@@ -64,6 +64,35 @@ test('sets, rests, last set finishing the exercise, Done ↔ finish, check-in, f
   await expect(page.locator('#dayDetail')).toContainText('⏱ Practice');
 });
 
+test('Missed reps during the last set only logs it: the set keeps running, a second tap undoes it', async ({ page, seed }) => {
+  await seed();
+  await page.getByRole('button', { name: '▶ Start practice' }).click();
+  await page.getByRole('button', { name: /Warmed up/ }).click();
+  const press = card(page, 'db_floor_press'), res = s => press.locator(`.logrow .o[data-s="${s}"]`);
+  await expect(press).toContainText('rest 30 s');
+  for (const n of [1, 2]) {
+    await press.getByRole('button', { name: `■ End set ${n}` }).click();
+    await press.getByRole('button', { name: `▶ Start set ${n + 1} of 3` }).click();
+  }
+  const endLast = press.getByRole('button', { name: '■ End set 3 · finish exercise' });
+
+  await res('partial').click();                                  // pressed by mistake during the last set
+  await expect(res('partial')).toHaveClass(/on/);
+  await expect(endLast).toBeVisible();                           // still on set 3
+  await expect(bar(page)).not.toContainText('Resting');
+  await res('partial').click();                                  // undo: no result at all
+  await expect(res('partial')).not.toHaveClass(/on/);
+  await expect(res('done')).not.toHaveClass(/on/);
+  await expect(endLast).toBeVisible();
+
+  await res('hard').click();                                     // Hard does not finish it either
+  await expect(endLast).toBeVisible();
+  await endLast.click();                                         // the last set finishes it, keeping Hard
+  await expect(bar(page)).toContainText('Resting before next exercise');
+  await expect(res('hard')).toHaveClass(/on/);
+  expect((await saved(page)).logs[TODAY].ex.db_floor_press.s).toBe('hard');
+});
+
 test('＋ during a set adds one; − back to three', async ({ page, seed }) => {
   await seed();
   await page.getByRole('button', { name: '▶ Start practice' }).click();

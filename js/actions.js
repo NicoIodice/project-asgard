@@ -99,18 +99,22 @@ const click = {
     const d = el.dataset.d, id = el.dataset.id, L = ensureLog(d), cur = L.ex[id] || {}, cur0 = cur.s;
     const num = act => { const i = document.querySelector(`input[data-act="${act}"][data-id="${id}"]`); return i && i.value !== '' ? Number(i.value) : NaN; };
     const w = num('w'), r = num('reps'), want = el.dataset.s;
+    /* The practice of this day, and this exercise's place in it (still going = not finished in it yet). */
+    const s = practice.session(), inPractice = !!s && s.d === d, l = inPractice && s.log[id], going = inPractice && !(l && l.done);
     let next;
     if (want === 'done') next = DONE.has(cur.s) ? null : 'done';            // Done toggles; it also clears Easy / Hard / Missed
     else if (want === 'skip') next = cur.s === 'skip' ? null : 'skip';
-    else next = cur.s === want ? 'done' : want;                             // a second tap on Easy / Hard / Missed leaves plain Done
+    /* A second tap on Easy / Hard / Missed undoes it: plain Done once the exercise is done, no result while it is
+       still going in the practice (finishing it marks it Done then). */
+    else next = cur.s === want ? (going ? null : 'done') : want;
     if (!next) delete cur.s;
     else { cur.s = next; if (next !== 'skip') { if (!isNaN(w)) cur.w = w; if (!isNaN(r)) cur.r = r; } }
     L.ex[id] = cur;
     if (L.status === 'missed') delete L.status;
-    /* Done (or Easy / Hard / Missed reps) on the exercise being practised, after at least one set, finishes it like
-       ✔ Finish exercise: a running set ends, and the rest before the next exercise starts. */
-    const s = practice.session(), l = s && s.d === d && s.ex === id && s.log[id];
-    if (l && !l.done && DONE.has(next) && !DONE.has(cur0) && (l.sets.length || s.mode === 'work')) {
+    /* Done on the exercise being practised, after at least one set, finishes it like ✔ Finish exercise: a running
+       set ends, and the rest before the next exercise starts. Easy / Hard / Missed reps only log how it went: the
+       set and the exercise keep going (it is finished by its last set or ✔ Finish exercise, keeping that result). */
+    if (l && going && s.ex === id && next === 'done' && !DONE.has(cur0) && (l.sets.length || s.mode === 'work')) {
       practice.finishExercise(Date.now(), !!practice.nextExerciseId(exercisesOn(d)));
     }
     cleanLog(d); commit();

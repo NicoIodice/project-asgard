@@ -64,3 +64,10 @@ test('next exercise skips the ones done in this practice or already marked on th
   P.activate('db_floor_press', T(10));
   assert.equal(P.nextExerciseId(['db_floor_press', 'db_row', 'db_shoulder_press']), 'db_shoulder_press');
 });
+
+test('rest between sets: 30 s on the floor press, 90 s on heavy lifts, restMin raises it', async () => {
+  await freshState();
+  assert.equal(P.restFor('db_floor_press'), 30);
+  assert.equal(P.restFor('db_row'), 90);
+  assert.equal(P.restFor('lateral_raise'), 60);
+});
