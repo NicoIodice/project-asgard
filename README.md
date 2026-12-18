@@ -20,6 +20,17 @@ node scripts/validate.mjs     # or: npm run validate
 npm test                      # unit + integration tests, see Testing
 ```
 
+### Practice reminder (Windows)
+
+A scheduled task can start the server for you on practice evenings: when you turn the laptop on (log on) or bring it back from sleep (unlock) at 18:00 or later, it runs `start-server.bat`, which opens the app. It does nothing before 18:00, nothing when the server already runs on port 8600, and only once a day, so a server you close after practice stays closed. Register it once from this checkout (no admin needed):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\install-reminder.ps1             # -Port 8600 -FromHour 18 are the defaults
+powershell -ExecutionPolicy Bypass -File scripts\install-reminder.ps1 -Uninstall  # remove it
+```
+
+The task ("Thor Plan practice reminder" in Task Scheduler) runs `node scripts/practice-reminder.mjs`, which finds the repo from its own location, so run the install script again if you move the repo. The day it last fired is kept in `local/.last-reminder`; delete it to have it fire again today. `node scripts/practice-reminder.mjs --dry-run` says what it would do now (`too-early`, `already-running`, `already-today` or `remind`).
+
 ## Project layout
 
 ```
@@ -50,7 +61,7 @@ data/
   content.json             long static text blocks (nutrition, goal, equipment) with {{placeholders}}
   progress.schema.json     the format of saved progress (local/progress.json, backups): every key explained
   progress.template.json   a small example of that format (checked by validate.mjs and the tests)
-local/                     git-ignored: progress.json (your saved progress) and backups/, written by serve.py
+local/                     git-ignored: progress.json (your saved progress) and backups/, written by serve.py; .last-reminder
 tests/                     unit/ + integration/ (node:test), browser/ (Playwright: component/, e2e/, fixtures.js)
 .githooks/pre-push         runs every test before a push
 .github/workflows/ci.yml   the pipeline: all tests on every pull request
@@ -58,6 +69,8 @@ assets/exercises/<id>/     start.jpg + end.jpg for every exercise (self-hosted)
 assets/mobility/<id>/      start.jpg + end.jpg for the mobility moves that have a photo
 scripts/validate.mjs       data sanity checks (every image exists; the progress template and local/progress.json are well-formed)
 scripts/serve.py           local server: no-cache static files + GET/PUT /__progress
+scripts/practice-reminder.mjs  from 18:00, starts start-server.bat on log on / unlock (once a day)
+scripts/install-reminder.ps1   registers that as a Windows scheduled task (-Uninstall removes it)
 scripts/fetch-images.mjs   re-downloads the exercise photos listed in data/exercises.json
 archive/original/          the original single-file workout-plan.html, kept for reference
 ```
@@ -146,8 +159,8 @@ npm run test:all            # everything: data checks, unit + integration, compo
 | Kind | Where | Runs with | What |
 |---|---|---|---|
 | Data | `scripts/validate.mjs` | `npm run validate` | every data file, image, the progress template and `local/progress.json` |
-| Unit | `tests/unit/` | `npm test` (node:test) | one pure module each: dates, plan, progression, plates, history, body, state serializer |
-| Integration | `tests/integration/` | `npm test` | a whole practice through the session domain, the data and template through the app logic, `serve.py`'s `/__progress` (temp folder, never `local/`) |
+| Unit | `tests/unit/` | `npm test` (node:test) | one pure module each: dates, plan, progression, plates, history, body, state serializer, practice reminder |
+| Integration | `tests/integration/` | `npm test` | a whole practice through the session domain, the data and template through the app logic, `serve.py`'s `/__progress` (temp folder, never `local/`), the practice reminder's port check and once-a-day file |
 | Component | `tests/browser/component/` | `npm run test:component` (Playwright) | one view rendered on its own from fixed state: history calendar / list, exercise card in a practice, check-in sheet, photo tooltip |
 | End-to-end | `tests/browser/e2e/` | `npm run test:e2e` (Playwright) | real flows through the UI: a full practice with sets, rests, Done ↔ finish, check-in and finish; history navigation; reloads and the progress-file sync |
 
