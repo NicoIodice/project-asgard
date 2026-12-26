@@ -11,6 +11,7 @@ export default defineConfig({
   testDir: 'tests/browser',
   timeout: 60_000,   // the full-practice test takes 20 s and more on a busy computer
   fullyParallel: true,
+  workers: process.env.CI ? undefined : 4,   // more browsers at once stall page loads on a laptop
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
