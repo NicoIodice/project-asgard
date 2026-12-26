@@ -39,6 +39,8 @@
   "warmupMin": 10,
   "alarm": true,
   "beepLead": 5,
+  "holdPrep": 5,
+  "holdSwitch": 5,
   "weighEvery": 7,
   "waistEvery": 14,
   "measureEvery": 28

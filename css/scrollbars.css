@@ -1,0 +1,9 @@
+/* scrollbars: slim, in the app's colours, on the page and on everything that scrolls inside it */
+::-webkit-scrollbar{width:12px;height:12px}
+::-webkit-scrollbar-track,::-webkit-scrollbar-corner{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--scroll) padding-box;border:3px solid transparent;border-radius:99px}
+::-webkit-scrollbar-thumb:hover,::-webkit-scrollbar-thumb:active{background-color:var(--accent2)}
+nav.tabs .wrap::-webkit-scrollbar{height:8px}
+nav.tabs .wrap::-webkit-scrollbar-thumb{border-width:2px}
+/* Firefox. Not for the others: there scrollbar-color would switch the rules above off. */
+@supports not selector(::-webkit-scrollbar){*{scrollbar-width:thin;scrollbar-color:var(--scroll) transparent}}

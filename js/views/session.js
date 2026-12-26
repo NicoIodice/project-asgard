@@ -8,7 +8,7 @@ import { S } from '../state.js';
 import { $, esc } from '../util/html.js';
 import { dayType, exercisesOn } from '../domain/plan.js';
 import {
-  WARMUP, baseSets, clock, holdAt, lastSetEnd, nextExerciseId, notStarted, restExSec, restLabel, restTarget, segmentsByExercise, session, setsPlanned, timingHistory, unmarkedIds
+  WARMUP, baseSets, clock, holdAt, lastSetEnd, nextExerciseId, notStarted, prepSec, restExSec, restLabel, restTarget, segmentsByExercise, session, setsPlanned, switchSec, timingHistory, unmarkedIds
 } from '../domain/session.js';
 import { keepAlive, keepAwake, scheduleSounds, vibrate } from '../ui/alarm.js';
 import { checkinDue } from '../domain/body.js';
@@ -52,14 +52,12 @@ function paceHTML(avg, span, compact = false) {
   return `<div class="pace" ${attrs}><div class="pace-bar"><i></i></div><span class="pace-txt"></span></div>`;
 }
 
-/** "End practice" button: only a real one once every exercise of the day has a result (Done, Skipped…) and the
-    body check-in that is due (weight, waist, measurements) is saved. */
+/** "End practice" button: only a real one once every exercise of the day has a result (Done, Skipped…). A body
+    check-in that is due does not lock it: finishing only reminds you of it. */
 function endPracticeBtn(d, small = false) {
   const left = unmarkedIds(d).length;
   if (left) return `<button class="btn${small ? ' small' : ''} locked" data-act="sess-finish"
     title="Mark every exercise (Done or Skipped) before finishing">🏁 ${small ? 'Finish' : 'End practice'} · ${left} to mark</button>`;
-  if (checkinDue().length) return `<button class="btn${small ? ' small' : ''} locked" data-act="sess-finish"
-    title="Save the body check-in that is due before finishing">🏁 ${small ? 'Finish' : 'End practice'} · 📏 check-in</button>`;
   return `<button class="btn${small ? ' small' : ''} primary" data-act="sess-finish">🏁 ${small ? 'Finish' : 'End practice'}</button>`;
 }
 
@@ -68,7 +66,7 @@ export function sessionControlsHTML(d, future) {
   const s = session();
   if (future) return '';
   if (!s) return `<div class="row" style="margin-top:12px"><button class="btn primary" data-act="sess-start" data-d="${d}">▶ Start practice</button>
-    <span class="muted" style="font-size:.85rem">It starts with the ${S.settings.warmupMin || 10}-min warm-up (go to the first exercise whenever you are ready). Rests start by themselves (${restLabel(Number(S.settings.restSet))} between sets, ${restLabel(Number(S.settings.restHeavy))} on heavy lifts, ${restLabel(restExSec())} between exercises) and ${S.settings.alarm === false ? 'show when they are over' : 'ring an alarm when over'}. Planks count down from their target (after 2 s to get in position, 5 s to switch sides). Change the times in Settings.</span></div>`;
+    <span class="muted" style="font-size:.85rem">It starts with the ${S.settings.warmupMin || 10}-min warm-up (go to the first exercise whenever you are ready). Rests start by themselves (${restLabel(Number(S.settings.restSet))} between sets, ${restLabel(Number(S.settings.restHeavy))} on heavy lifts, ${restLabel(restExSec())} between exercises) and ${S.settings.alarm === false ? 'show when they are over' : 'ring an alarm when over'}. Planks count down from their target (after ${restLabel(prepSec())} to get in position, ${restLabel(switchSec())} to switch sides). Change the times in Settings.</span></div>`;
   if (s.d !== d) return `<div class="callout blue" style="margin-top:12px">A practice is running on ${esc(s.d)}. Finish it before starting another.</div>`;
   return `<div class="callout blue sess-running" style="margin-top:12px"><b>Practice running</b> · ${clockEl(s.start)}
     <span class="muted">— ${s.mode === 'warmup' ? 'warm up, then go to the first exercise.' : 'pick an exercise below and start a set.'} Rests start by themselves; keep this page open (the screen stays on). Mark every exercise Done or Skipped to finish.</span></div>`;
@@ -196,7 +194,7 @@ export function renderSessionBar() {
     <div class="grow"><small>${MODE_LABEL[s.mode]}</small><b>${ex ? esc(ex.n) : s.mode === 'warmup' ? 'Warm-up' : 'Pick an exercise'}</b>
       ${modeClock}${ex ? paceHTML((hist.ex[s.ex] || {}).avg, span, true) : ''}</div>
     <button class="btn small" data-act="sess-goto">Open</button>
-    ${due ? `<button class="btn small checkin-btn due" data-act="checkin-open" title="Body check-in due: needed before finishing">📏<span class="badge">${due}</span><span class="lbl"> Check-in</span></button>` : ''}
+    ${due ? `<button class="btn small checkin-btn due" data-act="checkin-open" title="Body check-in due (optional: best taken in the morning)">📏<span class="badge">${due}</span><span class="lbl"> Check-in</span></button>` : ''}
     ${endPracticeBtn(s.d, true)}</div>`;
 }
 

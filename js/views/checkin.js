@@ -1,7 +1,6 @@
 /* Body check-in sheet: weight, waist and measurements, each asked at its own interval (Settings). Opened from the
-   practice bar (📏) or from Progress; a practice can only be finished once nothing is due. Rendered only when
+   practice bar (📏), from Finish or from Progress; always optional, a practice can be finished without it. Rendered only when
    opened, never by render(), so a re-render while it is open does not wipe what is being typed. */
-import { S } from '../state.js';
 import { TODAY, addDays, fmt } from '../util/dates.js';
 import { $, esc } from '../util/html.js';
 import { checkinStatus } from '../domain/body.js';
@@ -27,7 +26,7 @@ export function openCheckin() {
     <div class="ci-sheet card" role="dialog" aria-modal="true" aria-labelledby="ciTitle">
       <div class="row"><h2 id="ciTitle" style="margin:0">📏 Body check-in</h2><button class="btn small right" data-act="checkin-close" aria-label="Close">✕</button></div>
       <p class="muted" style="font-size:.85rem;margin:6px 0 10px">${due.length
-        ? `<b>${due.map(x => x.f.n).join(', ')}</b> ${due.length === 1 ? 'is' : 'are'} due${S.session ? ': the practice can be finished once saved' : ''}. Fill in what you measured; the rest can wait.`
+        ? `<b>${due.map(x => x.f.n).join(', ')}</b> ${due.length === 1 ? 'is' : 'are'} due. Best taken in the morning, before eating or drinking: fill in what you measured, the rest can wait.`
         : 'Nothing due. Anything you fill in is saved anyway.'}</p>
       <label class="inline" style="margin-bottom:8px">Measured on <input type="date" id="ci_date" value="${TODAY}" max="${TODAY}"></label>
       <div class="ci-fields">${[...due, ...st.filter(x => x.left > 0)].map(fieldHTML).join('')}</div>

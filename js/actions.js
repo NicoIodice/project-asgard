@@ -10,6 +10,7 @@ import * as practice from './domain/session.js';
 import { loadLabel, loadPlan } from './domain/plates.js';
 import { restFor, restLabel, unmarkedIds } from './domain/session.js';
 import { alarm, unlockAudio } from './ui/alarm.js';
+import { alertDialog, confirmDialog, dialogOpen, openDialog } from './ui/dialog.js';
 import { render, renderHeader, renderPlan, setTab } from './render.js';
 import { BODY_FIELDS, checkinDue, saveBody } from './domain/body.js';
 import { checkinOpen, closeCheckin, openCheckin } from './views/checkin.js';
@@ -144,9 +145,9 @@ const click = {
     if (!L.status) delete L.status;
     cleanLog(d); commit();
   },
-  clearday(el) {
+  async clearday(el) {
     const d = el.dataset.d;
-    if (confirm('Clear everything logged on ' + fmt(d) + '?')) { delete S.logs[d]; commit(); }
+    if (await confirmDialog({ icon: '🗑️', title: 'Clear this day?', html: `Everything logged on <b>${fmt(d)}</b> will be deleted.`, ok: 'Clear day', danger: true })) { delete S.logs[d]; commit(); }
   },
   /** A default swap (defaults.json overrides) is undone by storing the template type, so it does not come back on reload. */
   unoverride(el) {
@@ -182,8 +183,8 @@ const click = {
     const go = ui.finishAfter;
     ui.finishAfter = false;
     closeCheckin(); commit();
-    /* Opened by Finish: carry on finishing once nothing is due any more. */
-    if (go && practice.session() && !checkinDue().length) click['sess-finish']();
+    /* Opened by Finish: carry on finishing (it reminds you of whatever is still due). */
+    if (go && practice.session()) click['sess-finish']();
   },
   delbody(el) { S.body = S.body.filter(b => b.d !== el.dataset.d); commit(); },
 
@@ -248,7 +249,7 @@ const click = {
     setTab('plan'); focusActive();
   },
   /** Finishing needs a result (Done, Skipped…) on every exercise: until then it shows the first one left. */
-  'sess-finish'() {
+  async 'sess-finish'() {
     const s = practice.session(); if (!s) return;
     const left = unmarkedIds(s.d);
     if (left.length) {
@@ -259,9 +260,19 @@ const click = {
       focusCard(`.ex[data-ex="${left[0]}"]`);
       return;
     }
-    /* The body check-in that is due (weight weekly, waist / measurements less often) comes first. */
-    if (checkinDue().length) { ui.finishAfter = true; openCheckin(); return; }
-    if (!confirm('Finish this practice?')) return;
+    /* A body check-in that is due is only a reminder: it has to be taken in the morning, so it can wait. */
+    const due = checkinDue().map(x => x.f.n);
+    const answer = await openDialog({
+      icon: '🏁', title: 'Finish this practice?',
+      html: due.length ? `<div class="callout swap"><p>📏 <b>Body check-in due:</b> ${due.join(', ')}.</p>
+        Measure <b>tomorrow morning, before eating or drinking</b>. Put a note on your phone now, then log it in Progress.</div>` : '',
+      buttons: [{ v: 'cancel', label: 'Keep training' },
+        ...(due.length ? [{ v: 'measure', label: '📏 Log it now' }] : []),
+        { v: 'ok', label: due.length ? 'Finish, measure tomorrow' : 'Finish', cls: 'primary', focus: true }]
+    });
+    if (practice.session() !== s) return;
+    if (answer === 'measure') { ui.finishAfter = true; openCheckin(); return; }
+    if (answer !== 'ok') return;
     const d = s.d, summary = practice.finishSession();
     ensureLog(d).practice = summary;
     commit();
@@ -274,8 +285,8 @@ const click = {
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(u), 1000);
   },
-  reset() {
-    if (confirm('Delete ALL logs, weigh-ins and settings? Export a backup first if unsure.')) { resetState(); render(); }
+  async reset() {
+    if (await confirmDialog({ icon: '⚠️', title: 'Reset everything?', html: 'This deletes <b>all</b> logs, weigh-ins and settings. Export a backup first if unsure.', ok: 'Delete everything', danger: true })) { resetState(); render(); }
   }
 };
 
@@ -344,8 +355,8 @@ const change = {
     if (!f) return;
     const r = new FileReader();
     r.onload = () => {
-      try { importState(JSON.parse(r.result)); render(); alert('Backup imported.'); }
-      catch (err) { alert('That file is not a valid backup.'); }
+      try { importState(JSON.parse(r.result)); render(); alertDialog({ icon: '✅', title: 'Backup imported' }); }
+      catch (err) { alertDialog({ icon: '⚠️', title: 'Import failed', html: 'That file is not a valid backup.' }); }
     };
     r.readAsText(f);
   }
@@ -361,7 +372,7 @@ export function bindActions() {
     click[el.dataset.act]?.(el);
   });
   document.addEventListener('keydown', e => {
-    if (e.key === 'Escape' && checkinOpen()) click['checkin-close']();
+    if (e.key === 'Escape' && checkinOpen() && !dialogOpen()) click['checkin-close']();
     /* Non-button elements acting as buttons (role="button", e.g. the header's Sessions done) work with the keyboard too. */
     const el = e.target;
     if ((e.key === 'Enter' || e.key === ' ') && el.getAttribute && el.getAttribute('role') === 'button' && el.dataset.act) { e.preventDefault(); click[el.dataset.act]?.(el); }

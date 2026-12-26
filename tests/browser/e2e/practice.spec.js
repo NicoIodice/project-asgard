@@ -6,7 +6,6 @@ const card = (page, id) => page.locator(`.ex[data-ex="${id}"]`);
 
 test('sets, rests, last set finishing the exercise, Done ↔ finish, check-in, finish', async ({ page, seed }) => {
   await seed({ ...SEED, body: [] });                             // no measurements yet: the check-in will be due
-  page.on('dialog', d => d.accept());                            // "Finish this practice?"
 
   await page.getByRole('button', { name: '▶ Start practice' }).click();
   await expect(bar(page)).toContainText('Warming up');
@@ -39,21 +38,27 @@ test('sets, rests, last set finishing the exercise, Done ↔ finish, check-in, f
   await expect(bar(page)).toContainText('Resting before next exercise');
   await expect(row.getByRole('button', { name: /One more set/ })).toBeVisible();
 
-  /* Finish: locked until every exercise has a result, then asks for the check-in */
+  /* Finish: locked until every exercise has a result, then reminds of the check-in without requiring it */
   await expect(bar(page).getByRole('button', { name: /Finish · 6 to mark/ })).toBeVisible();
   await page.getByRole('button', { name: '✅ Mark the rest as done' }).click();
-  await bar(page).getByRole('button', { name: /Finish · 📏 check-in/ }).click();
+  const ask = page.getByRole('alertdialog', { name: 'Finish this practice?' });
+  await bar(page).getByRole('button', { name: '🏁 Finish' }).click();
+  await expect(ask).toContainText('Weight, Waist, Arm, Chest, Thigh');
+  await ask.getByRole('button', { name: '📏 Log it now' }).click();
   const sheet = page.getByRole('dialog', { name: '📏 Body check-in' });
   await expect(sheet).toBeVisible();
   await page.locator('#ci_kg').fill('67.8');
   await page.getByRole('button', { name: 'Save check-in' }).click();
-  await expect(sheet.locator('.ci-msg')).toHaveCount(0);       // closed, but 4 still due
-  await expect(bar(page).getByRole('button', { name: /Finish · 📏 check-in/ })).toBeVisible();
+  await expect(sheet).toHaveCount(0);
+  await expect(ask).toContainText('due: Waist, Arm, Chest, Thigh.');   // carries on finishing, 4 still due
+  await ask.getByRole('button', { name: 'Keep training' }).click();
   await bar(page).getByRole('button', { name: /Check-in/ }).click();
   for (const [k, v] of [['waist', '81'], ['arm', '32.5'], ['chest', '96'], ['thigh', '55']]) await page.locator(`#ci_${k}`).fill(v);
   await page.getByRole('button', { name: 'Save check-in' }).click();
   await expect(bar(page).getByRole('button', { name: /Check-in/ })).toHaveCount(0);   // nothing due: 📏 gone
-  await bar(page).getByRole('button', { name: '🏁 Finish' }).click();             // unlocked (dialog accepted)
+  await bar(page).getByRole('button', { name: '🏁 Finish' }).click();
+  await expect(ask).not.toContainText('check-in');               // nothing due: a plain question
+  await ask.getByRole('button', { name: 'Finish', exact: true }).click();
 
   await expect(bar(page)).toBeHidden();
   const s = await saved(page);
@@ -62,6 +67,45 @@ test('sets, rests, last set finishing the exercise, Done ↔ finish, check-in, f
   expect(s.logs[TODAY].practice.ex.db_floor_press.sets).toBe(3);
   expect(s.body.find(b => b.d === TODAY)).toMatchObject({ kg: 67.8, waist: 81, arm: 32.5, chest: 96, thigh: 55 });
   await expect(page.locator('#dayDetail')).toContainText('⏱ Practice');
+});
+
+test('a due check-in is optional: finish now, measure tomorrow', async ({ page, seed }) => {
+  await seed({ ...SEED, body: [] });
+  await page.getByRole('button', { name: '▶ Start practice' }).click();
+  await page.getByRole('button', { name: '✅ Mark the rest as done' }).click();
+  await bar(page).getByRole('button', { name: '🏁 Finish' }).click();
+  const ask = page.getByRole('alertdialog', { name: 'Finish this practice?' });
+  await expect(ask).toContainText('tomorrow morning, before eating or drinking');
+  await page.keyboard.press('Escape');                           // dismissed: still practising
+  await expect(ask).toHaveCount(0);
+  await expect(bar(page)).toBeVisible();
+
+  await bar(page).getByRole('button', { name: '🏁 Finish' }).click();
+  await ask.getByRole('button', { name: 'Finish, measure tomorrow' }).click();
+  await expect(bar(page)).toBeHidden();
+  const s = await saved(page);
+  expect(s.logs[TODAY].practice).toBeTruthy();
+  expect(s.body).toEqual([]);
+  await page.getByRole('button', { name: '📈 Progress' }).click();
+  await expect(page.locator('#tab-progress')).toContainText('Due now');    // still asked for afterwards
+});
+
+test('plank: the get-ready time set in Settings runs before the hold', async ({ page, seed }) => {
+  await seed();
+  await page.getByRole('button', { name: '⚙️ Settings' }).click();
+  const prep = page.getByLabel('Get ready for a plank');
+  await expect(prep).toHaveValue('5');
+  await expect(page.getByLabel('Switch sides (side plank)')).toHaveValue('5');
+  await prep.fill('8');
+  await prep.press('Tab');
+  await page.getByRole('button', { name: '📅 Plan' }).click();
+  await page.getByRole('button', { name: '▶ Start practice' }).click();
+  await card(page, 'plank').getByRole('button', { name: '▶ Start this exercise' }).click();
+  const hold = card(page, 'plank').locator('.hold');
+  await page.clock.fastForward(6000);
+  await expect(hold).toContainText(/Get ready 0:0[12]/);
+  await page.clock.fastForward(3000);
+  await expect(hold).toContainText('Hold');
 });
 
 test('Missed reps during the last set only logs it: the set keeps running, a second tap undoes it', async ({ page, seed }) => {
