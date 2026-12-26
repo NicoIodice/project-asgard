@@ -8,6 +8,7 @@ import { dayType, dayTypeOf, phaseOf, phaseRate, swappedDays, swappedFrom, usedE
 import { dayStatus, initialExerciseState, replay, stateOf } from '../domain/progression.js';
 import { loadLabel } from '../domain/plates.js';
 import { clock } from '../domain/session.js';
+import { dateField } from '../ui/calendar.js';
 
 function chartSVG() {
   const pts = weighIns();
@@ -84,7 +85,7 @@ export function renderProgress() {
       Waist every 2 weeks, arm / chest / thigh every 4 weeks (they change slowly; measuring more often only shows noise). Same time of day, same tape, same spot. Intervals in Settings.</p>
     ${due.length ? `<div class="callout swap">📏 Due now: <b>${due.map(x => x.f.n).join(', ')}</b>. Take it in the morning, before eating or drinking. <button class="btn small" data-act="checkin-open">📏 Check-in</button></div>` : ''}
     <div class="row">
-      <input type="date" id="bDate" value="${TODAY}" max="${TODAY}">
+      ${dateField({ id: 'bDate', value: TODAY, max: TODAY, label: 'Measured on' })}
       ${BODY_FIELDS.map(f => `<label class="inline">${f.n} <input type="number" id="b_${f.k}" step="${f.step}" min="0" placeholder="${f.unit}" title="${f.hint}"></label>`).join('')}
       <button class="btn primary" data-act="addbody">Add</button></div>
     <div style="margin-top:12px">${chartSVG()}</div>

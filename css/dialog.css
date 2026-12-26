@@ -12,6 +12,24 @@ button.btn.danger{background:var(--bad);border-color:var(--bad);color:#2a0505}
 @media (max-width:480px){.dlg-btns{flex-direction:column-reverse}.dlg-btns .btn{padding:10px 12px}}
 @media (prefers-reduced-motion:reduce){.dlg[open]{animation:none}}
 
+/* date fields and their calendar (js/ui/calendar.js) */
+.datefield{display:inline-flex}
+.datebtn{white-space:nowrap}
+.cal{position:fixed;margin:0;width:min(310px,calc(100vw - 16px));max-height:calc(100dvh - 16px)}
+.cal::backdrop{background:rgba(0,0,0,.25)}
+.cal-in{padding:12px}
+.cal-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.cal-wd{text-align:center;font-size:.7rem;color:var(--muted);text-transform:uppercase}
+.cal-d{height:36px;padding:0;border:1px solid transparent;border-radius:8px;background:none;color:var(--text);font:inherit;font-variant-numeric:tabular-nums;cursor:pointer}
+.cal-d:hover{background:var(--panel2);border-color:var(--accent2)}
+.cal-d.out{color:var(--muted)}
+.cal-d[aria-current]{border-color:var(--accent)}
+.cal-d.sel{background:var(--accent2);color:#fff;font-weight:700}
+.cal-d:focus-visible{outline:2px solid var(--accent2);outline-offset:1px}
+.cal button:disabled{opacity:.35;cursor:default;pointer-events:none}
+.cal-foot{margin-top:8px;text-align:right}
+
 /* drop-down lists: the same panel look where the browser lets a page style them (others keep their own list) */
 @supports (appearance:base-select){
   select,select::picker(select){appearance:base-select}

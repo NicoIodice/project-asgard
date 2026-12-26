@@ -10,6 +10,7 @@ import * as practice from './domain/session.js';
 import { loadLabel, loadPlan } from './domain/plates.js';
 import { restFor, restLabel, unmarkedIds } from './domain/session.js';
 import { alarm, unlockAudio } from './ui/alarm.js';
+import { openCalendar } from './ui/calendar.js';
 import { alertDialog, confirmDialog, dialogOpen, openDialog } from './ui/dialog.js';
 import { render, renderHeader, renderPlan, setTab } from './render.js';
 import { BODY_FIELDS, checkinDue, saveBody } from './domain/body.js';
@@ -187,6 +188,8 @@ const click = {
     if (go && practice.session()) click['sess-finish']();
   },
   delbody(el) { S.body = S.body.filter(b => b.d !== el.dataset.d); commit(); },
+
+  'date-open'(el) { openCalendar(el); },
 
   testalarm() { unlockAudio(); alarm(); },
 

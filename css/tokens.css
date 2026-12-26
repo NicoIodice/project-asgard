@@ -1,4 +1,4 @@
-/* color-scheme: what the browser still draws itself (date picker, number arrows) follows the theme too */
+/* color-scheme: what the browser still draws itself (number arrows, checkboxes) follows the theme too */
 :root{
   color-scheme:dark;accent-color:var(--accent2);--scroll:#3d4b60;
   --bg:#0c1016;--panel:#141a23;--panel2:#1b2330;--line:#2a3443;--text:#e8edf4;--muted:#94a2b4;
