@@ -39,7 +39,7 @@ css/                       loaded in this order (cascade order matters)
   tokens.css               colour tokens (dark default, light via prefers-color-scheme)
   base.css  layout.css  components.css   reset/typography, header + tabs + cards, buttons/forms/tables
   plan.css  workout.css  bodymap.css     timeline + week strip, exercise cards, SVG body map
-  utilities.css  chart.css  media.css  session.css  history.css  responsive.css
+  utilities.css  chart.css  media.css  session.css  history.css  dialog.css  scrollbars.css  responsive.css
 js/                        ES modules, entry point main.js
   main.js                  loads data, restores state, binds tabs/actions, first render
   config.js  data.js       constants, JSON loader (all data files fetched in parallel)
@@ -47,7 +47,7 @@ js/                        ES modules, entry point main.js
   render.js  actions.js    render the header + active tab / click and change handlers (event delegation)
   util/                    dates.js, html.js (escape, placeholders, error banner)
   domain/                  pure plan logic, no DOM: plan, plates, progression, body (+ check-in), nutrition, session (practice timers), history
-  ui/                      bodymap.js (SVG + muscle chips), how-links.js, media.js (start/end photos), ex-tip.js (photo tooltip)
+  ui/                      bodymap.js (SVG + muscle chips), how-links.js, media.js (start/end photos), ex-tip.js (photo tooltip), dialog.js (popups)
   views/                   one renderer per tab: plan, progress, food, goal, library, gear, settings, header,
                            plus session.js (practice timers, floating bar, 250 ms ticker), history.js (Exercises → History),
                            checkin.js (body check-in sheet)
@@ -114,7 +114,7 @@ On a lift day (not football / recovery / rest, not future days) press **▶ Star
 
 The sounds are scheduled ahead on the Web Audio clock as soon as a countdown starts, not played by the page's timer, so they ring on time with the page in a background tab or another app in front (background pages only get their timers run once a second, or once a minute after a while). During a practice the page also plays a 30 Hz tone at -60 dB, inaudible, so the browser counts it as playing audio and does not freeze it. Vibration still needs the page in front. iOS Safari suspends all page audio in the background, so there it only works with the page open.
 
-Timed exercises (plank, side plank) count down instead: **Start set** gives 2 s to get into position (a beep says go), then the hold counts down from the target to 0:00 and the alarm rings. Per-side holds count each side, with 5 s to switch.
+Timed exercises (plank, side plank) count down instead: **Start set** gives 5 s to get into position (a beep says go), then the hold counts down from the target to 0:00 and the alarm rings. Per-side holds count each side, with 5 s to switch. Change both in Settings → Practice timers → **Get ready for a plank** / **Switch sides** (`holdPrep` / `holdSwitch`, 0 = no wait).
 
 Every countdown (rests, holds, get ready, switch sides) beeps once a second over its last 5 s, so you know the end is coming without looking. Change the number (0 = no beeps) in Settings → Practice timers → **Beep the last … s**; the sounds switch can turn all of them off.
 
@@ -134,7 +134,11 @@ Next to each practice length a small marker compares it with the average of that
 
 Weight drives the calorie advice on the Nutrition tab (it needs 3+ weigh-ins over 10+ days), so it is asked every week; waist every 2 weeks; arm, chest and thigh every 4 weeks (they move slowly, more often only shows noise). Change the intervals in Settings → Body check-in (0 = never ask); the fields are `BODY_FIELDS` in `js/domain/body.js`. The first value of each is its baseline, and the check-in shows the change since then.
 
-The practice bar shows a **📏 Check-in** button only when something is due (with how many); on other days it is not there. When something is due, **🏁 Finish** is also locked like it is for unmarked exercises: it opens the check-in, and saving it carries on to finishing. Fill in only what you measured; whatever is still due keeps Finish locked. Outside a practice, log the same values in Progress → Body weight & measurements.
+The check-in is optional: it is best taken in the morning before eating or drinking, and practices are in the evening. The practice bar shows a **📏 Check-in** button only when something is due (with how many). When something is due, **🏁 Finish** lists it and reminds you to put a note on your phone for the next morning: **Finish, measure tomorrow** ends the practice, **📏 Log it now** opens the check-in and carries on finishing once saved. It stays due until logged, in Progress → Body weight & measurements.
+
+## Popups and scrollbars
+
+Questions and messages use the app's own popup, `js/ui/dialog.js` (`confirmDialog`, `alertDialog`, `openDialog`; styles in `css/dialog.css`), never the browser's `confirm()` / `alert()`. It returns a promise and does not stop the page, so the practice timers keep running behind it. Scrollbars are styled in `css/scrollbars.css`. Drop-down lists get the same look in browsers that allow it (Chromium); the date picker is the browser's, in the app's dark or light theme.
 
 ## Logging reps and changing a weight
 
@@ -161,7 +165,7 @@ npm run test:all            # everything: data checks, unit + integration, compo
 | Data | `scripts/validate.mjs` | `npm run validate` | every data file, image, the progress template and `local/progress.json` |
 | Unit | `tests/unit/` | `npm test` (node:test) | one pure module each: dates, plan, progression, plates, history, body, state serializer, practice reminder |
 | Integration | `tests/integration/` | `npm test` | a whole practice through the session domain, the data and template through the app logic, `serve.py`'s `/__progress` (temp folder, never `local/`), the practice reminder's port check and once-a-day file |
-| Component | `tests/browser/component/` | `npm run test:component` (Playwright) | one view rendered on its own from fixed state: history calendar / list, exercise card in a practice, check-in sheet, photo tooltip |
+| Component | `tests/browser/component/` | `npm run test:component` (Playwright) | one view rendered on its own from fixed state: history calendar / list, exercise card in a practice, check-in sheet, photo tooltip, popups |
 | End-to-end | `tests/browser/e2e/` | `npm run test:e2e` (Playwright) | real flows through the UI: a full practice with sets, rests, Done ↔ finish, check-in and finish; history navigation; reloads and the progress-file sync |
 
 The browser tests start `scripts/serve.py` on port 8790 themselves, freeze the clock at 16 Dec 2026 18:00 (Lisbon), seed each test's own saved data and stub `/__progress`, so they are deterministic and independent (`tests/browser/fixtures.js`). No pixel screenshots: they differ between Windows and the Linux pipeline; the tests check the DOM and roles instead.

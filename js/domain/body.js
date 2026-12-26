@@ -53,7 +53,7 @@ export function checkinStatus() {
   });
 }
 
-/** Fields due today (asked before a practice can be finished). */
+/** Fields due today (finishing a practice reminds you of them; it never waits for them). */
 export const checkinDue = () => checkinStatus().filter(x => x.left <= 0);
 
 /** Merge measured values ({ kg: 70.2, arm: 33 }) into the entry of date d. Returns how many were stored. */

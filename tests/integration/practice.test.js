@@ -51,10 +51,21 @@ test('one more set after finishing: the rest so far counts as rest between sets'
 test('timed holds: get ready, then each side with a switch in between', async () => {
   await freshState();
   const ph = P.holdPhases('side_plank', 30);
-  assert.deepEqual(ph.map(p => p[1]), [P.PREP_SEC, 30, P.SWITCH_SEC, 30]);
+  assert.deepEqual(ph.map(p => p[1]), [5, 30, 5, 30], '5 s each by default');
   assert.equal(P.holdAt(ph, 1).hold, false);
-  assert.equal(P.holdAt(ph, 3).label, 'Hold — side 1');
+  assert.equal(P.holdAt(ph, 4.9).hold, false);
+  assert.equal(P.holdAt(ph, 5).label, 'Hold — side 1');
   assert.equal(P.holdAt(ph, 999).over, true);
+});
+
+test('timed holds: both waits come from Settings; 0 leaves the wait out, nonsense means the default', async () => {
+  await freshState({ settings: { holdPrep: 8, holdSwitch: 3 } });
+  assert.deepEqual(P.holdPhases('side_plank', 30).map(p => p[1]), [8, 30, 3, 30]);
+  assert.deepEqual(P.holdPhases('plank', 45).map(p => p[1]), [8, 45]);
+  await freshState({ settings: { holdPrep: 0, holdSwitch: 0 } });
+  assert.deepEqual(P.holdPhases('side_plank', 30).map(p => p[0]), ['Hold — side 1', 'Hold — side 2']);
+  await freshState({ settings: { holdPrep: -1 } });
+  assert.equal(P.prepSec(), 5);
 });
 
 test('next exercise skips the ones done in this practice or already marked on the day', async () => {

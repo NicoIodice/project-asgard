@@ -82,7 +82,7 @@ export function renderProgress() {
   <div class="card"><h2>Body weight &amp; measurements</h2>
     <p class="muted">Weigh yourself 3 mornings a week (after the toilet, before food) and log the average once a week: the weight trend is what tells the Nutrition tab to eat more or less.
       Waist every 2 weeks, arm / chest / thigh every 4 weeks (they change slowly; measuring more often only shows noise). Same time of day, same tape, same spot. Intervals in Settings.</p>
-    ${due.length ? `<div class="callout swap">📏 Due now: <b>${due.map(x => x.f.n).join(', ')}</b>. A practice can't be finished until it is logged. <button class="btn small" data-act="checkin-open">📏 Check-in</button></div>` : ''}
+    ${due.length ? `<div class="callout swap">📏 Due now: <b>${due.map(x => x.f.n).join(', ')}</b>. Take it in the morning, before eating or drinking. <button class="btn small" data-act="checkin-open">📏 Check-in</button></div>` : ''}
     <div class="row">
       <input type="date" id="bDate" value="${TODAY}" max="${TODAY}">
       ${BODY_FIELDS.map(f => `<label class="inline">${f.n} <input type="number" id="b_${f.k}" step="${f.step}" min="0" placeholder="${f.unit}" title="${f.hint}"></label>`).join('')}

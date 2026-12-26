@@ -41,13 +41,15 @@ export function renderSettings() {
       <label class="inline">Between sets, heavy lifts <input type="number" min="10" step="5" value="${s.restHeavy}" data-act="set" data-k="restHeavy"> s</label>
       <label class="inline">Between exercises <input type="number" min="10" step="5" value="${s.restEx}" data-act="set" data-k="restEx"> s</label>
       <label class="inline">Warm-up <input type="number" min="1" step="1" value="${s.warmupMin ?? 10}" data-act="set" data-k="warmupMin"> min</label>
+      <label class="inline">Get ready for a plank <input type="number" min="0" step="1" value="${s.holdPrep ?? 5}" data-act="set" data-k="holdPrep"> s</label>
+      <label class="inline">Switch sides (side plank) <input type="number" min="0" step="1" value="${s.holdSwitch ?? 5}" data-act="set" data-k="holdSwitch"> s</label>
       <label class="inline">Beep the last <input type="number" min="0" max="15" step="1" value="${s.beepLead ?? 5}" data-act="set" data-k="beepLead"> s of every countdown (0 = no beeps)</label></div>
     <div class="row" style="margin-top:8px">
       <label class="inline"><input type="checkbox" data-act="chk" data-k="alarm"${s.alarm === false ? '' : ' checked'}> Sounds: the alarm when a rest, the warm-up or a plank hold is over (a rest rings again after 15 s and 30 s if you don't press anything) and the countdown beeps</label>
       <button class="btn small" data-act="testalarm">🔔 Test alarm</button></div>
     <p class="muted" style="font-size:.85rem;margin-bottom:0">The sounds are scheduled ahead on the audio clock, so they also ring with the page in the background or another app in front; during a practice the page keeps an inaudible sound running so the browser doesn't put it to sleep. Keep the page open (the screen stays on while it is in front) and turn the volume up. Vibration only works with the page in front.</p></div>
   <div class="card"><h2>Body check-in</h2>
-    <p class="muted">How often the 📏 check-in asks for each measurement. When one is due, a practice can only be finished after logging it (0 = never ask).</p>
+    <p class="muted">How often the 📏 check-in asks for each measurement. When one is due, finishing a practice reminds you to take it the next morning, before eating or drinking; it never stops you from finishing (0 = never ask).</p>
     <div class="row">
       <label class="inline">Weight every <input type="number" min="0" step="1" value="${s.weighEvery ?? 7}" data-act="set" data-k="weighEvery"> days</label>
       <label class="inline">Waist every <input type="number" min="0" step="1" value="${s.waistEvery ?? 14}" data-act="set" data-k="waistEvery"> days</label>

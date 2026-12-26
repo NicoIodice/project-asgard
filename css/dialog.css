@@ -1,0 +1,24 @@
+/* the app's popups (js/ui/dialog.js) */
+.dlg{width:min(520px,calc(100vw - 32px));max-height:calc(100dvh - 32px);padding:0;overflow-y:auto;overscroll-behavior:contain;color:var(--text);background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:16px;box-shadow:0 18px 50px rgba(0,0,0,.5)}
+.dlg::backdrop{background:rgba(0,0,0,.55)}
+.dlg-in{padding:18px}
+.dlg h2{margin:0}
+.dlg-body{margin-top:10px}
+.dlg-body p{margin:0 0 8px}
+.dlg-btns{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;margin-top:16px}
+button.btn.danger{background:var(--bad);border-color:var(--bad);color:#2a0505}
+.dlg[open]{animation:dlg-in .16s ease-out}
+@keyframes dlg-in{from{opacity:0;transform:translateY(10px)}}
+@media (max-width:480px){.dlg-btns{flex-direction:column-reverse}.dlg-btns .btn{padding:10px 12px}}
+@media (prefers-reduced-motion:reduce){.dlg[open]{animation:none}}
+
+/* drop-down lists: the same panel look where the browser lets a page style them (others keep their own list) */
+@supports (appearance:base-select){
+  select,select::picker(select){appearance:base-select}
+  select{max-width:100%}
+  select::picker(select){max-width:calc(100vw - 16px);margin-top:4px;padding:4px;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+  select::picker-icon{color:var(--muted)}
+  option{white-space:normal;padding:6px 10px;border-radius:7px}
+  option:hover,option:focus-visible{background:var(--panel2);outline:0}
+  option:checked{color:var(--accent);font-weight:600}
+}

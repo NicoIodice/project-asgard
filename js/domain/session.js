@@ -41,18 +41,21 @@ export function restTarget(s = session()) {
 }
 
 /* ---------- timed holds (plank, side plank) ---------- */
-/** Seconds to get into position after pressing Start set, before the hold countdown begins. */
-export const PREP_SEC = 2;
-/** Seconds to change sides between the two holds of a per-side exercise (side plank). */
-export const SWITCH_SEC = 5;
+const secs = (v, def) => (Number.isFinite(v) && v >= 0 ? v : def);
+/** Seconds to get into position after pressing Start set, before the hold countdown begins (Settings; 0 = none). */
+export const prepSec = () => secs(S.settings.holdPrep, 5);
+/** Seconds to change sides between the two holds of a per-side exercise, e.g. side plank (Settings; 0 = none). */
+export const switchSec = () => secs(S.settings.holdSwitch, 5);
 
 /** Phases of one set of a timed exercise: [[label, sec, isHold], …]. Per-side holds count down each side,
-    with SWITCH_SEC to change sides in between. null for exercises that are not timed. */
+    with switchSec() to change sides in between; a wait of 0 s has no phase. null for exercises that are not timed. */
 export function holdPhases(id, target) {
   const ex = D.exercises[id];
   if (!ex || ex.t !== 'time' || !(target > 0)) return null;
-  if (!ex.each) return [['Get ready', PREP_SEC, false], ['Hold', target, true]];
-  return [['Get ready', PREP_SEC, false], [`Hold — ${ex.each} 1`, target, true], [`Switch ${ex.each}`, SWITCH_SEC, false], [`Hold — ${ex.each} 2`, target, true]];
+  const holds = ex.each
+    ? [[`Hold — ${ex.each} 1`, target, true], [`Switch ${ex.each}`, switchSec(), false], [`Hold — ${ex.each} 2`, target, true]]
+    : [['Hold', target, true]];
+  return [['Get ready', prepSec(), false], ...holds].filter(([, len]) => len > 0);
 }
 
 /** Where a hold is after `sec` seconds: { i, label, left, hold, over } (over: every phase has run out). */
