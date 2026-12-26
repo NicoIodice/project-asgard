@@ -3,6 +3,7 @@ import { D } from '../data.js';
 import { S } from '../state.js';
 import { $ } from '../util/html.js';
 import { usedExercises } from '../domain/plan.js';
+import { dateField } from '../ui/calendar.js';
 
 const LOAD_KIND = { db2: 'each dumbbell', db1: 'one dumbbell', bar: 'long bar' };
 
@@ -55,7 +56,7 @@ export function renderSettings() {
       <label class="inline">Waist every <input type="number" min="0" step="1" value="${s.waistEvery ?? 14}" data-act="set" data-k="waistEvery"> days</label>
       <label class="inline">Arm, chest, thigh every <input type="number" min="0" step="1" value="${s.measureEvery ?? 28}" data-act="set" data-k="measureEvery"> days</label></div></div>
   <div class="card"><h2>Weekly template</h2><p class="muted">Default day for each weekday. You can still change any single day on the Plan tab.</p><div>${tmpl}</div>
-    <label class="inline" style="margin-top:8px">Plan start (a Monday) <input type="date" value="${s.start}" data-act="setdate" data-k="start"></label></div>
+    <div class="row" style="margin-top:8px">Plan start (the Monday of the week you pick) ${dateField({ value: s.start, act: 'setdate', label: 'Plan start' })}</div></div>
   <div class="card"><h2>Starting weights</h2><p class="muted">These are my estimates from what you told me (12 kg dumbbells, 18 kg bar). Correct them before your first session — progress is calculated from here.</p>
     <div class="tscroll"><table><tr><th>Exercise</th><th>Load</th><th>Start</th></tr>${sw}</table></div></div>
   <div class="card"><h2>Backup</h2><p class="muted">Your progress is saved in this browser only. If you move the file or change browser, export first and import there.</p>

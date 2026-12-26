@@ -47,7 +47,7 @@ js/                        ES modules, entry point main.js
   render.js  actions.js    render the header + active tab / click and change handlers (event delegation)
   util/                    dates.js, html.js (escape, placeholders, error banner)
   domain/                  pure plan logic, no DOM: plan, plates, progression, body (+ check-in), nutrition, session (practice timers), history
-  ui/                      bodymap.js (SVG + muscle chips), how-links.js, media.js (start/end photos), ex-tip.js (photo tooltip), dialog.js (popups)
+  ui/                      bodymap.js (SVG + muscle chips), how-links.js, media.js (start/end photos), ex-tip.js (photo tooltip), dialog.js (popups), calendar.js (date fields)
   views/                   one renderer per tab: plan, progress, food, goal, library, gear, settings, header,
                            plus session.js (practice timers, floating bar, 250 ms ticker), history.js (Exercises → History),
                            checkin.js (body check-in sheet)
@@ -138,7 +138,7 @@ The check-in is optional: it is best taken in the morning before eating or drink
 
 ## Popups and scrollbars
 
-Questions and messages use the app's own popup, `js/ui/dialog.js` (`confirmDialog`, `alertDialog`, `openDialog`; styles in `css/dialog.css`), never the browser's `confirm()` / `alert()`. It returns a promise and does not stop the page, so the practice timers keep running behind it. Scrollbars are styled in `css/scrollbars.css`. Drop-down lists get the same look in browsers that allow it (Chromium); the date picker is the browser's, in the app's dark or light theme.
+Questions and messages use the app's own popup, `js/ui/dialog.js` (`confirmDialog`, `alertDialog`, `openDialog`; styles in `css/dialog.css`), never the browser's `confirm()` / `alert()`. It returns a promise and does not stop the page, so the practice timers keep running behind it. Scrollbars are styled in `css/scrollbars.css`. Drop-down lists get the same look in browsers that allow it (Chromium); Date fields are `dateField()` in `js/ui/calendar.js`: a button that opens the app's calendar (Monday first; arrows, Page Up / Down, Home / End, Enter and Escape work) and a hidden input with the `YYYY-MM-DD` value.
 
 ## Logging reps and changing a weight
 
@@ -165,7 +165,7 @@ npm run test:all            # everything: data checks, unit + integration, compo
 | Data | `scripts/validate.mjs` | `npm run validate` | every data file, image, the progress template and `local/progress.json` |
 | Unit | `tests/unit/` | `npm test` (node:test) | one pure module each: dates, plan, progression, plates, history, body, state serializer, practice reminder |
 | Integration | `tests/integration/` | `npm test` | a whole practice through the session domain, the data and template through the app logic, `serve.py`'s `/__progress` (temp folder, never `local/`), the practice reminder's port check and once-a-day file |
-| Component | `tests/browser/component/` | `npm run test:component` (Playwright) | one view rendered on its own from fixed state: history calendar / list, exercise card in a practice, check-in sheet, photo tooltip, popups |
+| Component | `tests/browser/component/` | `npm run test:component` (Playwright) | one view rendered on its own from fixed state: history calendar / list, exercise card in a practice, check-in sheet, photo tooltip, popups, calendar |
 | End-to-end | `tests/browser/e2e/` | `npm run test:e2e` (Playwright) | real flows through the UI: a full practice with sets, rests, Done ↔ finish, check-in and finish; history navigation; reloads and the progress-file sync |
 
 The browser tests start `scripts/serve.py` on port 8790 themselves, freeze the clock at 16 Dec 2026 18:00 (Lisbon), seed each test's own saved data and stub `/__progress`, so they are deterministic and independent (`tests/browser/fixtures.js`). No pixel screenshots: they differ between Windows and the Linux pipeline; the tests check the DOM and roles instead.

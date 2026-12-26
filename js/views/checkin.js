@@ -4,6 +4,7 @@
 import { TODAY, addDays, fmt } from '../util/dates.js';
 import { $, esc } from '../util/html.js';
 import { checkinStatus } from '../domain/body.js';
+import { dateField } from '../ui/calendar.js';
 
 const short = { day: 'numeric', month: 'short' };
 
@@ -28,7 +29,7 @@ export function openCheckin() {
       <p class="muted" style="font-size:.85rem;margin:6px 0 10px">${due.length
         ? `<b>${due.map(x => x.f.n).join(', ')}</b> ${due.length === 1 ? 'is' : 'are'} due. Best taken in the morning, before eating or drinking: fill in what you measured, the rest can wait.`
         : 'Nothing due. Anything you fill in is saved anyway.'}</p>
-      <label class="inline" style="margin-bottom:8px">Measured on <input type="date" id="ci_date" value="${TODAY}" max="${TODAY}"></label>
+      <div class="row" style="margin-bottom:8px">Measured on ${dateField({ id: 'ci_date', value: TODAY, max: TODAY, label: 'Measured on' })}</div>
       <div class="ci-fields">${[...due, ...st.filter(x => x.left > 0)].map(fieldHTML).join('')}</div>
       <div class="row" style="margin-top:12px"><button class="btn primary" data-act="checkin-save">Save check-in</button>
         <span class="ci-msg muted" style="font-size:.85rem"></span></div>
