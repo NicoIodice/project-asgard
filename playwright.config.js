@@ -9,6 +9,7 @@ const python = process.env.PYTHON || (process.platform === 'win32' ? 'python' : 
 
 export default defineConfig({
   testDir: 'tests/browser',
+  timeout: 60_000,   // the full-practice test takes 20 s and more on a busy computer
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
